@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KIMBARA — OPERATIONAL & TECNIC</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="../css/dashboards/dashboard-tecnico.css" />
+    
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <button class="collapse-btn" id="collapseBtn" title="Compactar menu"><i class="fa-solid fa-angles-left"></i></button>
+    <a href="../public/validator/login.html">
+            <img src="../images/assets/citizen/kimbara-logo-rbg.png"
+             class="logo-rbg"/>
+        </a>
+    <p data-i18n="brand_sub">Centro Operacional & de Equipas</p>
+  </div>
+
+  <!-- Avatar do utilizador logo abaixo do logótipo -->
+  <div class="user-block">
+    <img id="sideAvatar" src="https://i.pravatar.cc/150?img=12" alt="avatar" onclick="openProfileModal()">
+    <div class="u-name" id="sideUserName">António Manuel</div>
+    <div class="u-role" data-i18n="role_operator">Operador Institucional</div>
+    <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> <span data-i18n="verified">Verificado</span></span>
+  </div>
+
+  <nav class="nav flex-column" id="sideNav">
+    <a class="nav-link active" data-view="operations"><i class="fa-solid fa-tower-broadcast"></i><span data-i18n="nav_operations">Centro de operações</span></a>
+    <a class="nav-link" data-view="assigned"><i class="fa-solid fa-clipboard-list"></i><span data-i18n="nav_assigned">Ocorrências atribuídas</span><span class="badge bg-danger">4</span></a>
+    <a class="nav-link" data-view="ongoing"><i class="fa-solid fa-person-running"></i><span data-i18n="nav_ongoing">Operações em curso</span></a>
+    <a class="nav-link" data-view="teams"><i class="fa-solid fa-people-group"></i><span data-i18n="nav_teams">Equipas mobilizadas</span></a>
+    <a class="nav-link" data-view="routes"><i class="fa-solid fa-route"></i><span data-i18n="nav_routes">Rotas de apoio à busca</span></a>
+    <a class="nav-link" data-view="map"><i class="fa-solid fa-map-location-dot"></i><span data-i18n="nav_map">Mapa operacional</span></a>
+    <a class="nav-link" data-view="comm"><i class="fa-solid fa-comments"></i><span data-i18n="nav_comm">Comunicação operacional</span></a>
+    <a class="nav-link" data-view="results"><i class="fa-solid fa-square-check"></i><span data-i18n="nav_results">Registo de resultados</span></a>
+    <a class="nav-link" data-view="incidents"><i class="fa-solid fa-triangle-exclamation"></i><span data-i18n="nav_incidents">Incidentes</span></a>
+    <a class="nav-link" data-view="reports"><i class="fa-solid fa-chart-pie"></i><span data-i18n="nav_reports">Relatórios</span></a>
+    <a class="nav-link" data-view="history"><i class="fa-solid fa-clock-rotate-left"></i><span data-i18n="nav_history">Histórico</span></a>
+  </nav>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ================= MAIN ================= -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOPBAR -->
+  <header class="topbar glass-panel">
+    <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="globalSearch" data-i18n-ph="search_ph" placeholder="Pesquisar no módulo...">
+    </div>
+    <div class="top-actions">
+      <div class="connection-status" id="connStatus" title="Ligação ao núcleo KIMBARA">
+        <span class="connection-dot"></span><span class="txt" data-i18n="conn_online">Ligado ao núcleo KIMBARA</span>
+      </div>
+      <div class="lang-selector">
+        <i class="fa-solid fa-globe"></i>
+        <select id="langSelect" aria-label="Idioma">
+          <option value="pt">Português</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="kmb">Kimbundu</option>
+          <option value="umb">Umbundu</option>
+          <option value="tch">Tchokwe</option>
+        </select>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Tema"><i class="fa-solid fa-moon"></i></button>
+      <button class="notification-icon" id="notifBtn" title="Notificações">
+        <i class="fa-solid fa-bell"></i><span class="notification-badge" id="notifCount">3</span>
+      </button>
+      <button class="top-avatar-btn" onclick="openProfileModal()" title="Perfil">
+        <img id="topAvatar" class="user-avatar" src="https://i.pravatar.cc/150?img=12" alt="avatar">
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero-ong">
+    <h1 id="greetingText">Boa tarde, António.</h1>
+    <p data-i18n="hero_welcome">Bem-vindo ao KIMBARA — Centro Operacional e de Equipas.</p>
+    <p data-i18n="hero_desc">Este dashboard representa a instituição que recebe, analisa e gere as comunicações encaminhadas para a sua responsabilidade.</p>
+    <div class="org-tags">
+      <span class="org-tag"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="tag_institution">Instituição</span></span>
+      <span class="org-tag"><i class="fa-solid fa-satellite-dish"></i> <span data-i18n="tag_ops">Operações</span></span>
+      <span class="org-tag"><i class="fa-solid fa-location-dot"></i> <span data-i18n="tag_angola">Angola</span></span>
+    </div>
+  </section>
+
+  <!-- STAT CARDS -->
+  <section class="row g-3 mb-4" id="statCards">
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="ngo-stat-card green">
+        <i class="fa-solid fa-bolt ngo-stat-icon"></i>
+        <div class="ngo-stat-info"><h4 id="statActive">12</h4><p data-i18n="card_active">Operações activas</p></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="ngo-stat-card orange">
+        <i class="fa-solid fa-hourglass-half ngo-stat-icon"></i>
+        <div class="ngo-stat-info"><h4 id="statPending">5</h4><p data-i18n="card_pending">Operações pendentes</p></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="ngo-stat-card blue">
+        <i class="fa-solid fa-people-group ngo-stat-icon"></i>
+        <div class="ngo-stat-info"><h4 id="statTeams">7</h4><p data-i18n="card_teams">Equipas mobilizadas</p></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="ngo-stat-card purple">
+        <i class="fa-solid fa-circle-check ngo-stat-icon"></i>
+        <div class="ngo-stat-info"><h4 id="statDone">34</h4><p data-i18n="card_done">Intervenções concluídas</p></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="ngo-stat-card amber">
+        <i class="fa-solid fa-hourglass ngo-stat-icon"></i>
+        <div class="ngo-stat-info"><h4 id="statConfirm">3</h4><p data-i18n="card_confirm">A aguardar confirmação</p></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="ngo-stat-card rose">
+        <i class="fa-solid fa-triangle-exclamation ngo-stat-icon"></i>
+        <div class="ngo-stat-info"><h4 id="statAttention">2</h4><p data-i18n="card_attention">Exigem atenção</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEWS -->
+  <!-- Centro de operações -->
+  <section class="view-section active" id="view-operations">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="glass-panel p-3 mb-3">
+          <h5 class="mb-3"><i class="fa-solid fa-list-check me-2"></i><span data-i18n="sec_queue">Fila operacional</span></h5>
+          <div id="operationQueue"></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="glass-panel p-3 mb-3">
+          <h5 class="mb-3"><i class="fa-solid fa-diagram-project me-2"></i><span data-i18n="sec_flow">Fluxo operacional</span></h5>
+          <div class="timeline" id="flowTimeline"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ocorrências atribuídas -->
+  <section class="view-section" id="view-assigned">
+    <div class="glass-panel p-3 mb-3">
+      <h5 class="mb-3"><i class="fa-solid fa-clipboard-list me-2"></i><span data-i18n="nav_assigned">Ocorrências atribuídas</span></h5>
+      <div class="table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr>
+            <th data-i18n="th_ref">Referência</th><th data-i18n="th_title">Título</th>
+            <th data-i18n="th_province">Província</th><th data-i18n="th_municipality">Município</th>
+            <th data-i18n="th_status">Estado</th><th data-i18n="th_priority">Prioridade</th><th></th>
+          </tr></thead>
+          <tbody id="assignedTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Operações em curso -->
+  <section class="view-section" id="view-ongoing">
+    <div class="row g-3" id="ongoingCards"></div>
+  </section>
+
+  <!-- Equipas mobilizadas -->
+  <section class="view-section" id="view-teams">
+    <div class="row g-3" id="teamsCards"></div>
+  </section>
+
+  <!-- Rotas de apoio -->
+  <section class="view-section" id="view-routes">
+    <div class="glass-panel p-3 mb-3">
+      <h5 class="mb-3"><i class="fa-solid fa-route me-2"></i><span data-i18n="nav_routes">Rotas de apoio à busca</span></h5>
+      <p class="small text-muted" data-i18n="routes_note">As rotas são sugestões cartográficas, não provas de presença ou de deslocação. A aplicação não cria rastreamento oculto nem expõe dados privados.</p>
+      <div id="routesList"></div>
+    </div>
+  </section>
+
+  <!-- Mapa operacional -->
+  <section class="view-section" id="view-map">
+    <div class="glass-panel p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <h5 class="mb-0"><i class="fa-solid fa-map-location-dot me-2"></i><span data-i18n="nav_map">Mapa operacional</span></h5>
+        <div class="d-flex gap-2 flex-wrap">
+          <select id="provinceFilter" class="form-select form-select-sm" style="width:auto"></select>
+          <select id="municipalityFilter" class="form-select form-select-sm" style="width:auto"></select>
+          <button class="btn btn-sm btn-outline-success" id="locateBtn"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="gps_locate">Localizar</span></button>
+          <button class="btn btn-sm btn-outline-primary" id="openGoogleMaps"><i class="fa-solid fa-map"></i> Google Maps</button>
+        </div>
+      </div>
+      <div id="map"></div>
+      <div class="d-flex gap-3 flex-wrap mt-2 small">
+        <span><i class="fa-solid fa-location-dot text-danger"></i> <span data-i18n="map_occ">Ocorrência</span></span>
+        <span><i class="fa-solid fa-people-group text-primary"></i> <span data-i18n="map_team">Equipa</span></span>
+        <span><i class="fa-solid fa-building-columns text-success"></i> <span data-i18n="map_service">Serviço de apoio</span></span>
+        <span><i class="fa-solid fa-route text-warning"></i> <span data-i18n="map_route">Rota sugerida</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comunicação operacional -->
+  <section class="view-section" id="view-comm">
+    <div class="glass-panel p-3 mb-3">
+      <h5 class="mb-3"><i class="fa-solid fa-comments me-2"></i><span data-i18n="nav_comm">Comunicação operacional</span></h5>
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="list-group" id="commChannels"></div>
+        </div>
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <strong id="commChannelTitle">OP-2024-0142</strong>
+            <span class="badge bg-success" id="commChannelState" data-i18n="state_ongoing">Em execução</span>
+          </div>
+          <div id="commMessages" style="height:260px; overflow-y:auto; border:1px solid var(--input-border); border-radius:12px; padding:12px; background:var(--input-bg);"></div>
+          <div class="d-flex gap-2 mt-2">
+            <input type="text" class="form-control" id="commInput" data-i18n-ph="comm_ph" placeholder="Escrever mensagem operacional...">
+            <input type="file" id="commAnnex" hidden>
+            <button class="btn btn-outline-secondary" id="commAnnexBtn" title="Anexo"><i class="fa-solid fa-paperclip"></i></button>
+            <button class="btn btn-success" id="commSend"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+          <small class="annex-warning d-none" id="annexWarning" data-i18n="annex_warn">Anexo não permitido (tipo ou tamanho).</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registo de resultados -->
+  <section class="view-section" id="view-results">
+    <div class="glass-panel p-3 mb-3">
+      <h5 class="mb-3"><i class="fa-solid fa-square-check me-2"></i><span data-i18n="nav_results">Registo de resultados</span></h5>
+      <div class="table-wrap">
+        <table class="table align-middle mb-0">
+          <thead><tr><th data-i18n="th_ref">Referência</th><th data-i18n="th_result">Resultado</th><th data-i18n="th_date">Data</th><th data-i18n="th_responsible">Responsável</th></tr></thead>
+          <tbody id="resultsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Incidentes -->
+  <section class="view-section" id="view-incidents">
+    <div class="glass-panel p-3 mb-3">
+      <h5 class="mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i><span data-i18n="nav_incidents">Incidentes</span></h5>
+      <div id="incidentsList"></div>
+    </div>
+  </section>
+
+  <!-- Relatórios + RADAR CHARTS -->
+  <section class="view-section" id="view-reports">
+    <div class="glass-panel p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h5 class="mb-0"><i class="fa-solid fa-chart-pie me-2"></i><span data-i18n="nav_reports">Relatórios</span></h5>
+        <button class="btn btn-sm btn-outline-secondary" id="resetRadar"><i class="fa-solid fa-rotate"></i> <span data-i18n="reset_data">Reinicializar dados</span></button>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="glass-panel p-3">
+            <h6><span data-i18n="radar_ops">Desempenho operacional</span></h6>
+            <div class="radar-wrap"><canvas id="radarOps"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="glass-panel p-3">
+            <h6><span data-i18n="radar_teams">Capacidade das equipas</span></h6>
+            <div class="radar-wrap"><canvas id="radarTeams"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Histórico -->
+  <section class="view-section" id="view-history">
+    <div class="glass-panel p-3 mb-3">
+      <h5 class="mb-3"><i class="fa-solid fa-clock-rotate-left me-2"></i><span data-i18n="nav_history">Histórico</span></h5>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer glass-panel">
+    <div>
+      <i class="fa-solid fa-shield-halved me-1"></i> 
+        <a href="../public/citizen/privacy.html" data-i18n="footer_privacy" onclick="openFooterModal('privacy')">Privacidade e Proteção de Dados</a> |
+      <i class="fa-solid fa-file-contract me-1"></i>
+        <a href="../public/citizen/term.html" data-i18n="footer_terms" onclick="openFooterModal('terms')">Termos de Utilização</a> |
+      <i class="fa-regular fa-comment-dots me-1"></i> 
+        <a href="../public/citizen/contact-us.html" data-i18n="footer_contact" onclick="openFooterModal('contact')">Fale Connosco</a>
+    </div>
+    <div class="mt-2 small text-muted">© 2024 KIMBARA — <span data-i18n="brand_sub">Centro Operacional & de Equipas</span></div>
+  </footer>
+</main>
+
+<!-- ================= NEXA FAB ================= -->
+<button class="fab-chat" id="nexaFab" data-bs-toggle="modal" data-bs-target="#nexaModal" title="NEXA">
+  <img id="nexaFabAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=NEXA" alt="NEXA">
+  <span class="nexa-state-dot" id="nexaFabDot"></span>
+</button>
+
+<!-- ================= NEXA MODAL ================= -->
+<div class="modal fade nexa-modal" id="nexaModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="nexa-header">
+        <img id="nexaHeaderAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=NEXA" alt="NEXA">
+        <div class="flex-grow-1">
+          <div class="nexa-title">NEXA</div>
+          <div class="nexa-status" id="nexaStatus"><span class="dot"></span><span data-i18n="nexa_available">Disponível</span></div>
+        </div>
+        <button type="button" 
+                class="btn-close btn-close-white" 
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Galeria de avatares SÓ do chatbot -->
+      <div class="nexa-gallery" id="nexaGallery">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=NEXA" data-av="a1" class="selected">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA1" data-av="a2">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA2" data-av="a3">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA3" data-av="a4">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA4" data-av="a5">
+        <button class="upload-btn" id="nexaUploadBtn" title="Carregar avatar"><i class="fa-solid fa-upload"></i></button>
+        <input type="file" id="nexaUploadInput" accept="image/*" hidden>
+      </div>
+
+      <div id="chatBody"></div>
+
+      <div class="nexa-settings">
+        <label><input type="checkbox" id="nexaVoiceOn" checked> <span data-i18n="nexa_voice_on">Voz activa</span></label>
+        <label><span data-i18n="nexa_volume">Volume</span> <input type="range" id="nexaVolume" min="0" max="1" step="0.1" value="1"></label>
+        <label><span data-i18n="nexa_rate">Velocidade</span> <input type="range" id="nexaRate" min="0.5" max="1.5" step="0.1" value="1"></label>
+        <label><input type="radio" name="nexaReplyMode" value="text" checked> <span data-i18n="nexa_text">Texto</span></label>
+        <label><input type="radio" name="nexaReplyMode" value="audio"> <span data-i18n="nexa_audio">Áudio</span></label>
+      </div>
+
+      <div class="nexa-footer">
+        <button id="nexaMic" title="Microfone"><i class="fa-solid fa-microphone"></i></button>
+        <input type="text" id="nexaInput" data-i18n-ph="nexa_ph" placeholder="Escreva a sua pergunta...">
+        <button id="nexaSend"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PROFILE MODAL ================= -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="fa-solid fa-user-gear me-2"></i><span data-i18n="profile_title">Perfil</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Avatar do utilizador (galeria) -->
+      <img id="profilePreview" class="profile-avatar-preview" src="https://i.pravatar.cc/150?img=12" alt="avatar">
+      <div class="avatar-gallery" id="userAvatarGallery">
+        <img src="https://i.pravatar.cc/150?img=12" data-url="https://i.pravatar.cc/150?img=12" class="selected">
+        <img src="https://i.pravatar.cc/150?img=32" data-url="https://i.pravatar.cc/150?img=32">
+        <img src="https://i.pravatar.cc/150?img=45" data-url="https://i.pravatar.cc/150?img=45">
+        <img src="https://i.pravatar.cc/150?img=5" data-url="https://i.pravatar.cc/150?img=5">
+        <img src="https://i.pravatar.cc/150?img=68" data-url="https://i.pravatar.cc/150?img=68">
+      </div>
+      <div class="d-flex gap-2 justify-content-center mb-3">
+        <button class="btn btn-sm btn-outline-success" id="uploadUserAvatar"><i class="fa-solid fa-upload"></i> <span data-i18n="upload_photo">Carregar fotografia</span></button>
+        <button class="btn btn-sm btn-outline-danger" id="removeUserAvatar"><i class="fa-solid fa-trash"></i> <span data-i18n="remove_photo">Remover</span></button>
+        <input type="file" id="userAvatarInput" accept="image/*" hidden>
+      </div>
+
+      <!-- Dados do perfil -->
+      <div class="mb-2">
+        <label class="form-label small" data-i18n="profile_name">Nome</label>
+        <input type="text" class="form-control" id="profileName" value="António Manuel">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small" data-i18n="profile_email">Email</label>
+        <input type="email" class="form-control" id="profileEmail" value="antonio.manuel@kimbara.ao">
+      </div>
+
+      <!-- Submenu funcional -->
+      <div class="list-group mb-3">
+        <div class="profile-submenu-item" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i><span data-i18n="save_profile">Guardar alterações</span></div>
+        <div class="profile-submenu-item" onclick="changePassword()">
+          <a href="../public/validator/change-password.html">
+            <i class="fa-solid fa-key"></i>
+          <span data-i18n="change_password">Alterar senha</span>
+          </a>
+          
+        </div>
+        <div class="profile-submenu-item danger" onclick="logout()">
+          <a href="../public/validator/logout.html">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="logout">Terminar sessão</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Avatar NEXA (separado) -->
+      <hr>
+      <h6 class="small text-muted mb-2" data-i18n="nexa_identity">Identidade da NEXA (independente do seu avatar)</h6>
+      <div class="nexa-gallery p-0 border-0" id="profileNexaGallery">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=NEXA" data-av="a1" class="selected">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA1" data-av="a2">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA2" data-av="a3">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA3" data-av="a4">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA4" data-av="a5">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FOOTER MODAL ================= -->
+<div class="modal fade" id="footerModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0" id="footerModalTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div id="footerModalBody" class="small"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../js/dashboards/dashboard-tecnico.js"></script>
+</body>
+</html>
+
+

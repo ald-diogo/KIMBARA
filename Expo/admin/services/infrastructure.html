@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMBARA | INFRASTRUCTURE INTELLIGENCE</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Times+New+Roman:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="../../css/services/infrastructure.css" />
+
+</head>
+<body>
+<div class="container">
+
+  <!-- ========== HEADER ========== -->
+  <header class="header">
+    <div class="logo">
+      <h1><i class="fa-solid fa-tower-broadcast"></i> KIMBARA</h1>
+      <span>INFRASTRUCTURE INTELLIGENCE · ANGOLA</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline btn-outline-info" id="btnRelatorio">
+        <i class="fa-solid fa-file-lines"></i> Relatório Territorial
+      </button>
+      <button class="btn-outline btn-outline-success" id="btnExport">
+        <i class="fa-solid fa-download"></i> Exportar
+      </button>
+      <button class="btn-outline btn-outline-warning" id="btnAtualizar">
+        <i class="fa-solid fa-rotate"></i> Atualizar
+      </button>
+      <button class="btn-outline btn-outline-danger" id="btnLimpar">
+        <i class="fa-solid fa-trash-can"></i> Limpar Filtros
+      </button>
+      <button class="btn-outline theme-toggle" id="btnTema">
+        <i class="fa-solid fa-moon"></i> Tema
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== CARROSSEL ========== -->
+  <div class="carousel" id="carousel">
+    <div class="carousel-track" id="carouselTrack">
+      <div class="carousel-slide">
+        <i class="fa-solid fa-road"></i>
+        <div><h3>Rede Rodoviária Nacional</h3>
+        <p>Monitorização de estradas pavimentadas e não pavimentadas nas 18 províncias.</p></div>
+      </div>
+      <div class="carousel-slide">
+        <i class="fa-solid fa-bolt"></i>
+        <div><h3>Energia & Eletrificação</h3>
+        <p>Taxa de eletrificação rural e urbana por município.</p></div>
+      </div>
+      <div class="carousel-slide">
+        <i class="fa-solid fa-droplet"></i>
+        <div><h3>Água & Saneamento</h3>
+        <p>Cobertura de água potável e saneamento básico.</p></div>
+      </div>
+      <div class="carousel-slide">
+        <i class="fa-solid fa-hospital"></i>
+        <div><h3>Saúde & Educação</h3>
+        <p>Infraestruturas sociais por província e município.</p></div>
+      </div>
+    </div>
+    <button class="carousel-btn prev" id="carPrev"><i class="fa-solid fa-chevron-left"></i></button>
+    <button class="carousel-btn next" id="carNext"><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="carousel-dots" id="carDots"></div>
+  </div>
+
+  <!-- ========== FILTROS / JURISDIÇÃO ========== -->
+  <section class="filters">
+    <div class="filter-group">
+      <label><i class="fa-solid fa-map"></i> Província</label>
+      <select id="selProvincia"></select>
+    </div>
+    <div class="filter-group">
+      <label><i class="fa-solid fa-city"></i> Município</label>
+      <select id="selMunicipio"></select>
+    </div>
+    <div class="filter-group">
+      <label><i class="fa-solid fa-layer-group"></i> Sector</label>
+      <select id="selSector">
+        <option value="todos">Todos os sectores</option>
+        <option value="estradas">Estradas</option>
+        <option value="energia">Energia</option>
+        <option value="agua">Água & Saneamento</option>
+        <option value="saude">Saúde</option>
+        <option value="educacao">Educação</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="btnAplicar">
+      <i class="fa-solid fa-filter"></i> Aplicar Filtros
+    </button>
+  </section>
+
+  <!-- ========== KPIs ========== -->
+  <section class="grid" id="kpiGrid"></section>
+
+  <!-- ========== RELATÓRIO TERRITORIAL (RADAR + BARRAS) ========== -->
+  <section class="panel">
+    <div class="panel-header">
+      <h3><i class="fa-solid fa-chart-pie"></i> Relatório Territorial — Radar por Província</h3>
+      <button class="btn-outline btn-outline-info" id="btnRadar">
+        <i class="fa-solid fa-sync"></i> Atualizar Radar
+      </button>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box"><canvas id="radarChart"></canvas></div>
+      <div class="chart-box"><canvas id="barChart"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ========== MAPA ========== -->
+  <section class="panel">
+    <div class="panel-header">
+      <h3><i class="fa-solid fa-map-location-dot"></i> Mapa de Infraestruturas</h3>
+      <button class="btn-outline btn-outline-success" id="btnCentrar">
+        <i class="fa-solid fa-crosshairs"></i> Centrar Angola
+      </button>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <!-- ========== TABELA JURISDIÇÃO ========== -->
+  <section class="panel">
+    <div class="panel-header">
+      <h3><i class="fa-solid fa-table-list"></i> Jurisdição — Província / Município</h3>
+      <button class="btn-outline btn-outline-danger" id="btnLimparTabela">
+        <i class="fa-solid fa-eraser"></i> Limpar Seleção
+      </button>
+    </div>
+    <div style="overflow-x:auto">
+      <table id="tabelaJurisdicao">
+        <thead>
+          <tr>
+            <th>Província</th><th>Município</th><th>Estradas (km)</th>
+            <th>Energia (%)</th><th>Água (%)</th><th>Estado</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+
+  
+  <script src="../../js/services/infrastructure.js"></script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>EMERGENCY — KIMBARA</title>
+
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6.4.2 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts Inter (fallback) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../css/citizen/emergency.css" />
+    
+</head>
+<body>
+
+    <!-- OVERLAY MOBILE -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+             <a href="../validator/login.html">
+                <img src="../../images/assets/citizen/kimbara-logo-rbg.png" 
+                     class="heart" 
+                     onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend','<i class=\'fa-solid fa-hand-holding-heart\' style=\'font-size:3rem;color:#10b981;\'></i>')" alt="AID logo" />
+            </a>
+            
+            <p data-i18n="app_slogan">Estamos aqui para ajudar a encontrar um caminho seguro</p>
+        </div>
+
+        <div class="user-profile">
+            <img src="../../images/assets/gif/puppet.gif" alt="Anthony Dev">
+            <div style="font-weight: bold; font-size: 0.95rem;">Anthony Dev</div>
+            <div style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 15px;" data-i18n="profile_complete">Perfil Completo <i class="fa-solid fa-chevron-down"></i></div>
+            <button class="btn btn-outline-light btn-sm w-100" style="border-radius: 20px;" id="collapseSidebarBtn" data-i18n="collapse_sidebar"><i class="fa-solid fa-arrow-left-right"></i> <span>Recolher Sidebar</span></button>
+        </div>
+
+        <nav class="nav flex-column">
+            <a class="nav-link active" data-tab="inicio"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Início</span></a>
+            <a class="nav-link" data-tab="registar"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="nav_register">Preciso de Ajuda</span></a>
+            <a class="nav-link" data-tab="pedidos"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="nav_orders">Comunicar Abuso</span></a>
+            <a class="nav-link" data-tab="solucoes"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="nav_solutions">As Minhas Comunicações</span></a>
+            <a class="nav-link" data-tab="notificacoes"><i class="fa-regular fa-bell"></i> <span data-i18n="nav_notifications">Notificações</span> <span class="badge bg-danger rounded-pill ms-auto">3</span></a>
+            <a class="nav-link" data-tab="nexa"><i class="fa-solid fa-robot"></i> <span data-i18n="nav_nexa">NEXA AI — Assistente</span></a>
+            <a class="nav-link" data-tab="relatorios"><i class="fa-solid fa-chart-line"></i> <span data-i18n="nav_reports">Relatórios</span></a>
+            <a class="nav-link" data-tab="config"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_config">Configurações</span></a>
+            <a class="nav-link" data-tab="ajuda"><i class="fa-regular fa-circle-question"></i> <span data-i18n="nav_help">Ajuda</span></a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+
+        <!-- TOPBAR -->
+        <header class="topbar glass-panel">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" data-i18n-placeholder="search_placeholder" placeholder="Ex.: Preciso de ajuda, mas não sei a quem recorrer...">
+            </div>
+
+            <div class="top-actions">
+                <button class="theme-toggle" id="themeToggle"><i class="fa-solid fa-moon"></i> <i class="fa-solid fa-sun"></i></button>
+
+                <!-- LANGUAGE SELECTOR -->
+                <div class="lang-dropdown" id="langDropdown">
+                    <button class="lang-selector" id="langBtn" type="button">
+                        <i class="fa-solid fa-globe"></i> <span id="currentLangLabel">PT</span> <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="lang-dropdown-menu" id="langMenu">
+                        <div class="lang-item active" data-lang="pt"><span>🇵🇹</span> Português</div>
+                        <div class="lang-item" data-lang="en"><span>🇬🇧</span> English</div>
+                        <div class="lang-item" data-lang="fr"><span>🇫🇷</span> Français</div>
+                        <div class="lang-item" data-lang="es"><span>🇪🇸</span> Español</div>
+                        <div class="lang-item" data-lang="kmb"><span>🇦🇴</span> Kimbundu</div>
+                        <div class="lang-item" data-lang="umb"><span>🇦🇴</span> Umbundu</div>
+                        <div class="lang-item" data-lang="tch"><span>🇦🇴</span> Tchokwe</div>
+                    </div>
+                </div>
+
+                <button class="notification-icon"><i class="fa-regular fa-bell"></i><span class="notification-badge">3</span></button>
+                <img src="../../images/assets/gif/puppet.gif" alt="User" class="user-avatar" id="topAvatar" title="Ver perfil">
+            </div>
+        </header>
+
+        <!-- TAB: INÍCIO -->
+        <section class="tab-pane active" id="tab-inicio">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-7 hero-text">
+                    <h1 data-i18n="hero_title">Estamos aqui para ajudar a encontrar um caminho seguro</h1>
+                    <p data-i18n="hero_subtitle">O  EMERGENCY orienta, protege a sua identidade e encaminha para os serviços competentes.</p>
+                    <p style="font-size: 1rem; font-style: normal; color: #4a5568;" data-i18n="hero_desc">Se está em perigo imediato, mostramos-lhe prontamente os contactos dos serviços de emergência. Se pretende comunicar uma situação de abuso sem perigo imediato, oferecemos comunicação protegida, anexos seguros e acompanhamento.</p>
+                    <button class="btn btn-outline-danger btn-lg mt-3" style="border-radius: 30px; padding: 10px 30px;" onclick="activateTab('registar')">
+                        <span data-i18n="hero_cta">Preciso de Ajuda Imediata</span> <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+                <div class="col-lg-5 text-end"></div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card blue"><i class="fa-solid fa-shield-halved stat-icon"></i><div class="stat-info"><p data-i18n="stat_total">Comunicações Protegidas</p><h4>842</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +11%</div></div></div>
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card green"><i class="fa-solid fa-magnifying-glass stat-icon"></i><div class="stat-info"><p data-i18n="stat_resolved">Em Análise</p><h4>127</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +5%</div></div></div>
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card orange"><i class="fa-solid fa-paper-plane stat-icon"></i><div class="stat-info"><p data-i18n="stat_analysis">Encaminhadas</p><h4>318</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +9%</div></div></div>
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card purple"><i class="fa-solid fa-circle-check stat-icon"></i><div class="stat-info"><p data-i18n="stat_waiting">Receção Confirmada</p><h4>204</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +3%</div></div></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="glass-panel p-3 mb-4">
+                        <h5 class="mb-3"><i class="fa-solid fa-shield-heart me-2"></i> <span data-i18n="problem_types">Categorias de Situação</span></h5>
+                        <p class="text-muted small mb-3" data-i18n="problem_select">Selecione a categoria que melhor descreve a situação. Isto orienta o atendimento — não declara automaticamente que um crime ocorreu.</p>
+                        <div class="row g-2">
+                            <div class="col-6 col-sm-4 col-md-4"><div class="category-card">
+                                <img src="../../images/assets/citizen/violencia_domestica.jpg" alt="Violência Doméstica"><h6 data-i18n="cat_domestic">Violência Doméstica</h6><p data-i18n="cat_domestic_desc">Abuso no lar</p><button class="btn btn-outline-danger btn-sm" onclick="selectCategory('Violência Doméstica', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4"><div class="category-card">
+                                <img src="../../images/assets/citizen/abuso_sexual.jpg" alt="Abuso Sexual"><h6 data-i18n="cat_sexual">Abuso Sexual</h6><p data-i18n="cat_sexual_desc">Comunicação protegida</p><button class="btn btn-outline-danger btn-sm" onclick="selectCategory('Abuso Sexual', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4"><div class="category-card">
+                                <img src="../../images/assets/citizen/violencia_crianca.jpg" alt="Violência contra Crianças"><h6 data-i18n="cat_child_violence">Violência contra Crianças</h6><p data-i18n="cat_child_violence_desc">Proteção infantil</p><button class="btn btn-outline-danger btn-sm" onclick="selectCategory('Violência contra Crianças', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4"><div class="category-card">
+                                <img src="../../images/assets/citizen/trafico.jpg" alt="Ameaças"><h6 data-i18n="cat_threats">Ameaças / Perseguição</h6><p data-i18n="cat_threats_desc">Risco de segurança</p><button class="btn btn-outline-danger btn-sm" onclick="selectCategory('Ameaças ou Perseguição', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4"><div class="category-card">
+                                <img src="../../images/assets/citizen/trafico.jpg" alt="Tráfico"><h6 data-i18n="cat_trafficking">Tráfico de Pessoas</h6><p data-i18n="cat_trafficking_desc">Exploração</p><button class="btn btn-outline-danger btn-sm" onclick="selectCategory('Tráfico de Pessoas', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                        </div>
+                    </div>
+
+                    <!-- MAP CARD -->
+                    <div class="glass-panel p-3 mb-4" id="mapCard">
+                        <h5 class="mb-3"><i class="fa-solid fa-map-location-dot me-2 text-danger"></i> <span data-i18n="map_title">Localização Protegida — Angola</span></h5>
+                        <div class="map-toolbar">
+                            <button class="btn btn-sm btn-outline-danger rounded-pill" id="btnMyLocation"><i class="fa-solid fa-location-crosshairs me-1"></i> <span data-i18n="map_my_location">Minha localização</span></button>
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnCenterAngola"><i class="fa-solid fa-globe me-1"></i> <span data-i18n="map_center">Centrar em Angola</span></button>
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=Angola" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill"><i class="fa-brands fa-google me-1"></i> <span data-i18n="map_google">Abrir no Google Maps</span></a>
+                        </div>
+                        <div class="map-wrapper">
+                            <div id="map"></div>
+                            <button class="map-capture-btn" id="btnCaptureMap" title="Capturar imagem do mapa para anexar">
+                                <i class="fa-solid fa-camera"></i> Capturar Mapa
+                            </button>
+                        </div>
+                        <div class="map-captured-preview" id="mapCapturedPreview">
+                            <img id="mapCapturedImg" alt="Mapa capturado" />
+                            <div class="capture-actions">
+                                <span><i class="fa-solid fa-check-circle text-success me-1"></i> Mapa capturado</span>
+                                <span>
+                                    <button class="btn btn-sm btn-outline-success rounded-pill me-1" onclick="attachMapCapture()"><i class="fa-solid fa-paperclip me-1"></i> Anexar</button>
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="discardMapCapture()"><i class="fa-solid fa-trash-can"></i></button>
+                                </span>
+                            </div>
+                        </div>
+                        <small class="text-muted d-block mt-2" data-i18n="map_note">A localização só é partilhada com os destinatários que realmente precisam dela. Nunca é publicada automaticamente. Em perigo imediato, contacte os serviços de emergência.</small>
+                    </div>
+
+                    <!-- ========== NOVO CARD: MAPA DE CALOR ========== -->
+                    <div class="glass-panel p-3 mb-4" id="heatmapCard">
+                        <h5 class="mb-3"><i class="fa-solid fa-fire me-2 text-danger"></i> Mapa de Calor — Crimes e Infrações</h5>
+                        <p class="text-muted small mb-2">Visualização agregada de incidentes registados por província. Quanto mais intensa a cor, maior a concentração de ocorrências. <strong>Dados fictícios para demonstração.</strong></p>
+                        <div class="heatmap-wrapper">
+                            <div id="heatmap"></div>
+                        </div>
+                        <div class="heatmap-legend">
+                            <span><i class="fa-solid fa-circle" style="color:#22c55e; font-size:0.6rem;"></i> Baixa</span>
+                            <div class="gradient-bar"></div>
+                            <span><i class="fa-solid fa-circle" style="color:#dc2626; font-size:0.6rem;"></i> Alta</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-4">
+                        <h5 class="mb-3"><i class="fa-solid fa-pen me-2"></i> <span data-i18n="describe_situation">Comunicar uma Situação de Abuso</span></h5>
+                        <div class="upload-area mb-3" onclick="alert('Funcionalidade de upload de ficheiros será implementada aqui. O NEXUS PRIVACY SHIELD permitirá pixelizar rostos, ocultar dados sensíveis e remover metadados antes do envio.')">
+                            <i class="fa-regular fa-image fa-2x mb-2"></i>
+                            <p class="mb-0" data-i18n="upload_drag">Arraste imagens ou clique para anexar</p>
+                            <small data-i18n="upload_types">(Fotografias, Documentos PDF ou Áudio — com proteção visual)</small>
+                        </div>
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fa-solid fa-location-dot"></i> <span data-i18n="btn_get_location">Capturar Localização</span></button>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fa-solid fa-lock"></i> <span data-i18n="btn_protected_location">Localização Protegida</span></button>
+                        </div>
+                        <button class="btn btn-danger w-100" style="border-radius: 10px; font-weight: 600;"><span data-i18n="btn_send_request">Enviar Comunicação Protegida</span> <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="glass-panel nexa-panel mb-4">
+                        <div class="nexa-header"><i class="fa-solid fa-robot nexa-icon"></i><h5 class="mb-0" data-i18n="nexa_title">NEXUS AI — Classificação de Risco</h5></div>
+                        <div class="nexa-status"><i class="fa-solid fa-circle-check text-success"></i> <span data-i18n="nexa_cat">Categoria Identificada:</span> <strong data-i18n="nexa_cat_val">Violência Doméstica</strong></div>
+                        <div class="nexa-status"><i class="fa-solid fa-triangle-exclamation text-danger"></i> <span data-i18n="nexa_urgency">Risco:</span> <span class="badge bg-danger" data-i18n="nexa_urgency_val">Elevado</span></div>
+                        <div class="nexa-status"><i class="fa-solid fa-clock text-warning"></i> <span data-i18n="nexa_immediate">Perigo Imediato:</span> <strong data-i18n="nexa_immediate_val">A confirmar com o utilizador</strong></div>
+                        <div class="nexa-status"><i class="fa-solid fa-location-dot text-primary"></i> <span data-i18n="nexa_loc">Localização:</span> <strong>Malanje</strong></div>
+                        <div class="nexa-footer"><i class="fa-solid fa-robot me-2"></i> <span data-i18n="nexa_footer">A NEXA AI identifica sinais de risco e sugere caminhos. Não declara culpa, não garante que ocorreu um crime e não substitui avaliação profissional.</span></div>
+                    </div>
+
+                    <!-- ========== NOVO CARD: SINAIS DE AJUDA DISCRETA ========== -->
+                    <div class="glass-panel p-4 mb-4" id="signalsCard">
+                        <h5 class="mb-2"><i class="fa-solid fa-hand me-2 text-danger"></i> Sinais de Ajuda Discreta</h5>
+                        <p class="text-muted small mb-3">Gestos e sinais que podem salvar vidas. Use quando não puder falar ou escrever livremente.</p>
+                        
+                        <!-- Imagem adicionada na secção de sinais secretos -->
+                        <div class="text-center mb-3">
+                            <img src="../../images/assets/citizen/gestos-code.jpg" alt="Sinais de ajuda discreta" style="max-width:100%; border-radius:12px; max-height:180px; object-fit:cover;">
+                        </div>
+                        
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">🤙</div>
+                                    <h6>Sinal "Ligue-me"</h6>
+                                    <p>Mão fechada com polegar e mindinho estendidos (formato telefone). Indica: <strong>«Liga para a polícia / alguém me ajude»</strong>.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">✋</div>
+                                    <h6>Palma Aberta</h6>
+                                    <p>Mão aberta à altura do peito, palma para fora. Indica: <strong>«Pare, estou em perigo, não me toque»</strong>. Usado em violência doméstica.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">👊</div>
+                                    <h6>Punho Fechado</h6>
+                                    <p>Punho fechado no peito, polegar para dentro. Indica: <strong>«Estou a ser agredido, preciso de ajuda urgente»</strong>.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">🖐️</div>
+                                    <h6>Dedo no Pescoço</h6>
+                                    <p>Dois dedos cruzados no pescoço (como um "X"). Indica: <strong>«Socorro, estou em risco de vida»</strong>. Sinal universal de perigo.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">👌</div>
+                                    <h6>Círculo com os Dedos</h6>
+                                    <p>Polegar e indicador formando um círculo, outros dedos estendidos. Indica: <strong>«Está tudo bem?»</strong> — usado para confirmar se a vítima está segura.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">🤫</div>
+                                    <h6>Dedo nos Lábios</h6>
+                                    <p>Indicador sobre os lábios, olhar fixo. Indica: <strong>«Silêncio, há perigo, não fale alto»</strong>. Usado quando o agressor está perto.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">👋</div>
+                                    <h6>Aceno Repetido</h6>
+                                    <p>Acenar repetidamente com a mão aberta, olhar fixo. Indica: <strong>«Preciso de ajuda, não estou a brincar»</strong>.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">✊</div>
+                                    <h6>Punho no Peito</h6>
+                                    <p>Bater levemente no peito com o punho. Indica: <strong>«Estou a ser vítima de violência»</strong>.</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="signal-card">
+                                    <div class="signal-img">🖖</div>
+                                    <h6>Sinal "Vulcano"</h6>
+                                    <p>Dedos separados em V entre o médio e o anelar. Indica: <strong>«Preciso de socorro imediato»</strong> em contexto de emergência.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-warning mt-3 mb-0 small" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Importante:</strong> Estes sinais não são universais nem oficialmente reconhecidos pela Polícia de Angola. Use-os apenas em situações de emergência extrema onde falar seja impossível. Sempre que puder, contacte diretamente os serviços de emergência: Polícia (canal oficial), SPCB (+244 115) ou INAC (15015 / 116).
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-4 mb-4">
+                        <h5 class="mb-4"><i class="fa-solid fa-clock-rotate-left me-2"></i> <span data-i18n="track_title">Acompanhe a Sua Comunicação</span></h5>
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                            <span class="badge bg-warning text-dark"><i class="fa-solid fa-circle-check"></i> <span data-i18n="track_status">Em Análise</span></span>
+                            <span class="small text-muted">Ref: NE-2026-004728 <i class="fa-regular fa-copy"></i></span>
+                        </div>
+                        <div class="timeline mb-4">
+                            <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-check"></i></div><span data-i18n="step_registered">Registada</span><div class="small text-muted" style="font-size: 0.7rem;">26/10/2026</div></div>
+                            <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-spinner fa-spin"></i></div><span data-i18n="step_analysis">Em Análise</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_identified">Encaminhamento Identificado</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_ready">Preparada para Envio</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_sent">Enviada</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_confirmed">Receção Confirmada</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_followup">Em Acompanhamento</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_closed">Encerrada</span></div>
+                        </div>
+                        <div class="text-center">
+                            <div class="d-inline-block p-2 bg-white rounded border">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=HumanNexus-NE-2026-004728" alt="DataMatrix" style="width: 100px; height: 100px; max-width: 100%;">
+                            </div>
+                            <p class="small mt-2 mb-0" data-i18n="proof">Comprovativo<br>(DataMatrix)</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel tips-panel">
+                        <h6 class="mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i> <span data-i18n="tips_title">Dicas de Segurança</span></h6>
+                        <ul>
+                            <li><i class="fa-solid fa-check-circle"></i> <span data-i18n="tip1">Em perigo imediato, contacte diretamente os serviços de emergência — não espere pelo registo na plataforma.</span></li>
+                            <li><i class="fa-solid fa-check-circle"></i> <span data-i18n="tip2">A pixelização e a transformação vocal não garantem anonimato absoluto.</span></li>
+                            <li><i class="fa-solid fa-check-circle"></i> <span data-i18n="tip3">O sistema não apaga o histórico do navegador, notificações ou registos de rede.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: REGISTAR (Preciso de Ajuda) -->
+        <section class="tab-pane" id="tab-registar">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-triangle-exclamation me-2 text-danger"></i> <span data-i18n="register_title">Preciso de Ajuda</span></h3>
+                <p class="text-muted" data-i18n="register_desc">Diga-nos apenas o essencial. Se houver perigo imediato, mostramos prontamente os contactos dos serviços de emergência — sem depender de registo, GPS ou inteligência artificial.</p>
+                <form onsubmit="event.preventDefault(); alert('Comunicação registada! Referência: NE-2026-004728. Se houver perigo imediato, contacte os serviços de emergência.');">
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label" data-i18n="label_immediate">Existe perigo imediato neste momento?</label>
+                            <select class="form-select" id="perigoSelect">
+                                <option data-i18n="opt_immediate_yes">Sim — preciso de ajuda agora</option>
+                                <option data-i18n="opt_immediate_no">Não — pretendo comunicar uma situação</option>
+                                <option data-i18n="opt_immediate_unsure">Não sei ao certo</option>
+                            </select>
+                        </div>
+                        <div class="col-12"><label class="form-label" data-i18n="label_description">O que aconteceu? (descreva apenas o que for seguro para si)</label><textarea class="form-control" id="denunciaDescricao" rows="3" data-i18n-placeholder="placeholder_description" placeholder="Descreva a situação sem pormenores desnecessários..."></textarea></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="label_category">Categoria (opcional)</label>
+                            <select class="form-select" id="categoriaSelect">
+                                <option data-i18n="opt_domestic">Violência Doméstica</option>
+                                <option data-i18n="opt_sexual">Abuso Sexual</option>
+                                <option data-i18n="opt_child_violence">Violência contra Crianças</option>
+                                <option data-i18n="opt_threats">Ameaças ou Perseguição</option>
+                                <option data-i18n="opt_trafficking">Tráfico de Pessoas</option>
+                                <option data-i18n="opt_other">Outra Situação de Risco</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="label_mode">Forma de comunicação</label>
+                            <select class="form-select">
+                                <option data-i18n="opt_mode_anon">Sem identificação pública</option>
+                                <option data-i18n="opt_mode_identified">Com identificação</option>
+                                <option data-i18n="opt_mode_reserved">Identificação reservada</option>
+                                <option data-i18n="opt_mode_contact">Pedido de contacto por profissional</option>
+                            </select>
+                        </div>
+                        <!-- ===== PROVÍNCIA E MUNICÍPIO (SELECTS DINÂMICOS) ===== -->
+                        <div class="col-md-6">
+                            <label class="form-label" data-i18n="label_province">Província</label>
+                            <select class="form-select" id="provinciaSelect">
+                                <option value="">Selecione a província...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" data-i18n="label_municipality">Município</label>
+                            <select class="form-select" id="municipioSelect" disabled>
+                                <option value="">Selecione primeiro a província...</option>
+                            </select>
+                        </div>
+
+                        <!-- ========== NOVO: MAPA DE TRIANGULAÇÃO GOOGLE MAPS ========== -->
+                        <div class="col-12">
+                            <label class="form-label"><i class="fa-brands fa-google me-1 text-danger"></i> Mapa de Triangulação — A posição é ajustada à medida que preenche</label>
+                            <div id="denunciaMapWrapper">
+                                <div id="denunciaGoogleMap"></div>
+                            </div>
+                            <div class="triangulation-status" id="triangulationStatus">
+                                <span class="triangulation-dot" id="triangulationDot"></span>
+                                <span id="triangulationText">Aguardando dados — preencha província, município e descrição para triangular a localização.</span>
+                            </div>
+                        </div>
+
+                        <div class="col-12"><div class="upload-area"><i class="fa-regular fa-image fa-2x mb-2"></i><p class="mb-0" data-i18n="upload_attach">Anexar fotos, documentos ou áudio (com NEXUS PRIVACY SHIELD)</p></div></div>
+                        <div class="col-12"><button type="submit" class="btn btn-danger w-100" style="border-radius: 10px; font-weight: 600;"><span data-i18n="btn_submit">Enviar Comunicação Protegida</span> <i class="fa-solid fa-paper-plane ms-2"></i></button></div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB: PEDIDOS (Comunicar Abuso) -->
+        <section class="tab-pane" id="tab-pedidos">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-shield-halved me-2 text-danger"></i> <span data-i18n="orders_title">Comunicar uma Situação de Abuso</span></h3>
+                <p class="text-muted" data-i18n="orders_desc">Comunique uma situação concreta sem precisar de conhecer a instituição responsável. Pode escolher anonimato, confidencialidade ou identificação reservada — explicamos claramente o que cada modalidade oferece.</p>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th data-i18n="th_ref">Referência</th><th data-i18n="th_cat">Categoria</th><th data-i18n="th_date">Data</th><th data-i18n="th_status">Estado</th><th data-i18n="th_actions">Ações</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>NE-2026-004728</strong></td><td data-i18n="cat_domestic_label">Violência Doméstica</td><td>26/10/2026</td><td><span class="badge bg-warning text-dark" data-i18n="status_analysis">Em Análise</span></td><td><button class="btn btn-sm btn-outline-danger" data-i18n="btn_details">Detalhes</button></td></tr>
+                            <tr><td><strong>NE-2026-004690</strong></td><td data-i18n="cat_child_label">Violência contra Crianças</td><td>24/10/2026</td><td><span class="badge bg-info text-dark" data-i18n="status_sent">Enviada</span></td><td><button class="btn btn-sm btn-outline-danger" data-i18n="btn_details">Detalhes</button></td></tr>
+                            <tr><td><strong>NE-2026-004533</strong></td><td data-i18n="cat_threats_label">Ameaças ou Perseguição</td><td>18/10/2026</td><td><span class="badge bg-success" data-i18n="status_confirmed">Receção Confirmada</span></td><td><button class="btn btn-sm btn-outline-danger" data-i18n="btn_details">Detalhes</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-warning mt-3 mb-0 small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> <span data-i18n="orders_note">Comunicar ao HUMAN NEXUS não é o mesmo que comunicar oficialmente à instituição. O estado indica se houve confirmação de receção. A plataforma não promete anonimato absoluto se não o puder garantir.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: SOLUÇÕES (As Minhas Comunicações / Canais de Proteção) -->
+        <section class="tab-pane" id="tab-solucoes">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-clipboard-check me-2 text-danger"></i> <span data-i18n="solutions_title">Canais de Proteção — Instituições de Angola</span></h3>
+                <p class="text-muted" data-i18n="solutions_desc">Entidades com competências relevantes. A inclusão não significa parceria automática com o HUMAN NEXUS — indique sempre quando não consegue confirmar a disponibilidade de um canal.</p>
+                <div class="list-group">
+                    <a href="https://governo.gov.ao/" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-building-columns text-danger me-2"></i> <span data-i18n="sol1">Polícia Nacional de Angola — canais oficiais de segurança pública</span></a>
+                    <a href="https://sic.gov.ao/" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-shield-halved text-danger me-2"></i> <span data-i18n="sol2">SIC — Serviço de Investigação Criminal (queixas e denúncias eletrónicas)</span></a>
+                    <a href="https://spcb.gov.ao/spcb/contactos" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-truck-medical text-warning me-2"></i> <span data-i18n="sol3">SPCB — Proteção Civil e Bombeiros · Linha +244 115</span></a>
+                    <a href="https://minsa.gov.ao/" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-heart-pulse text-success me-2"></i> <span data-i18n="sol4">MINSA — Ministério da Saúde de Angola</span></a>
+                    <a href="https://masfamu.gov.ao/home" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-child text-info me-2"></i> <span data-i18n="sol5">MASFAMU / INAC — Proteção social, familiar e infantil · Linha 15015 / 116</span></a>
+                    <a href="https://minjud.gov.ao/web/contactos" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-scale-balanced text-primary me-2"></i> <span data-i18n="sol6">MINJUD — Ministério da Justiça e dos Direitos Humanos</span></a>
+                    <a href="https://www.tribunalconstitucional.ao/" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-gavel text-secondary me-2"></i> <span data-i18n="sol7">Tribunal Constitucional de Angola</span></a>
+                    <a href="https://cruzvermelha.org.ao" target="_blank" class="list-group-item list-group-item-action"><i class="fa-solid fa-plus text-danger me-2"></i> <span data-i18n="sol8">Cruz Vermelha de Angola — situações de desastre e vulnerabilidade</span></a>
+                    <a href="mailto:admin@associacaonaturezadoamor.org" class="list-group-item list-group-item-action"><i class="fa-solid fa-envelope text-warning me-2"></i> <span data-i18n="sol9">Associação Natureza do Amor — admin@associacaonaturezadoamor.org</span></a>
+                </div>
+                <div class="alert alert-info mt-3 mb-0 small" role="alert">
+                    <i class="fa-solid fa-circle-info me-1"></i> <span data-i18n="sol_note">Três modalidades de encaminhamento: 1) Orientação (canal oficial para contacto direto); 2) Encaminhamento assistido (profissional ajuda a preparar); 3) Encaminhamento integrado (envio direto por integração autorizada, com confirmação de receção quando disponível).</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: NOTIFICAÇÕES -->
+        <section class="tab-pane" id="tab-notificacoes">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-regular fa-bell me-2 text-warning"></i> <span data-i18n="notifications_title">Notificações</span></h3>
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span data-i18n="notif1">Comunicação NE-2026-004728 registada e em análise</span> <span class="badge bg-warning text-dark rounded-pill" data-i18n="notif_new">Nova</span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span data-i18n="notif2">A entidade ainda não confirmou receção. Consulte a página da comunicação.</span> <span class="badge bg-info text-dark rounded-pill">2h</span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span data-i18n="notif3">Dica: em perigo imediato, contacte os serviços de emergência.</span> <span class="badge bg-success rounded-pill" data-i18n="notif_yesterday">Ontem</span></li>
+                </ul>
+                <div class="alert alert-warning mt-3 mb-0 small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> <span data-i18n="notif_warning">Uma notificação inesperada pode aumentar o risco se for descoberta por alguém que controla o dispositivo. Escolha o modo de contacto mais seguro para si.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: NEXA -->
+        <section class="tab-pane" id="tab-nexa">
+            <div class="glass-panel p-5 text-center">
+                <i class="fa-solid fa-robot fa-3x text-danger mb-3"></i>
+                <h3>NEXA AI</h3>
+                <p data-i18n="nexa_tab_desc">Converse por texto ou voz com a assistente do  EMERGENCY. Ela identifica sinais de risco, orienta sobre proteção, privacidade e canais oficiais — sem substituir a avaliação de profissionais.</p>
+                <button class="btn btn-danger btn-lg rounded-pill" onclick="openChat()"><i class="fa-solid fa-comments me-2"></i> <span data-i18n="nexa_tab_btn">Abrir Chat</span></button>
+            </div>
+        </section>
+
+        <!-- TAB: RELATÓRIOS -->
+        <section class="tab-pane" id="tab-relatorios">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-danger"></i> <span data-i18n="reports_title">Relatórios</span></h3>
+                <p data-i18n="reports_desc">Resumo do impacto do  EMERGENCY. Os indicadores distinguem informação verificada, pendente e agregada. Nunca expõem dados pessoais.</p>
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="stat-card blue rounded p-3"><i class="fa-solid fa-shield-halved stat-icon"></i><div class="stat-info"><p data-i18n="stat_total">Comunicações Protegidas</p><h4>842</h4></div></div></div>
+                    <div class="col-md-6"><div class="stat-card green rounded p-3"><i class="fa-solid fa-circle-check stat-icon"></i><div class="stat-info"><p data-i18n="stat_waiting">Receção Confirmada</p><h4>204</h4></div></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: CONFIGURAÇÕES -->
+        <section class="tab-pane" id="tab-config">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-gear me-2"></i> <span data-i18n="config_title">Configurações</span></h3>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="darkModeSwitch"><label class="form-check-label" for="darkModeSwitch" data-i18n="config_dark">Modo escuro</label></div>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="notifSwitch" checked><label class="form-check-label" for="notifSwitch" data-i18n="config_notif">Receber notificações</label></div>
+                <div class="alert alert-secondary mt-3 mb-0 small" role="alert">
+                    <i class="fa-solid fa-lock me-1"></i> <span data-i18n="config_note">A localização só é partilhada com destinatários que realmente precisam dela. A partilha com contacto de confiança explica quando começa, com quem ocorre e como termina.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: AJUDA -->
+        <section class="tab-pane" id="tab-ajuda">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-regular fa-circle-question me-2"></i> <span data-i18n="help_title">Ajuda</span></h3>
+                <p data-i18n="help_how">Como funciona o  EMERGENCY:</p>
+                <ol>
+                    <li data-i18n="help1">Distingue perigo imediato, necessidade de proteção e comunicação de um possível crime sem perigo imediato.</li>
+                    <li data-i18n="help2">Em perigo imediato, mostra prontamente os contactos dos serviços de emergência — sem depender de registo, GPS ou IA.</li>
+                    <li data-i18n="help3">Oferece comunicação protegida: anonimato, confidencialidade ou identificação reservada — explicando claramente o que cada modalidade oferece.</li>
+                    <li data-i18n="help4">Permite anexar provas com o NEXUS PRIVACY SHIELD (pixelização, redação, remoção de metadados) e o NEXUS VOICE SHIELD (transcrição, transformação vocal).</li>
+                    <li data-i18n="help5">A NEXA AI identifica sinais de risco e orienta para canais oficiais — não declara culpa, não garante que ocorreu um crime e não substitui avaliação profissional.</li>
+                    <li data-i18n="help6">Acompanha o estado real da comunicação — sem confundir registo interno com confirmação oficial da entidade.</li>
+                </ol>
+                <button class="btn btn-outline-danger rounded-pill" onclick="openChat()"><i class="fa-solid fa-robot me-2"></i> <span data-i18n="help_btn">Falar com a NEXA AI</span></button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div>
+                <a href="privacy.html">
+                    <i class="fa-solid fa-shield-halved me-1"></i> 
+                <span data-i18n="footer_privacy">
+                    Privacidade e Proteção de Dados</span>
+                </a>
+                 |
+                
+                <a href="term.html">
+                    <i class="fa-solid fa-file-contract me-1"></i>
+                <span data-i18n="footer_terms">Termos de Utilização</span>
+                </a>
+                
+                 |
+                <i class="fa-regular fa-comment-dots me-1"></i> <span data-i18n="footer_contact">Fale Connosco</span>
+            </div>
+            <div><em data-i18n="footer_slogan">HUMAN NEXUS — A pessoa escolhe como comunicar; o sistema ajuda a encontrar o caminho seguro; as entidades competentes mantêm a responsabilidade pelas decisões oficiais.</em></div>
+        </footer>
+    </main>
+
+    <!-- BOTÃO FLUTUANTE PRINCIPAL DO CHAT -->
+    <button class="fab-chat" id="fabChatMain" onclick="openChat()" title="Falar com a NEXA AI"><i class="fa-solid fa-robot"></i></button>
+
+    <!-- MODAL DO CHAT -->
+    <div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" style="position: relative;">
+            <div class="modal-content" style="position: relative; overflow: hidden;">
+                <div class="modal-header">
+                    <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=200&auto=format&fit=crop" alt="NEXA" class="chat-avatar me-2">
+                    <div>
+                        <h5 class="modal-title mb-0" id="chatModalLabel">NEXA AI</h5>
+                        <small class="text-success"><i class="fa-solid fa-circle" style="font-size:0.5rem;"></i> <span data-i18n="chat_online">Online — assistente do  EMERGENCY</span></small>
+                    </div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="chatBody"></div>
+                    <div class="input-group mt-3">
+                        <button class="btn btn-outline-secondary" id="micBtn" title="Falar por voz"><i class="fas fa-microphone"></i></button>
+                        <input type="text" id="chatInput" class="form-control" data-i18n-placeholder="chat_placeholder" placeholder="Descreva apenas o que for seguro para si..." autocomplete="off">
+                        <button class="btn btn-danger" id="sendBtn"><i class="fa fa-send"></i></button>
+                    </div>
+                    <div class="form-check form-switch mt-2" style="font-size:0.8rem;">
+                        <input class="form-check-input" type="checkbox" id="voiceOutputToggle" checked>
+                        <label class="form-check-label" for="voiceOutputToggle" data-i18n="chat_voice_toggle">Resposta por voz (feminina)</label>
+                    </div>
+                    <div class="alert alert-warning mt-2 mb-0 small py-1 px-2" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> <span data-i18n="chat_warning">O chat não substitui os serviços de emergência. Em perigo imediato, contacte diretamente as autoridades.</span>
+                    </div>
+                </div>
+
+                <!-- FABs DENTRO DO MODAL DO CHAT -->
+                <div class="chat-fab-stack" id="chatFabStack">
+                    <button class="chat-fab-btn" id="fabHistory" title="Histórico de conversas">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="chat-fab-tooltip">Histórico de conversas</span>
+                    </button>
+                    <button class="chat-fab-btn" id="fabClearHistory" title="Limpar histórico">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="chat-fab-tooltip">Limpar histórico</span>
+                    </button>
+                    <button class="chat-fab-btn" id="fabVoiceToggleModal" title="Ativar/desativar voz">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span class="chat-fab-tooltip">Ativar/desativar voz</span>
+                    </button>
+                    <button class="chat-fab-btn" id="fabSpecialistModal" title="Falar com especialista">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <span class="chat-fab-tooltip">Falar com especialista</span>
+                    </button>
+                </div>
+
+                <!-- PAINEL DE HISTÓRICO -->
+                <div class="chat-history-panel" id="chatHistoryPanel">
+                    <div class="chat-history-header">
+                        <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Histórico de Conversas</h5>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill" id="closeHistoryBtn"><i class="fa-solid fa-xmark"></i> Fechar</button>
+                    </div>
+                    <ul class="chat-history-list" id="chatHistoryList">
+                        <li class="empty-history"><i class="fa-regular fa-comments fa-2x mb-2 d-block"></i>Nenhuma conversa guardada ainda.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DO AVATAR -->
+    <div class="modal fade" id="avatarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                <img src="../../images/assets/gif/puppet.gif" alt="Anthony Dev" class="avatar-big">
+                <div class="avatar-name">Anthony Dev</div>
+                <div class="avatar-phone">+244 921 15 16 85</div>
+                <div class="avatar-actions">
+                    <button class="avatar-action">
+                        <div class="circle">
+                            <i class="fa-solid fa-user-plus"></i></div>
+                        <span data-i18n="av_voice">Criar Conta</span>
+                    </button>
+                    
+                    <button class="avatar-action" onclick="alert('Chamada de voz iniciada...')">
+                        <div class="circle">
+                            <i class="fa-solid fa-phone"></i></div>
+                        <span data-i18n="av_voice">Voz</span>
+                    </button>
+                    <button class="avatar-action" onclick="alert('Videochamada iniciada...')">
+                        <div class="circle"><i class="fa-solid fa-video"></i></div>
+                        <span data-i18n="av_video">Videochamada</span>
+                    </button>
+                    <button class="avatar-action" onclick="alert('A pesquisar contacto...')">
+                        <div class="circle"><i class="fa-solid fa-magnifying-glass"></i></div>
+                        <span data-i18n="av_search">Pesquisar</span>
+                    </button>
+                </div>
+                <div class="social-row">
+                    <a class="social-wa" href="https://wa.me/244921151685" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a class="social-tg" href="https://t.me/+244921151685" target="_blank" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                    <a class="social-ig" href="https://instagram.com/" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Leaflet Heatmap Plugin -->
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    
+    <script src="../../js/citizen/emergency.js"></script>
+</body>
+</html>

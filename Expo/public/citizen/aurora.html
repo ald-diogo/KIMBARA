@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KIMBARA — protótipo demonstrativo de monitorização, assistência e resposta a emergências.">
+  <title>KIMBARA | Global Human Alert & Response Network</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+ <link rel="stylesheet" href="../../css/citizen/aurora.css" />
+  
+</head>
+<body>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+         <a href="index.html">
+        <img src="../../images/assets/citizen/kimb-sat.png" 
+           class="halved" 
+           style="font-size:2.4rem;color:white;"/>
+      </a>
+      </div>
+      <div><div class="brand-name">KIMBARA</div><div class="brand-sub">GLOBAL HUMAN ALERT NETWORK</div></div>
+    </div>
+    <div class="nav-label">Operações</div>
+    <button class="side-link active" data-view="command"><i class="bi bi-grid-1x2"></i> COMMAND</button>
+    <button class="side-link" data-view="people"><i class="bi bi-people"></i> PEOPLE</button>
+    <button class="side-link" data-view="geo"><i class="bi bi-geo-alt"></i> GEO</button>
+    <button class="side-link" data-view="intelligence"><i class="bi bi-stars"></i> INTELLIGENCE</button>
+    <button class="side-link" data-view="alert"><i class="bi bi-broadcast"></i> ALERT</button>
+    <button class="side-link" data-view="connect"><i class="bi bi-share"></i> CONNECT</button>
+    <button class="side-link" data-view="response"><i class="bi bi-life-preserver"></i> RESPONSE</button>
+    <button class="side-link" data-view="analytics"><i class="bi bi-bar-chart"></i> ANALYTICS</button>
+    <div class="nav-label mt-3">Administração</div>
+    <button class="side-link" data-view="security"><i class="bi bi-shield-lock"></i> Segurança e auditoria</button>
+    <button class="side-link" data-view="settings"><i class="bi bi-gear"></i> Configurações</button>
+    <div class="sidebar-bottom">
+      <div class="d-flex align-items-center gap-2 px-2 mb-3"><span class="pulse"></span><small class="muted">Ambiente demonstrativo</small></div>
+      <button class="side-link" id="helpBtn"><i class="bi bi-question-circle"></i> Centro de ajuda</button>
+      <button class="side-link" id="logoutBtn"><i class="bi bi-box-arrow-left"></i> Terminar sessão</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="icon-btn d-lg-none" id="menuToggle" aria-label="Abrir menu"><i class="bi bi-list"></i></button>
+        <div><div class="eyebrow">KIMBARA / <span id="crumb">COMMAND CENTER</span></div><h1 class="page-title" id="pageTitle">Central de operações</h1></div>
+      </div>
+      <div class="top-actions">
+        <span class="status-pill hide-mobile"><span class="pulse"></span> SISTEMA OPERACIONAL</span>
+        <span class="muted small hide-mobile" id="clock"></span>
+        <button class="icon-btn" id="themeToggle" title="Alternar tema"><i class="bi bi-sun"></i></button>
+        <button class="icon-btn" id="notifyBtn" title="Notificações"><i class="bi bi-bell"></i><span class="notif-dot"></span></button>
+        <div class="profile"><div class="avatar">AD</div><div class="hide-mobile"><div class="small fw-bold">Administrador</div><div class="eyebrow">Acesso de demonstração</div></div></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- COMMAND -->
+      <section class="section-view active" id="view-command">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div><div class="eyebrow">Visão geral · Angola</div><div class="muted small">Resumo operacional do ambiente demonstrativo.</div></div>
+          <button class="btn-k" data-bs-toggle="modal" data-bs-target="#newOccurrenceModal"><i class="bi bi-plus-lg me-1"></i> Registar ocorrência</button>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6 col-xl-3"><div class="card-k metric"><div class="metric-icon"><i class="bi bi-clipboard-data"></i></div><div class="metric-label">OCORRÊNCIAS REGISTADAS</div><div class="metric-value" id="metricTotal">128</div><div class="metric-foot">Registos de demonstração</div></div></div>
+          <div class="col-6 col-xl-3"><div class="card-k metric" style="--iconbg:rgba(245,189,85,.12);--iconcolor:var(--amber)"><div class="metric-icon"><i class="bi bi-hourglass-split"></i></div><div class="metric-label">PENDENTES DE VALIDAÇÃO</div><div class="metric-value" id="metricPending">12</div><div class="metric-foot">Aguardam análise humana</div></div></div>
+          <div class="col-6 col-xl-3"><div class="card-k metric" style="--iconbg:rgba(255,100,116,.12);--iconcolor:var(--red)"><div class="metric-icon"><i class="bi bi-broadcast-pin"></i></div><div class="metric-label">ALERTAS EM VIGOR</div><div class="metric-value" id="metricAlerts">4</div><div class="metric-foot">Aprovados por responsável</div></div></div>
+          <div class="col-6 col-xl-3"><div class="card-k metric" style="--iconbg:rgba(53,197,138,.12);--iconcolor:var(--green)"><div class="metric-icon"><i class="bi bi-truck"></i></div><div class="metric-label">MISSÕES EM EXECUÇÃO</div><div class="metric-value">7</div><div class="metric-foot">Equipas com estado reportado</div></div></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-xl-8">
+            <div class="card-k">
+              <div class="panel-head">
+                <div>
+                <h2 class="panel-title">Mapa operacional</h2>
+                <div class="eyebrow mt-1">Ocorrências demonstrativas em Angola</div>
+                </div>
+                
+                <a href="cryptex.html">
+                  <button class="btn-outline-k btn-sm px-3">
+                    <i class="bi bi-hexagon-fill me-1"></i> CRYPTEX
+                  </button>  
+                </a> 
+                
+                <button class="btn-outline-k btn-sm px-3" data-view-link="geo">
+                  <i class="bi bi-arrows-fullscreen me-1"></i> Abrir GEO
+                </button>
+              </div>
+              <div class="map-wrap"><div id="opsMap"></div><div class="map-legend"><span class="legend-dot" style="background:#ff6474"></span> Crítica <span class="legend-dot" style="background:#f5bd55"></span> Em análise <span class="legend-dot" style="background:#35c58a"></span> Resolvida</div></div>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="card-k h-100"><div class="panel-head"><h2 class="panel-title">Atividade recente</h2><span class="badge-soft b-blue">DEMO</span></div><div class="panel-body" id="activityList">
+              <div class="timeline-item"><div class="small fw-bold">Nova ocorrência registada</div><div class="muted small">Luanda · há 8 minutos</div></div>
+              <div class="timeline-item"><div class="small fw-bold">Missão atualizada</div><div class="muted small">Malanje · há 24 minutos</div></div>
+              <div class="timeline-item"><div class="small fw-bold">Alerta revisto por operador</div><div class="muted small">Benguela · há 41 minutos</div></div>
+              <div class="timeline-item"><div class="small fw-bold">Relatório sincronizado</div><div class="muted small">Huambo · há 1 hora</div></div>
+            </div></div>
+          </div>
+          <div class="col-xl-7">
+            <div class="card-k"><div class="panel-head"><h2 class="panel-title">Ocorrências recentes</h2><button class="btn-outline-k btn-sm px-3" data-view-link="people">Ver todas</button></div>
+              <div class="table-responsive px-3"><table class="table mb-0"><thead><tr><th>Referência</th><th>Categoria</th><th>Local</th><th>Estado</th></tr></thead><tbody id="recentTable"></tbody></table></div>
+            </div>
+          </div>
+          <div class="col-xl-5">
+            <div class="card-k h-100"><div class="panel-head"><h2 class="panel-title">Estado dos serviços</h2><span class="badge-soft b-green">ESTÁVEL</span></div><div class="panel-body">
+              <div class="list-row"><span class="list-icon"><i class="bi bi-database"></i></span><div class="flex-grow-1"><div class="small fw-bold">Base de dados</div><div class="muted small">Estado local de demonstração</div></div><span class="badge-soft b-green">Disponível</span></div>
+              <div class="list-row"><span class="list-icon"><i class="bi bi-map"></i></span><div class="flex-grow-1"><div class="small fw-bold">Serviço cartográfico</div><div class="muted small">OpenStreetMap / Leaflet</div></div><span class="badge-soft b-green">Disponível</span></div>
+              <div class="list-row"><span class="list-icon"><i class="bi bi-bell"></i></span><div class="flex-grow-1"><div class="small fw-bold">Notificações</div><div class="muted small">Simulação no navegador</div></div><span class="badge-soft b-amber">Simulado</span></div>
+            </div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PEOPLE -->
+      <section class="section-view" id="view-people">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><div class="eyebrow">Gestão de informação</div><div class="muted small">Registos de ocorrências e pedidos de assistência.</div></div><button class="btn-k" data-bs-toggle="modal" data-bs-target="#newOccurrenceModal"><i class="bi bi-plus-lg me-1"></i> Nova ocorrência</button></div>
+        <div class="card-k"><div class="panel-head flex-wrap gap-2"><h2 class="panel-title">Registo de ocorrências</h2><div class="d-flex gap-2"><input class="form-control form-control-sm" id="occSearch" placeholder="Pesquisar referência/local..." style="width:210px"><select class="form-select form-select-sm" id="occFilter" style="width:150px"><option value="">Todos os estados</option><option>Pendente</option><option>Em análise</option><option>Resolvida</option></select></div></div>
+          <div class="table-responsive p-3"><table class="table"><thead><tr><th>Referência</th><th>Categoria</th><th>Local</th><th>Data</th><th>Estado</th><th>Ação</th></tr></thead><tbody id="peopleTable"></tbody></table></div>
+        </div>
+        <div class="alert alert-info mt-3 py-2 small"><i class="bi bi-info-circle me-2"></i>Dados fictícios para demonstração. Informação pessoal real exige fundamento legal, controlo de acesso e proteção adequada.</div>
+      </section>
+
+      <!-- GEO -->
+      <section class="section-view" id="view-geo">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div><div class="eyebrow">Cartografia e contexto geográfico</div><div class="muted small">Os marcadores azuis representam perfis fictícios de pessoas em alerta.</div></div>
+          <span class="badge-soft b-blue">MAPA DEMONSTRATIVO</span>
+        </div>
+        <div class="card-k">
+          <div class="panel-head flex-wrap gap-2">
+            <div><h2 class="panel-title">KIMBARA GEO · Angola</h2><div class="eyebrow mt-1">Selecione um marcador azul para consultar o cartão informativo.</div></div>
+            <div class="geo-toolbar">
+              <input class="form-control form-control-sm" id="personMapSearch" type="search" placeholder="Pesquisar nome ou local..." aria-label="Pesquisar pessoas">
+              <button class="btn-outline-k btn-sm" id="resetMap"><i class="bi bi-crosshair me-1"></i> Recentrar</button>
+            </div>
+          </div>
+          <div style="height:590px;min-height:390px;position:relative">
+            <div id="geoMap" style="height:100%;border-radius:0 0 16px 16px"></div>
+            <div class="map-action-btn">
+              <button class="btn-k btn-sm" id="calcEscapeRoutes"><i class="bi bi-signpost-split me-1"></i> Rotas de fuga / Paradeiros</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 mb-2">
+          <div><h3 class="h5 mb-1">Pessoas em alerta</h3><div class="muted small">Cartões ilustrativos associados aos marcadores do mapa.</div></div>
+          <span class="badge-soft b-amber" id="peopleAlertCount">05 PERFIS DEMO</span>
+        </div>
+        <div class="row g-3" id="missingPeopleGrid"></div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-md-4"><div class="card-k p-3"><div class="eyebrow">Regra de localização</div><div class="fw-bold mt-1">Partilha voluntária ou autorização válida</div><div class="muted small mt-2">Não existe rastreamento secreto por número de telefone. A localização de equipas só é acessível a utilizadores autorizados.</div></div></div>
+          <div class="col-md-4"><div class="card-k p-3"><div class="eyebrow">Estados geográficos</div><div class="small mt-2">Confirmada · Última conhecida · Estimada · Não confirmada</div></div></div>
+          <div class="col-md-4"><div class="card-k p-3"><div class="eyebrow">Modo sem ligação</div><div class="small mt-2">A aplicação de campo poderá guardar registos localmente e sincronizar quando a ligação regressar.</div></div></div>
+        </div>
+        <div class="alert alert-info mt-3 py-2 small"><i class="bi bi-info-circle me-2"></i>Todos os nomes, retratos e dados apresentados nesta demonstração são fictícios. As posições indicam apenas áreas aproximadas e não representam a localização de pessoas reais.</div>
+      </section>
+
+      <!-- INTELLIGENCE -->
+      <section class="section-view" id="view-intelligence">
+        <div class="eyebrow">Apoio à decisão</div><h2 class="h4 mt-1 mb-3">KIMBARA Intelligence</h2>
+        <div class="row g-3"><div class="col-lg-8"><div class="card-k p-4"><div class="d-flex align-items-center gap-3 mb-3"><div class="brand-mark"><i class="bi bi-stars"></i></div><div><h3 class="h5 mb-0">Centro de inteligência assistida</h3><div class="muted small">Ferramentas conceptuais — resultados ilustrativos.</div></div></div>
+          <div class="row g-3"><div class="col-md-6"><div class="card-k p-3"><div class="fw-bold"><i class="bi bi-funnel me-2 text-info"></i>AI Triage</div><div class="muted small mt-2">Apoio à classificação e priorização de relatos para revisão humana.</div></div></div><div class="col-md-6"><div class="card-k p-3"><div class="fw-bold"><i class="bi bi-files me-2 text-info"></i>AI Duplicate</div><div class="muted small mt-2">Identificação de possíveis registos repetidos.</div></div></div><div class="col-md-6"><div class="card-k p-3"><div class="fw-bold"><i class="bi bi-translate me-2 text-info"></i>AI Translation</div><div class="muted small mt-2">Apoio à tradução de informação autorizada.</div></div></div><div class="col-md-6"><div class="card-k p-3"><div class="fw-bold"><i class="bi bi-graph-up me-2 text-info"></i>AI Patterns</div><div class="muted small mt-2">Análise agregada de tendências e volumes.</div></div></div></div>
+          <button class="btn-k mt-3" id="runAnalysis"><i class="bi bi-play-fill me-1"></i> Executar análise demonstrativa</button><div id="analysisResult" class="mt-3 muted small"></div>
+        </div></div><div class="col-lg-4"><div class="card-k p-3"><h3 class="h6">Princípios de utilização</h3><div class="list-row"><i class="bi bi-person-check text-success"></i><span class="small">Validação humana obrigatória em decisões críticas.</span></div><div class="list-row"><i class="bi bi-shield-lock text-success"></i><span class="small">Dados pessoais protegidos e acesso limitado.</span></div><div class="list-row"><i class="bi bi-exclamation-triangle text-warning"></i><span class="small">Estimativas nunca são apresentadas como factos confirmados.</span></div></div></div></div>
+      </section>
+
+      <!-- ALERT -->
+      <section class="section-view" id="view-alert">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><div class="eyebrow">Publicação e aprovação</div><div class="muted small">Um alerta público só pode ser emitido após validação e autorização.</div></div><button class="btn-k" data-bs-toggle="modal" data-bs-target="#newAlertModal"><i class="bi bi-plus-lg me-1"></i> Preparar alerta</button></div>
+        <div class="row g-3"><div class="col-lg-8"><div class="card-k"><div class="panel-head"><h2 class="panel-title">Centro de alertas</h2><span class="badge-soft b-amber">APROVAÇÃO HUMANA</span></div><div class="table-responsive p-3"><table class="table"><thead><tr><th>Referência</th><th>Categoria</th><th>Área</th><th>Estado</th><th>Ação</th></tr></thead><tbody id="alertTable"></tbody></table></div></div></div><div class="col-lg-4"><div class="card-k p-3"><h3 class="h6">Ciclo de vida do alerta</h3><div class="timeline-item"><b class="small">Preparação</b><div class="muted small">Conteúdo e área de divulgação.</div></div><div class="timeline-item"><b class="small">Validação</b><div class="muted small">Conferência de origem e informação.</div></div><div class="timeline-item"><b class="small">Aprovação</b><div class="muted small">Responsável autorizado decide.</div></div><div class="timeline-item"><b class="small">Distribuição e revisão</b><div class="muted small">Acompanhamento, atualização ou retirada.</div></div></div></div></div>
+      </section>
+
+      <!-- CONNECT -->
+      <section class="section-view" id="view-connect">
+        <div class="eyebrow">Distribuição multicanal</div><h2 class="h4 mt-1 mb-3">KIMBARA Connect</h2>
+        <div class="row g-3"><div class="col-lg-7"><div class="card-k p-4"><h3 class="h6 mb-3">Canais previstos</h3><div class="row g-3" id="channelGrid"></div><hr class="border-secondary my-4"><h3 class="h6">Pré-visualização de publicação</h3><label class="form-label mt-2">Mensagem de demonstração</label><textarea class="form-control" id="connectMessage" rows="3" placeholder="Escreva uma mensagem fictícia..."></textarea><button class="btn-k mt-3" id="previewMessage">Gerar pré-visualização</button><div id="connectPreview" class="mt-3"></div></div></div><div class="col-lg-5"><div class="card-k p-4"><h3 class="h6">Fluxo de publicação</h3><p class="muted small">A plataforma prepara conteúdos e acompanha entregas. A ligação real a redes sociais, SMS ou correio eletrónico depende de credenciais, APIs oficiais e acordos aplicáveis.</p><div class="list-row"><span class="badge-soft b-blue">01</span><span class="small">Preparação do conteúdo</span></div><div class="list-row"><span class="badge-soft b-blue">02</span><span class="small">Revisão e aprovação humana</span></div><div class="list-row"><span class="badge-soft b-blue">03</span><span class="small">Distribuição autorizada</span></div><div class="list-row"><span class="badge-soft b-blue">04</span><span class="small">Monitorização e retirada</span></div></div></div></div>
+      </section>
+
+      <!-- RESPONSE -->
+      <section class="section-view" id="view-response">
+        <div class="eyebrow">Coordenação operacional</div><h2 class="h4 mt-1 mb-3">KIMBARA Response · Equipas e missões</h2>
+        <div class="row g-3 mb-3"><div class="col-md-4"><div class="card-k p-3"><div class="metric-label">MISSÕES EM EXECUÇÃO</div><div class="metric-value">07</div></div></div><div class="col-md-4"><div class="card-k p-3"><div class="metric-label">EQUIPAS DISPONÍVEIS</div><div class="metric-value">12</div></div></div><div class="col-md-4"><div class="card-k p-3"><div class="metric-label">RELATÓRIOS POR REVER</div><div class="metric-value">03</div></div></div></div>
+        <div class="card-k"><div class="panel-head"><h3 class="panel-title">Quadro de missões</h3><span class="badge-soft b-blue">DADOS SIMULADOS</span></div><div class="table-responsive p-3"><table class="table"><thead><tr><th>Missão</th><th>Província</th><th>Equipa</th><th>Estado</th><th>Atualização</th></tr></thead><tbody><tr><td>KM-M-2026-014</td><td>Malanje</td><td>Equipa Alfa</td><td><span class="badge-soft b-green">Em execução</span></td><td>Há 6 min</td></tr><tr><td>KM-M-2026-013</td><td>Luanda</td><td>Equipa Bravo</td><td><span class="badge-soft b-amber">Planeada</span></td><td>Há 18 min</td></tr><tr><td>KM-M-2026-012</td><td>Huambo</td><td>Equipa Delta</td><td><span class="badge-soft b-blue">Concluída</span></td><td>Há 42 min</td></tr></tbody></table></div></div>
+        <div class="alert alert-warning mt-3 small py-2"><i class="bi bi-shield-exclamation me-2"></i>Este protótipo não despacha equipas reais nem substitui serviços oficiais de emergência.</div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="section-view" id="view-analytics">
+        <div class="eyebrow">Indicadores e tendências</div><h2 class="h4 mt-1 mb-3">KIMBARA Analytics</h2>
+        <div class="row g-3"><div class="col-lg-8"><div class="card-k p-3"><div class="panel-head"><h3 class="panel-title">Ocorrências por mês</h3><span class="badge-soft b-blue">SIMULADO</span></div><div class="p-2"><canvas id="trendChart" height="115"></canvas></div></div></div><div class="col-lg-4"><div class="card-k p-3"><h3 class="h6">Distribuição por estado</h3><canvas id="stateChart" height="210"></canvas></div></div></div>
+        <div class="card-k p-3 mt-3"><h3 class="h6">Exportação demonstrativa</h3><p class="muted small">Descarrega a lista de ocorrências fictícias em formato CSV.</p><button class="btn-outline-k btn-sm" id="exportCsv"><i class="bi bi-download me-1"></i> Exportar CSV</button></div>
+      </section>
+
+      <!-- SECURITY -->
+      <section class="section-view" id="view-security">
+        <div class="eyebrow">Governação e proteção</div><h2 class="h4 mt-1 mb-3">Segurança e auditoria</h2>
+        <div class="row g-3"><div class="col-md-6"><div class="card-k p-3"><h3 class="h6">Controlos recomendados</h3><div class="list-row"><i class="bi bi-key text-info"></i><span class="small">Autenticação multifator para perfis institucionais.</span></div><div class="list-row"><i class="bi bi-person-lock text-info"></i><span class="small">Permissões por função e princípio do menor privilégio.</span></div><div class="list-row"><i class="bi bi-file-lock text-info"></i><span class="small">Encriptação de dados em trânsito e em repouso.</span></div><div class="list-row"><i class="bi bi-journal-check text-info"></i><span class="small">Registo de auditoria e revisão de acessos.</span></div></div></div><div class="col-md-6"><div class="card-k p-3"><h3 class="h6">Registos de auditoria (demo)</h3><div id="auditList"><div class="list-row"><span class="small">12:04 · Sessão de demonstração iniciada</span><span class="badge-soft b-green ms-auto">INFO</span></div><div class="list-row"><span class="small">12:02 · Painel COMMAND consultado</span><span class="badge-soft b-blue ms-auto">LOG</span></div></div></div></div></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="section-view" id="view-settings">
+        <div class="eyebrow">Preferências da interface</div><h2 class="h4 mt-1 mb-3">Configurações</h2>
+        <div class="card-k p-4" style="max-width:700px"><div class="mb-3"><label class="form-label">Nome apresentado no perfil</label><input class="form-control" value="Administrador" id="profileName"></div><div class="mb-3"><label class="form-label">Idioma da interface</label><select class="form-select" id="language"><option>Português</option><option>English</option><option>Français</option><option>Español</option></select></div><div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="demoMode" checked><label class="form-check-label small" for="demoMode">Identificar dados como demonstrativos</label></div><button class="btn-k" id="saveSettings">Guardar preferências</button><span class="small muted ms-2" id="settingsFeedback"></span></div>
+      </section>
+    </div>
+    <footer class="d-flex justify-content-between flex-wrap gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25"><small class="muted">KIMBARA © 2026 · A força da união. A inteligência da proteção.</small><small class="muted">Protótipo front-end · Não é uma central oficial de emergência.</small></footer>
+  </main>
+
+  <!-- Chat assistant -->
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-head">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-mark" style="width:33px;height:33px;font-size:18px">
+          <i class="bi bi-stars"></i>
+        </div>
+        <div>
+          <b>KIMBARA AI</b>
+          <div class="eyebrow">Assistente demonstrativo</div>
+        </div>
+      </div>
+      <button class="icon-btn" style="color: green">
+        <a href="locator.html" style="color: green">
+          <i class="bi bi-pin-map"></i>
+        </a>
+      </button>
+    <button class="icon-btn" id="closeChat">
+      <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="bubble">
+        Olá! Sou o assistente demonstrativo KIMBARA. Posso resumir os dados fictícios deste painel ou explicar os módulos.
+      </div>
+    </div>
+    <div class="chat-compose">
+      <input class="form-control" 
+             id="chatInput" 
+             placeholder="Escreva uma pergunta...">
+      <button class="btn-k" id="sendChat">
+        <i class="bi bi-send"></i>
+      </button>
+    </div>
+  </div>
+  <button class="chat-fab" id="chatFab" title="Abrir KIMBARA AI">
+    <i class="bi bi-stars"></i>
+  </button>
+
+  <!-- Modal nova ocorrência -->
+  <div class="modal fade" id="newOccurrenceModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content card-k">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title">Registar ocorrência demonstrativa</h5>
+          <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="occurrenceForm">
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Categoria</label>
+                <select class="form-select" name="category" id="occCategory" required>
+                  <option value="">Selecionar...</option>
+                  <option>Pessoa desaparecida</option>
+                  <option>Pedido de assistência</option>
+                  <option>Emergência comunitária</option>
+                  <option>Informação para validação</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Telefone de contacto</label>
+                <input class="form-control" name="phone" type="tel" placeholder="+244 9XX XXX XXX" required>
+              </div>
+
+              <!-- CAMPOS ADICIONADOS DA IMAGEM (Nome, Idade, Sexo) -->
+              <div class="col-md-6">
+                <label class="form-label">Nome da pessoa</label>
+                <input class="form-control" name="personName" id="occPersonName" placeholder="Ex.: Lucas Manuel" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Idade</label>
+                <input class="form-control" name="age" id="occAge" type="number" min="0" max="120" placeholder="12" required>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Sexo</label>
+                <select class="form-select" name="sex" id="occSex" required>
+                  <option value="">Selecionar...</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Feminino">Feminino</option>
+                </select>
+              </div>
+              <!-- FIM DOS CAMPOS ADICIONADOS -->
+
+              <div class="col-md-6">
+                <label class="form-label">Província</label>
+                <select class="form-select" id="occProvince" name="province" required>
+                  <option value="">Selecione a província...</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Município</label>
+                <select class="form-select" id="occMunicipality" name="municipality" required disabled>
+                  <option value="">Selecione primeiro a província</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Rua / Endereço / Última referência</label>
+                <input class="form-control" name="street" placeholder="Ex.: Zona central, próximo do mercado" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Descrição</label>
+                <textarea class="form-control" name="description" rows="3" required placeholder="Descreva a ocorrência / última referência comunicada..."></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Foto da pessoa (opcional)</label>
+                <input class="form-control" type="file" id="occPhoto" accept="image/*">
+                <img id="photoPreview" class="photo-preview" alt="Pré-visualização">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Coordenadas</label>
+                <div class="d-flex gap-2 mb-2">
+                  <input class="form-control" id="occLat" name="lat" type="number" step="any" placeholder="Latitude">
+                  <input class="form-control" id="occLng" name="lng" type="number" step="any" placeholder="Longitude">
+                </div>
+                <button type="button" class="btn-outline-k btn-sm w-100" id="btnGeocode">
+                  <i class="bi bi-geo-alt me-1"></i> Obter coordenadas (geocodificação real)
+                </button>
+                <div class="small muted mt-1" id="geocodeStatus"></div>
+              </div>
+            </div>
+            <div class="small muted mt-3">Não introduza dados pessoais reais neste protótipo. A geocodificação usa o serviço público Nominatim (OpenStreetMap).</div>
+          </div>
+          <div class="modal-footer border-secondary border-opacity-25">
+            <button type="button" class="btn-outline-k px-3" data-bs-dismiss="modal">Cancelar</button>
+            <button class="btn-k" type="submit">Guardar registo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal preparar alerta -->
+  <div class="modal fade" id="newAlertModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content card-k"><div class="modal-header border-secondary border-opacity-25"><h5 class="modal-title">Preparar alerta</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><form id="alertForm"><div class="modal-body"><div class="mb-3"><label class="form-label">Categoria</label><select class="form-select" name="category" required><option>Alerta comunitário</option><option>Pedido de informação</option><option>Orientação de segurança</option></select></div><div class="mb-3"><label class="form-label">Área</label><input class="form-control" name="area" required placeholder="Província / município"></div><div class="mb-3"><label class="form-label">Mensagem</label><textarea class="form-control" name="message" rows="3" required></textarea></div><div class="alert alert-warning small py-2 mb-0">O alerta ficará em rascunho. A publicação real exige validação e autorização.</div></div><div class="modal-footer border-secondary border-opacity-25"><button type="button" class="btn-outline-k px-3" data-bs-dismiss="modal">Cancelar</button><button class="btn-k" type="submit">Guardar rascunho</button></div></form></div></div></div>
+
+  <div class="toast-container position-fixed top-0 end-0 p-3"><div id="appToast" class="toast text-bg-dark border border-secondary" role="alert"><div class="d-flex"><div class="toast-body" id="toastText">Operação concluída.</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  
+<script src="../../js/citizen/aurora.js"></script>
+</body>
+</html>

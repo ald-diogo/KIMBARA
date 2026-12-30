@@ -1,0 +1,831 @@
+ * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+            font-family: 'Times New Roman', Times, serif !important;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif !important;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* ========== TEMA CLARO ========== */
+        :root {
+            --bg-overlay: rgba(0, 0, 0, 0.50);
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --glass-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+            --text-primary: #1a2e2a;
+            --text-secondary: #4a6a5e;
+            --text-light: #ffffff;
+            --input-bg: #f7faf9;
+            --input-border: #dce5e2;
+            --input-focus: #2b7a4b;
+            --accent-green: #2b7a4b;
+            --accent-hover: #1e5a3a;
+            --accent-gradient: linear-gradient(135deg, #2b7a4b 0%, #1e5a3a 100%);
+            --progress-weak: #e53e3e;
+            --progress-medium: #ed8936;
+            --progress-strong: #2b7a4b;
+            --error-bg: #fee2e2;
+            --error-text: #b91c1c;
+            --card-radius: 24px;
+            --input-radius: 12px;
+        }
+
+        /* ========== TEMA ESCURO ========== */
+        body.dark {
+            --bg-overlay: rgba(0, 0, 0, 0.70);
+            --glass-bg: rgba(20, 30, 28, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            --text-primary: #eef4f0;
+            --text-secondary: #b8d0c2;
+            --input-bg: #2a3c36;
+            --input-border: #3a4f48;
+            --input-focus: #4c9f70;
+            --accent-green: #4c9f70;
+            --accent-hover: #6bb886;
+            --accent-gradient: linear-gradient(135deg, #4c9f70 0%, #2b7a4b 100%);
+            --error-bg: #3b1e1e;
+            --error-text: #fca5a5;
+        }
+
+        /* ========== LAYOUT PRINCIPAL - DOIS PAINÉIS ========== */
+        .register-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            /* IMAGEM DE FUNDO - sempre visível, independente do tema */
+            background-image: url('../../images/assets/validator/register-kmb.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* Overlay para melhorar legibilidade, aplicado sobre a imagem */
+        .register-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--bg-overlay);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Painel Esquerdo - Mapa */
+        .map-panel {
+            width: 50%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: #1a2e2a;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .map-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 1.5rem 2rem;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+            color: #fff;
+        }
+
+        .map-header .logo-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .map-header .logo-brand img {
+            width: 45px;
+            height: 45px;
+        }
+
+        .map-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .map-header p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin: 0.25rem 0 0;
+            max-width: 400px;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            z-index: 1;
+        }
+
+        /* Controlos do Mapa */
+        .map-controls {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .map-control-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .map-control-btn:hover {
+            background: var(--accent-green);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Pesquisa no Mapa */
+        .map-search-box {
+            position: absolute;
+            top: 8rem;
+            left: 2rem;
+            right: 2rem;
+            z-index: 10;
+            max-width: 380px;
+        }
+
+        .map-search-box .input-group-custom {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .map-search-box .form-control {
+            padding: 0.7rem 1rem;
+        }
+
+        /* Filtros de Categoria */
+        .map-filters {
+            position: absolute;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 10;
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            max-width: 300px;
+            justify-content: flex-end;
+        }
+
+        .filter-chip {
+            padding: 0.35rem 0.8rem;
+            border-radius: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        .filter-chip:hover,
+        .filter-chip.active {
+            background: var(--accent-green);
+            color: #fff;
+            border-color: var(--accent-green);
+        }
+
+        /* Painel de Detalhes */
+        .map-detail-panel {
+            position: absolute;
+            bottom: 5rem;
+            left: 2rem;
+            right: 2rem;
+            z-index: 10;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            display: none;
+            max-width: 380px;
+        }
+
+        .map-detail-panel.show {
+            display: block;
+            animation: fadeSlideUp 0.3s ease;
+        }
+
+        .map-detail-panel h6 {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .map-detail-panel p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Painel Direito - Formulário */
+        .form-panel {
+            width: 50%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 2rem;
+            background: transparent;
+            overflow-y: auto;
+            max-height: 100vh;
+            z-index: 1;
+            position: relative;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 520px;
+            padding: 1rem 0 3rem;
+        }
+
+        .register-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-radius: var(--card-radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 2rem 2.5rem 2rem;
+        }
+
+        /* ========== HEADER DO CARD ========== */
+        .card-header-custom {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        
+        
+        
+        
+        
+        
+
+        .card-header-custom h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .card-header-custom p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        /* ========== AÇÕES SUPERIORES ========== */
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            transition: 0.2s;
+            padding: 0.35rem 0.5rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+        }
+
+        body.dark .action-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-light);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.08);
+            background: rgba(43, 122, 75, 0.15);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .dropdown-menu-custom {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.4rem;
+            min-width: 180px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .dropdown-menu-custom .dropdown-item {
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .dropdown-menu-custom .dropdown-item:hover {
+            background: rgba(43, 122, 75, 0.1);
+            color: var(--accent-green);
+        }
+
+        /* ========== FORMULÁRIO ========== */
+        .form-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-green);
+            margin: 1.25rem 0 0.75rem;
+            padding-bottom: 0.35rem;
+            border-bottom: 2px solid rgba(43,122,75,0.15);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-group-custom {
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--input-radius);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .input-group-custom:focus-within {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(43, 122, 75, 0.12);
+        }
+
+        body.dark .input-group-custom:focus-within {
+            box-shadow: 0 0 0 4px rgba(76, 159, 112, 0.15);
+        }
+
+        .form-control {
+            background: transparent;
+            border: none;
+            padding: 0.7rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            border-radius: var(--input-radius);
+            flex: 1;
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #a0b8b0;
+        }
+
+        body.dark .form-control::placeholder {
+            color: #6a8a7e;
+        }
+
+        .form-control:focus {
+            background: transparent;
+            box-shadow: none;
+            border-color: transparent;
+            color: var(--text-primary);
+        }
+
+        .form-control[readonly] {
+            opacity: 0.85;
+            cursor: default;
+        }
+
+        .password-toggle-icon {
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0 1rem;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            transition: color 0.2s;
+        }
+
+        .password-toggle-icon:hover {
+            color: var(--accent-green);
+        }
+
+        /* ========== BARRA DE FORÇA ========== */
+        .strength-wrapper {
+            margin-top: 0.5rem;
+        }
+
+        .progress {
+            height: 4px;
+            border-radius: 8px;
+            background-color: var(--input-border);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .strength-text {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+
+        /* ========== BOTÕES ========== */
+        .btn-register {
+            background: var(--accent-gradient);
+            border: none;
+            padding: 0.85rem;
+            font-weight: 700;
+            border-radius: var(--input-radius);
+            font-size: 1rem;
+            transition: 0.3s ease;
+            color: #ffffff;
+            box-shadow: 0 6px 24px rgba(43, 122, 75, 0.25);
+            letter-spacing: 0.3px;
+            width: 100%;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(43, 122, 75, 0.35);
+        }
+
+        .btn-register:active {
+            transform: translateY(0px);
+        }
+
+        body.dark .btn-register {
+            box-shadow: 0 6px 24px rgba(76, 159, 112, 0.2);
+        }
+
+        .btn-outline-back {
+            border-radius: var(--input-radius);
+            padding: 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 2px solid var(--input-border);
+            background: transparent;
+            color: var(--text-secondary);
+            transition: 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .btn-outline-back:hover {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            background: rgba(43, 122, 75, 0.05);
+            transform: translateY(-1px);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .login-link a {
+            color: var(--accent-green);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* ========== BOTÃO GERAR SENHA AUTOMÁTICA ========== */
+        .btn-generate-password {
+            background: transparent;
+            border: 2px dashed var(--accent-green);
+            color: var(--accent-green);
+            border-radius: var(--input-radius);
+            padding: 0.6rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .btn-generate-password:hover {
+            background: rgba(43, 122, 75, 0.08);
+            border-style: solid;
+            transform: translateY(-1px);
+        }
+
+        .btn-generate-password:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            border-style: dashed;
+        }
+
+        body.dark .btn-generate-password {
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        body.dark .btn-generate-password:hover {
+            background: rgba(76, 159, 112, 0.1);
+        }
+
+        /* Legenda do botão de senha automática */
+        .auto-password-legend {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            opacity: 0.8;
+            margin-top: 0.35rem;
+            text-align: center;
+            line-height: 1.4;
+            padding: 0.35rem 0.5rem;
+            background: rgba(43, 122, 75, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-green);
+        }
+
+        body.dark .auto-password-legend {
+            background: rgba(76, 159, 112, 0.08);
+        }
+
+        /* ========== VALIDAÇÕES ========== */
+        .invalid-feedback-custom {
+            font-size: 0.7rem;
+            color: var(--error-text);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ========== TOAST ========== */
+        .toast-custom {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            z-index: 1090;
+            min-width: 280px;
+            border-radius: 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-left: 5px solid var(--accent-green);
+            box-shadow: var(--glass-shadow);
+            padding: 1rem 1.25rem;
+        }
+
+        .toast-custom .toast-body {
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .text-muted-custom {
+            font-size: 0.7rem;
+            color: var(--text-secondary) !important;
+            opacity: 0.8;
+        }
+
+        /* ========== AUTOCOMPLETE ========== */
+        .email-auto-fill {
+            color: var(--accent-green);
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.3rem 0.75rem;
+            background: rgba(43, 122, 75, 0.08);
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 0.25rem;
+            opacity: 0.9;
+        }
+
+        body.dark .email-auto-fill {
+            background: rgba(76, 159, 112, 0.15);
+        }
+
+        /* ========== CHECKBOX TERMOS ========== */
+        .terms-check {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin: 1rem 0;
+        }
+
+        .terms-check input[type="checkbox"] {
+            margin-top: 0.2rem;
+            accent-color: var(--accent-green);
+            width: 16px;
+            height: 16px;
+        }
+
+        .terms-check a {
+            color: var(--accent-green);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* ========== ANIMAÇÕES ========== */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .register-card {
+            animation: fadeSlideUp 0.6s ease forwards;
+        }
+
+        /* ========== RESPONSIVIDADE ========== */
+        @media (max-width: 991px) {
+            .register-wrapper {
+                flex-direction: column;
+            }
+
+            .map-panel {
+                width: 100%;
+                min-height: 350px;
+                height: 40vh;
+            }
+
+            #map {
+                min-height: 350px;
+                height: 40vh;
+            }
+
+            .form-panel {
+                width: 100%;
+                max-height: none;
+                padding: 1.5rem 1rem;
+            }
+
+            .map-header {
+                padding: 1rem 1.25rem;
+            }
+
+            .map-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .map-header p {
+                font-size: 0.75rem;
+            }
+
+            .map-search-box {
+                top: 5.5rem;
+                left: 1rem;
+                right: 1rem;
+            }
+
+            .map-controls {
+                bottom: 1rem;
+                left: 1rem;
+            }
+
+            .map-filters {
+                bottom: 1rem;
+                right: 1rem;
+                max-width: 200px;
+            }
+
+            .map-detail-panel {
+                bottom: 4rem;
+                left: 1rem;
+                right: 1rem;
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .register-card {
+                padding: 1.5rem 1.25rem 1.5rem;
+                border-radius: 20px;
+            }
+
+            .card-header-custom h2 {
+                font-size: 1.3rem;
+            }
+
+            .card-header-custom .brand-icon {
+                font-size: 2.2rem;
+                padding: 0.5rem;
+            }
+
+            .action-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+            }
+
+            .toast-custom {
+                left: 15px;
+                right: 15px;
+                min-width: auto;
+                bottom: 15px;
+            }
+
+            .map-filters {
+                display: none;
+            }
+        }
+
+        /* ========== LOADING MAPA ========== */
+        .map-loading {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: #fff;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .map-loading.hide {
+            display: none;
+        }
+
+        /* Popup personalizado no mapa */
+        .leaflet-popup-content-wrapper {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(12px);
+            color: var(--text-primary) !important;
+            border-radius: 12px !important;
+            border: 1px solid var(--glass-border) !important;
+            font-family: 'Times New Roman', Times, serif !important;
+        }
+
+        .leaflet-popup-tip {
+            background: var(--glass-bg) !important;
+        }
+
+        .leaflet-popup-content {
+            font-family: 'Times New Roman', Times, serif !important;
+            font-size: 0.85rem !important;
+        }
+    

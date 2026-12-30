@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIMBARA CRYPTEX — Servidor Virtual & Arquitetura</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --accent: #8b5cf6;
+      --bg: #f1f5f9;
+      --card: rgba(255,255,255,0.92);
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 2px 12px rgba(0,0,0,.07);
+      --topbar-h: 56px;
+    }
+
+    [data-theme="dark"] {
+      --primary: #2dd4bf;
+      --primary-dark: #14b8a6;
+      --accent: #a78bfa;
+      --bg: #0f172a;
+      --card: rgba(30,41,59,0.93);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 2px 14px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Times New Roman", Times, serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      background-image:
+        linear-gradient(135deg, rgba(15,23,42,0.55) 0%, rgba(13,148,136,0.35) 50%, rgba(139,92,246,0.3) 100%),
+        url("../../images/assets/dev/server.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    [data-theme="dark"] body,
+    body[data-theme="dark"] {
+      background-image:
+        linear-gradient(135deg, rgba(2,6,23,0.82) 0%, rgba(15,23,42,0.75) 50%, rgba(30,27,75,0.7) 100%),
+        url("../../images/assets/dev/server.jpg");
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      height: var(--topbar-h);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+      display: flex;
+      align-items: center;
+      padding: 0 1rem;
+      gap: .75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand i { color: var(--primary); font-size: 1.2rem; }
+    .brand .cryptex { color: var(--accent); }
+
+    .topbar-nav {
+      display: flex;
+      gap: .2rem;
+      margin-left: 1rem;
+      flex-wrap: wrap;
+    }
+    .topbar-nav .nav-link {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 600;
+      padding: .3rem .55rem;
+      border-radius: 6px;
+      transition: all .2s;
+    }
+    .topbar-nav .nav-link:hover,
+    .topbar-nav .nav-link.active {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+      font-size: .9rem;
+    }
+    .btn-icon:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    .btn-icon .badge-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      background: var(--danger);
+      border-radius: 50%;
+      border: 1.5px solid var(--card);
+    }
+
+    .avatar-wrap { position: relative; cursor: pointer; }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #e2e8f0;
+    }
+    .avatar-edit {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 15px;
+      height: 15px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--card);
+    }
+
+    /* ===== MAIN ===== */
+    .main { padding: 1rem 1.25rem; max-width: 1400px; margin: 0 auto; }
+
+    .page-header { margin-bottom: 1rem; }
+    .page-header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin: 0 0 .15rem;
+      text-shadow: 0 1px 3px rgba(0,0,0,.15);
+    }
+    .page-header .subtitle {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .page-header .principle {
+      margin-top: .6rem;
+      padding: .55rem .85rem;
+      background: color-mix(in srgb, var(--primary) 12%, var(--card));
+      border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+      font-size: .85rem;
+      color: var(--text);
+    }
+
+    /* Status strip */
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .3rem .7rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .status-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+    .status-pill .dot.online { background: var(--success); }
+    .status-pill .dot.warn { background: var(--warning); }
+    .status-pill .dot.off { background: var(--danger); animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    /* Cards — compact, content-sized */
+    .kc-card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      height: auto;
+      transition: background .3s, border-color .3s, transform .15s;
+    }
+    .kc-card:hover { transform: translateY(-1px); }
+    .kc-card .card-hd {
+      padding: .55rem .9rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .4rem;
+    }
+    .kc-card .card-hd h2 {
+      font-size: .92rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .kc-card .card-hd h2 i { color: var(--primary); font-size: .95rem; }
+    .kc-card .card-bd { padding: .7rem .9rem; }
+
+    .badge-soft {
+      font-size: .68rem;
+      font-weight: 600;
+      padding: .2rem .5rem;
+      border-radius: 12px;
+    }
+    .badge-soft.teal { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+    .badge-soft.purple { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+    .badge-soft.green { background: color-mix(in srgb, var(--success) 18%, transparent); color: var(--success); }
+    .badge-soft.orange { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+    .badge-soft.red { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+
+    /* Server nodes — compact */
+    .server-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: .65rem;
+    }
+    .server-node {
+      background: color-mix(in srgb, var(--bg) 40%, var(--card));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .7rem .75rem;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+    }
+    .server-node:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 15%, transparent);
+    }
+    .server-node.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
+    }
+    .server-node .node-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      margin-bottom: .4rem;
+    }
+    .server-node .node-icon.core { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+    .server-node .node-icon.ai { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+    .server-node .node-icon.data { background: color-mix(in srgb, #3b82f6 18%, transparent); color: #3b82f6; }
+    .server-node .node-icon.connect { background: color-mix(in srgb, #06b6d4 18%, transparent); color: #06b6d4; }
+    .server-node .node-icon.security { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+    .server-node .node-icon.backup { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+
+    .server-node h3 {
+      font-size: .85rem;
+      font-weight: 700;
+      margin: 0 0 .15rem;
+    }
+    .server-node p {
+      font-size: .72rem;
+      color: var(--muted);
+      margin: 0 0 .4rem;
+      line-height: 1.3;
+    }
+    .server-node .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem;
+      font-size: .65rem;
+    }
+    .server-node .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      font-size: .7rem;
+      font-weight: 600;
+      margin-top: .4rem;
+    }
+    .server-node .status-tag .sdot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Layers */
+    .layer-row {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .4rem .6rem;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--bg) 40%, var(--card));
+      border: 1px solid var(--border);
+      margin-bottom: .35rem;
+      transition: all .15s;
+      cursor: pointer;
+    }
+    .layer-row:hover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    }
+    .layer-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .layer-info h4 {
+      font-size: .82rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .layer-info span {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
+    /* Specs table */
+    .spec-table {
+      width: 100%;
+      font-size: .8rem;
+      border-collapse: collapse;
+    }
+    .spec-table th,
+    .spec-table td {
+      padding: .35rem .55rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .spec-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .spec-table tr:last-child td { border-bottom: none; }
+
+    /* Tech badges */
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+    }
+    .tech-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: .28rem .55rem;
+      background: color-mix(in srgb, var(--bg) 40%, var(--card));
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .74rem;
+      font-weight: 600;
+      transition: all .15s;
+      cursor: default;
+    }
+    .tech-badge:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tech-badge i { font-size: .85rem; }
+
+    /* Security list */
+    .sec-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .5rem;
+      padding: .35rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .78rem;
+    }
+    .sec-item:last-child { border-bottom: none; }
+    .sec-item i {
+      color: var(--primary);
+      margin-top: 1px;
+      flex-shrink: 0;
+      font-size: .85rem;
+    }
+
+    /* Phases */
+    .phase-item {
+      display: flex;
+      gap: .7rem;
+      padding: .55rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .phase-item:last-child { border-bottom: none; }
+    .phase-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: .8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .phase-body h4 {
+      font-size: .82rem;
+      font-weight: 700;
+      margin: 0 0 .2rem;
+    }
+    .phase-body ul {
+      margin: 0;
+      padding-left: 1rem;
+      font-size: .74rem;
+      color: var(--muted);
+    }
+
+    /* CRYPTEX modules */
+    .module-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+      padding: .28rem .55rem;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      color: var(--accent);
+      border-radius: 6px;
+      font-size: .72rem;
+      font-weight: 650;
+      margin: .15rem;
+    }
+
+    /* Decision cards */
+    .decision-card {
+      background: color-mix(in srgb, var(--bg) 40%, var(--card));
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .7rem;
+      margin-bottom: .5rem;
+    }
+    .decision-card h4 {
+      font-size: .8rem;
+      font-weight: 700;
+      margin: 0 0 .4rem;
+    }
+    .decision-opts {
+      display: flex;
+      flex-direction: column;
+      gap: .25rem;
+    }
+    .decision-opts label {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .76rem;
+      cursor: pointer;
+      padding: .25rem .4rem;
+      border-radius: 6px;
+      transition: background .15s;
+    }
+    .decision-opts label:hover {
+      background: color-mix(in srgb, var(--primary) 8%, transparent);
+    }
+    .decision-opts input[type="radio"] {
+      accent-color: var(--primary);
+    }
+
+    /* Detail panel */
+    #detailPanel { display: none; }
+    #detailPanel.show { display: block; }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: .7rem;
+    }
+    .detail-header .big-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .45rem;
+      margin-bottom: .7rem;
+    }
+    .metric-box {
+      background: color-mix(in srgb, var(--bg) 40%, var(--card));
+      border-radius: 8px;
+      padding: .45rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .metric-box .val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .metric-box .lbl {
+      font-size: .68rem;
+      color: var(--muted);
+      margin-top: .1rem;
+    }
+
+    /* Chart container */
+    .chart-box {
+      position: relative;
+      height: 160px;
+      margin-top: .3rem;
+    }
+
+    /* Spacing between main cards */
+    .kc-card.mb-4 { margin-bottom: .85rem !important; }
+
+    /* Footer */
+    .footer-mini {
+      text-align: center;
+      padding: 1.1rem 1rem;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .footer-mini a { color: var(--primary); text-decoration: none; }
+
+    /* Toast */
+    .toast-container { z-index: 1100; }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+      .topbar-nav { display: none; }
+      .metric-row { grid-template-columns: repeat(2, 1fr); }
+      .server-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+    }
+    @media (max-width: 575px) {
+      .main { padding: .75rem; }
+      .page-header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <a href="#" class="brand">
+      <i class="bi bi-hdd-rack-fill"></i>
+      SERVER <span class="cryptex">CRYPTEX</span>
+    </a>
+
+    <nav class="topbar-nav">
+      <a class="nav-link active" href="#arquitetura"><i class="bi bi-diagram-3 me-1"></i>Arquitetura</a>
+      <a class="nav-link" href="#servidores"><i class="bi bi-server me-1"></i>Servidores</a>
+      <a class="nav-link" href="#seguranca"><i class="bi bi-shield-lock me-1"></i>Segurança</a>
+      <a class="nav-link" href="#plano"><i class="bi bi-kanban me-1"></i>Plano</a>
+      <a class="nav-link" href="#decisoes"><i class="bi bi-ui-checks me-1"></i>Decisões</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn-icon" title="Alertas" onclick="showToast('Nenhum alerta crítico')">
+        <i class="bi bi-bell"></i>
+        <span class="badge-dot"></span>
+      </button>
+      <button class="btn-icon" id="themeToggle" title="Alternar tema">
+        <i class="bi bi-moon-stars" id="themeIcon"></i>
+      </button>
+      <div class="dropdown">
+        <button class="btn-icon" data-bs-toggle="dropdown" title="Tarefas">
+          <i class="bi bi-list-task"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <li><h6 class="dropdown-header">Operações rápidas</h6></li>
+          <li><a class="dropdown-item" href="#" onclick="simulateRestart(); return false;"><i class="bi bi-arrow-clockwise me-2"></i>Reiniciar serviços</a></li>
+          <li><a class="dropdown-item" href="#" onclick="runHealthCheck(); return false;"><i class="bi bi-heart-pulse me-2"></i>Health check</a></li>
+          <li><a class="dropdown-item" href="#" onclick="exportArchitecture(); return false;"><i class="bi bi-download me-2"></i>Exportar arquitetura</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#" onclick="document.documentElement.requestFullscreen?.(); return false;"><i class="bi bi-fullscreen me-2"></i>Ecrã completo</a></li>
+        </ul>
+      </div>
+      <div class="avatar-wrap" title="Alterar avatar" onclick="document.getElementById('avatarInput').click()">
+        <img src="https://ui-avatars.com/api/?name=KC+Admin&background=0d9488&color=fff&size=80" alt="Avatar" class="avatar" id="userAvatar" />
+        <span class="avatar-edit"><i class="bi bi-pencil-fill"></i></span>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="changeAvatar(event)" />
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Header -->
+    <div class="page-header" id="arquitetura">
+      <h1>SERVER CRYPTEX — Arquitetura Global</h1>
+      <p class="subtitle">PROPOSTA DE ARQUITETURA · INFRAESTRUTURA · INTELIGÊNCIA ARTIFICIAL · CIBERSEGURANÇA</p>
+      <div class="principle">
+        “Uma infraestrutura. Múltiplos serviços. Uma inteligência central. Um propósito: servir a humanidade.”
+      </div>
+    </div>
+
+    <!-- Status strip -->
+    <div class="status-strip">
+      <div class="status-pill"><span class="dot online"></span> Infraestrutura online</div>
+      <div class="status-pill"><span class="dot online"></span> 6 núcleos activos</div>
+      <div class="status-pill"><span class="dot warn"></span> GPU IA (standby)</div>
+      <div class="status-pill"><span class="dot online"></span> Backups OK</div>
+      <div class="status-pill"><i class="bi bi-cpu"></i> 8 vCPU · 32 GB RAM</div>
+    </div>
+
+    <div class="row g-4">
+      <!-- LEFT: Servers + Layers -->
+      <div class="col-lg-8">
+        <!-- Servers -->
+        <div class="kc-card mb-4" id="servidores">
+          <div class="card-hd">
+            <h2><i class="bi bi-server"></i> Núcleos de Servidor</h2>
+            <span class="badge-soft teal">Arquitectura modular</span>
+          </div>
+          <div class="card-bd">
+            <div class="server-grid" id="serverGrid"></div>
+          </div>
+        </div>
+
+        <!-- Detail panel (fills when server selected) -->
+        <div class="kc-card mb-4" id="detailPanel">
+          <div class="card-hd">
+            <h2><i class="bi bi-info-circle"></i> Detalhe do núcleo</h2>
+            <button 
+                    class="btn btn-sm btn-outline-danger" 
+                    onclick="closeDetail()">
+                Fechar
+              </button>
+          </div>
+          <div class="card-bd" id="detailContent"></div>
+        </div>
+
+        <!-- 8 Layers -->
+        <div class="kc-card mb-4">
+          <div class="card-hd">
+            <h2><i class="bi bi-layers"></i> 8 Camadas da Arquitectura</h2>
+            <span class="badge-soft purple">Visão global</span>
+          </div>
+          <div class="card-bd" id="layersList"></div>
+        </div>
+
+        <!-- Specs -->
+        <div class="kc-card mb-4">
+          <div class="card-hd">
+            <h2><i class="bi bi-sliders"></i> Especificações iniciais recomendadas</h2>
+            <span class="badge-soft orange">Ponto de partida</span>
+          </div>
+          <div class="card-bd">
+            <table class="spec-table">
+              <thead>
+                <tr><th>Recurso</th><th>Configuração</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>CPU</td><td>8 vCPUs</td></tr>
+                <tr><td>RAM</td><td>32 GB</td></tr>
+                <tr><td>Armazenamento</td><td>500 GB SSD NVMe</td></tr>
+                <tr><td>Sistema operativo</td><td>Ubuntu Server LTS</td></tr>
+                <tr><td>Virtualização</td><td>Proxmox VE</td></tr>
+                <tr><td>Base de dados</td><td>PostgreSQL + PostGIS</td></tr>
+                <tr><td>Servidor web</td><td>Nginx</td></tr>
+                <tr><td>Segurança</td><td>Firewall + MFA</td></tr>
+                <tr><td>Backups</td><td>Armazenamento externo</td></tr>
+              </tbody>
+            </table>
+            <p class="mt-3 mb-0" style="font-size:.82rem;color:var(--muted)">
+              Configuração ilustrativa para desenvolvimento e testes. Processamento de IA local poderá exigir GPU e memória adicional.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT column -->
+      <div class="col-lg-4">
+        <!-- Resource chart -->
+        <div class="kc-card mb-4">
+          <div class="card-hd">
+            <h2><i class="bi bi-activity"></i> Utilização simulada</h2>
+            <span class="badge-soft green">Live</span>
+          </div>
+          <div class="card-bd">
+            <div class="chart-box">
+              <canvas id="resourceChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technologies -->
+        <div class="kc-card mb-4">
+          <div class="card-hd">
+            <h2><i class="bi bi-box-seam"></i> Stack tecnológica</h2>
+          </div>
+          <div class="card-bd">
+            <div class="tech-grid" id="techStack"></div>
+          </div>
+        </div>
+
+        <!-- Security -->
+        <div class="kc-card mb-4" id="seguranca">
+          <div class="card-hd">
+            <h2><i class="bi bi-shield-check"></i> Segurança</h2>
+            <span class="badge-soft red">Prioridade</span>
+          </div>
+          <div class="card-bd" id="securityList"></div>
+        </div>
+
+        <!-- CRYPTEX modules -->
+        <div class="kc-card mb-4">
+          <div class="card-hd">
+            <h2><i class="bi bi-cpu"></i> Módulos CRYPTEX</h2>
+          </div>
+          <div class="card-bd" id="cryptexModules"></div>
+        </div>
+
+        <!-- Implementation plan -->
+        <div class="kc-card mb-4" id="plano">
+          <div class="card-hd">
+            <h2><i class="bi bi-flag"></i> Plano de implementação</h2>
+          </div>
+          <div class="card-bd" id="phasesList"></div>
+        </div>
+
+        <!-- Decisions -->
+        <div class="kc-card mb-4" id="decisoes">
+          <div class="card-hd">
+            <h2><i class="bi bi-ui-checks-grid"></i> Decisões arquitectónicas</h2>
+            <span class="badge-soft teal">A definir</span>
+          </div>
+          <div class="card-bd">
+            <div class="decision-card">
+              <h4>1. Onde deverá funcionar a infraestrutura?</h4>
+              <div class="decision-opts">
+                <label><input type="radio" name="infra" value="cloud" onchange="saveDecision('infra', this.value)"> Cloud — servidores contratados</label>
+                <label><input type="radio" name="infra" value="physical" onchange="saveDecision('infra', this.value)"> Centro de dados físico próprio</label>
+                <label><input type="radio" name="infra" value="hybrid" onchange="saveDecision('infra', this.value)"> Híbrido — cloud + físico</label>
+              </div>
+            </div>
+            <div class="decision-card">
+              <h4>2. Como deverá funcionar a IA?</h4>
+              <div class="decision-opts">
+                <label><input type="radio" name="ai" value="api" onchange="saveDecision('ai', this.value)"> Modelos externos via APIs</label>
+                <label><input type="radio" name="ai" value="local" onchange="saveDecision('ai', this.value)"> Modelos nos nossos servidores</label>
+                <label><input type="radio" name="ai" value="hybrid" onchange="saveDecision('ai', this.value)"> Híbrido — externos + locais</label>
+              </div>
+            </div>
+            <div class="decision-card">
+              <h4>3. Qual será a dimensão inicial?</h4>
+              <div class="decision-opts">
+                <label><input type="radio" name="scale" value="pilot" onchange="saveDecision('scale', this.value)"> Projecto-piloto</label>
+                <label><input type="radio" name="scale" value="national" onchange="saveDecision('scale', this.value)"> Escala nacional — Angola</label>
+                <label><input type="radio" name="scale" value="global" onchange="saveDecision('scale', this.value)"> Preparada para expansão mundial</label>
+              </div>
+            </div>
+            <button class="btn btn-sm w-100 mt-2" style="background:var(--primary);color:#fff;border:none;border-radius:10px;font-weight:600;padding:.55rem;" onclick="confirmDecisions()">
+              Guardar decisões
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-mini">
+    KIMBARA CRYPTEX · Arquitectura de referência · Dados em memória ·
+    <a href="#">Documentação interna</a>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    /* =========================================================
+       DADOS EM MEMÓRIA — Arquitectura KIMBARA CRYPTEX
+       ========================================================= */
+    const SERVERS = [
+      {
+        id: 'kimbara-core',
+        name: 'KIMBARA CORE',
+        role: 'Núcleo operacional',
+        icon: 'bi-building-gear',
+        iconClass: 'core',
+        status: 'online',
+        desc: 'Gestão de utilizadores, ocorrências, alertas, organizações, permissões e integração com serviços externos.',
+        metrics: { cpu: 34, ram: 48, disk: 22 },
+        services: ['Gestão de utilizadores', 'Ocorrências', 'Alertas', 'Organizações', 'Permissões', 'Integrações']
+      },
+      {
+        id: 'cryptex-ai',
+        name: 'CRYPTEX AI',
+        role: 'Inteligência artificial',
+        icon: 'bi-robot',
+        iconClass: 'ai',
+        status: 'online',
+        desc: 'Processamento de linguagem natural, assistente conversacional, classificação de ocorrências, visão e geração de relatórios. Decisões críticas mantêm supervisão humana.',
+        metrics: { cpu: 62, ram: 71, disk: 38 },
+        services: ['NLP', 'Chatbot', 'Análise', 'Classificação', 'Visão', 'Relatórios']
+      },
+      {
+        id: 'data-core',
+        name: 'DATA CORE',
+        role: 'Persistência de dados',
+        icon: 'bi-database',
+        iconClass: 'data',
+        status: 'online',
+        desc: 'PostgreSQL, Redis, MinIO, Elasticsearch/OpenSearch e PostGIS. Dados pessoais com protecção reforçada e políticas de retenção.',
+        metrics: { cpu: 28, ram: 55, disk: 61 },
+        services: ['PostgreSQL', 'Redis', 'MinIO', 'OpenSearch', 'PostGIS']
+      },
+      {
+        id: 'connect-core',
+        name: 'CONNECT CORE',
+        role: 'Comunicação',
+        icon: 'bi-diagram-3',
+        iconClass: 'connect',
+        status: 'online',
+        desc: 'APIs REST, WebSockets, notificações, e-mail, integração móvel, comunicação institucional e filas de mensagens.',
+        metrics: { cpu: 41, ram: 33, disk: 15 },
+        services: ['REST API', 'WebSockets', 'Notificações', 'E-mail', 'Filas']
+      },
+      {
+        id: 'security-core',
+        name: 'SECURITY CORE',
+        role: 'Segurança e auditoria',
+        icon: 'bi-shield-lock',
+        iconClass: 'security',
+        status: 'online',
+        desc: 'Firewall, MFA, gestão de sessões, RBAC, encriptação, auditoria, monitorização e detecção de anomalias. Acesso excepcional justificado e auditável.',
+        metrics: { cpu: 19, ram: 27, disk: 12 },
+        services: ['Firewall', 'MFA', 'RBAC', 'Encriptação', 'Auditoria', 'Anomalias']
+      },
+      {
+        id: 'backup-dr',
+        name: 'BACKUP & DR',
+        role: 'Continuidade',
+        icon: 'bi-cloud-arrow-up',
+        iconClass: 'backup',
+        status: 'online',
+        desc: 'Cópias de segurança independentes, recuperação de desastres e disponibilidade dos serviços.',
+        metrics: { cpu: 8, ram: 14, disk: 74 },
+        services: ['Backups', 'Snapshots', 'Failover', 'Recuperação']
+      }
+    ];
+
+    const LAYERS = [
+      { num: '01', name: 'Interface', resp: 'Aplicações web, mobile e painéis' },
+      { num: '02', name: 'Comunicação', resp: 'APIs, gateways e integração' },
+      { num: '03', name: 'Inteligência', resp: 'CRYPTEX e modelos de IA' },
+      { num: '04', name: 'Processamento', resp: 'Execução das operações' },
+      { num: '05', name: 'Dados', resp: 'Bases de dados e armazenamento' },
+      { num: '06', name: 'Segurança', resp: 'Identidade, protecção e auditoria' },
+      { num: '07', name: 'Infraestrutura', resp: 'VPS, servidores e cloud' },
+      { num: '08', name: 'Continuidade', resp: 'Backups, recuperação e disponibilidade' }
+    ];
+
+    const TECH = [
+      { name: 'Ubuntu Server', icon: 'bi-ubuntu' },
+      { name: 'Proxmox VE', icon: 'bi-hdd-stack' },
+      { name: 'Docker', icon: 'bi-box' },
+      { name: 'PostgreSQL', icon: 'bi-database' },
+      { name: 'Redis', icon: 'bi-lightning' },
+      { name: 'Nginx', icon: 'bi-globe' },
+      { name: 'Cloudflare', icon: 'bi-cloud' },
+      { name: 'Grafana', icon: 'bi-graph-up' },
+      { name: 'MinIO', icon: 'bi-folder' },
+      { name: 'OpenSearch', icon: 'bi-search' }
+    ];
+
+    const SECURITY = [
+      { icon: 'bi-shield-x', text: 'Zero Trust — nenhum serviço recebe confiança automática' },
+      { icon: 'bi-phone', text: 'MFA — autenticação multifator' },
+      { icon: 'bi-person-badge', text: 'RBAC — permissões por papel' },
+      { icon: 'bi-lock', text: 'Encriptação em trânsito e em repouso' },
+      { icon: 'bi-journal-text', text: 'Auditoria de operações administrativas' },
+      { icon: 'bi-intersect', text: 'Isolamento entre dados e serviços' },
+      { icon: 'bi-cloud-check', text: 'Backups independentes e recuperação' },
+      { icon: 'bi-eye-slash', text: 'Privacidade — acesso restrito a conversas privadas' },
+      { icon: 'bi-exclamation-triangle', text: 'Supervisão de actividades administrativas suspeitas' }
+    ];
+
+    const MODULES = [
+      'CRYPTEX THINK', 'CRYPTEX VOICE', 'CRYPTEX VISION',
+      'CRYPTEX CONNECT', 'CRYPTEX GUARD', 'CRYPTEX MEMORY',
+      'CRYPTEX ACTION', 'CRYPTEX EVOLVE'
+    ];
+
+    const PHASES = [
+      {
+        num: 1,
+        title: 'Infraestrutura inicial',
+        items: ['Contratar VPS', 'Configurar Ubuntu Server', 'Domínio, DNS e HTTPS', 'Firewall e monitorização']
+      },
+      {
+        num: 2,
+        title: 'KIMBARA CORE',
+        items: ['Publicar a aplicação', 'Criar APIs', 'Configurar PostgreSQL', 'Autenticação e permissões']
+      },
+      {
+        num: 3,
+        title: 'CRYPTEX AI',
+        items: ['Integrar modelos de IA', 'Desenvolver chatbot', 'Implementar voz e visão', 'Comunicação entre módulos']
+      },
+      {
+        num: 4,
+        title: 'Expansão global',
+        items: ['Redundância', 'Infraestrutura secundária', 'Escalabilidade', 'Integrações institucionais']
+      }
+    ];
+
+    let resourceChart = null;
+    let decisions = { infra: null, ai: null, scale: null };
+
+    /* =========================================================
+       INIT
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderServers();
+      renderLayers();
+      renderTech();
+      renderSecurity();
+      renderModules();
+      renderPhases();
+      initChart();
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+      // Load saved decisions
+      try {
+        const saved = JSON.parse(localStorage.getItem('kc_decisions') || '{}');
+        if (saved.infra) {
+          decisions = saved;
+          document.querySelector(`input[name="infra"][value="${saved.infra}"]`)?.setAttribute('checked', true);
+          document.querySelector(`input[name="ai"][value="${saved.ai}"]`)?.setAttribute('checked', true);
+          document.querySelector(`input[name="scale"][value="${saved.scale}"]`)?.setAttribute('checked', true);
+        }
+      } catch(e) {}
+    });
+
+    function renderServers() {
+      const grid = document.getElementById('serverGrid');
+      grid.innerHTML = SERVERS.map(s => `
+        <div class="server-node" data-id="${s.id}" onclick="selectServer('${s.id}')">
+          <div class="node-icon ${s.iconClass}"><i class="bi ${s.icon}"></i></div>
+          <h3>${s.name}</h3>
+          <p>${s.role}</p>
+          <div class="meta">
+            ${s.services.slice(0,3).map(sv => `<span class="badge-soft teal">${sv}</span>`).join('')}
+            ${s.services.length > 3 ? `<span class="badge-soft teal">+${s.services.length-3}</span>` : ''}
+          </div>
+          <div class="status-tag">
+            <span class="sdot" style="background:${s.status==='online'?'var(--success)':'var(--danger)'}"></span>
+            ${s.status === 'online' ? 'Online' : 'Offline'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLayers() {
+      document.getElementById('layersList').innerHTML = LAYERS.map(l => `
+        <div class="layer-row" onclick="showToast('Camada ${l.num}: ${l.name}')">
+          <div class="layer-num">${l.num}</div>
+          <div class="layer-info">
+            <h4>${l.name}</h4>
+            <span>${l.resp}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderTech() {
+      document.getElementById('techStack').innerHTML = TECH.map(t => `
+        <div class="tech-badge"><i class="bi ${t.icon}"></i> ${t.name}</div>
+      `).join('');
+    }
+
+    function renderSecurity() {
+      document.getElementById('securityList').innerHTML = SECURITY.map(s => `
+        <div class="sec-item"><i class="bi ${s.icon}"></i><span>${s.text}</span></div>
+      `).join('');
+    }
+
+    function renderModules() {
+      document.getElementById('cryptexModules').innerHTML = MODULES.map(m =>
+        `<span class="module-chip">${m}</span>`
+      ).join('');
+    }
+
+    function renderPhases() {
+      document.getElementById('phasesList').innerHTML = PHASES.map(p => `
+        <div class="phase-item">
+          <div class="phase-num">${p.num}</div>
+          <div class="phase-body">
+            <h4>FASE ${p.num} — ${p.title}</h4>
+            <ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function initChart() {
+      const ctx = document.getElementById('resourceChart').getContext('2d');
+      resourceChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['CPU', 'RAM', 'Disco'],
+          datasets: [{
+            label: 'Utilização %',
+            data: [38, 52, 41],
+            backgroundColor: [
+              'rgba(13, 148, 136, 0.75)',
+              'rgba(139, 92, 246, 0.75)',
+              'rgba(59, 130, 246, 0.75)'
+            ],
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: () => getComputedStyle(document.body).getPropertyValue('--muted').trim() },
+              grid: { color: 'rgba(100,116,139,0.15)' }
+            },
+            x: {
+              ticks: { color: () => getComputedStyle(document.body).getPropertyValue('--text').trim() },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // Simulate live updates
+      setInterval(() => {
+        const d = resourceChart.data.datasets[0].data;
+        d[0] = Math.min(95, Math.max(15, d[0] + (Math.random()*10 - 5)));
+        d[1] = Math.min(95, Math.max(20, d[1] + (Math.random()*8 - 4)));
+        d[2] = Math.min(90, Math.max(25, d[2] + (Math.random()*4 - 2)));
+        resourceChart.update('none');
+      }, 3500);
+    }
+
+    /* =========================================================
+       SERVER DETAIL
+       ========================================================= */
+    function selectServer(id) {
+      document.querySelectorAll('.server-node').forEach(n => n.classList.remove('active'));
+      document.querySelector(`.server-node[data-id="${id}"]`)?.classList.add('active');
+
+      const s = SERVERS.find(x => x.id === id);
+      if (!s) return;
+
+      const panel = document.getElementById('detailPanel');
+      panel.classList.add('show');
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-header">
+          <div class="big-icon node-icon ${s.iconClass}" style="width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+            <i class="bi ${s.icon}"></i>
+          </div>
+          <div>
+            <h3 style="margin:0;font-size:1rem;font-weight:700;">${s.name}</h3>
+            <span style="color:var(--muted);font-size:.78rem;">${s.role}</span>
+          </div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:.7rem;line-height:1.35;">${s.desc}</p>
+        <div class="metric-row">
+          <div class="metric-box"><div class="val">${s.metrics.cpu}%</div><div class="lbl">CPU</div></div>
+          <div class="metric-box"><div class="val">${s.metrics.ram}%</div><div class="lbl">RAM</div></div>
+          <div class="metric-box"><div class="val">${s.metrics.disk}%</div><div class="lbl">Disco</div></div>
+        </div>
+        <div style="font-size:.75rem;font-weight:600;margin-bottom:.3rem;">Serviços</div>
+        <div class="tech-grid">
+          ${s.services.map(sv => `<span class="badge-soft teal">${sv}</span>`).join('')}
+        </div>
+      `;
+
+      // Scroll into view on mobile
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast(`${s.name} seleccionado`);
+    }
+
+    function closeDetail() {
+      document.getElementById('detailPanel').classList.remove('show');
+      document.querySelectorAll('.server-node').forEach(n => n.classList.remove('active'));
+    }
+
+    /* =========================================================
+       ACTIONS
+       ========================================================= */
+    function toggleTheme() {
+      const body = document.body;
+      const isDark = body.getAttribute('data-theme') === 'dark';
+      body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').className = isDark ? 'bi bi-moon-stars' : 'bi bi-sun-fill';
+      if (resourceChart) {
+        resourceChart.options.scales.y.ticks.color = () => getComputedStyle(body).getPropertyValue('--muted').trim();
+        resourceChart.options.scales.x.ticks.color = () => getComputedStyle(body).getPropertyValue('--text').trim();
+        resourceChart.update();
+      }
+    }
+
+    function changeAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('userAvatar').src = ev.target.result;
+        showToast('Avatar actualizado');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simulateRestart() {
+      showToast('A reiniciar serviços…');
+      setTimeout(() => showToast('Serviços reiniciados com sucesso'), 1800);
+    }
+
+    function runHealthCheck() {
+      showToast('A executar health check…');
+      setTimeout(() => showToast('Todos os núcleos respondem · Status: saudável'), 2200);
+    }
+
+    function exportArchitecture() {
+      const payload = {
+        project: 'KIMBARA CRYPTEX',
+        principle: 'Uma infraestrutura. Múltiplos serviços. Uma inteligência central. Um propósito: servir a humanidade.',
+        servers: SERVERS.map(s => ({ id: s.id, name: s.name, role: s.role, services: s.services })),
+        layers: LAYERS,
+        tech: TECH.map(t => t.name),
+        security: SECURITY.map(s => s.text),
+        modules: MODULES,
+        phases: PHASES,
+        decisions,
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kimbara-cryptex-architecture.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquitectura exportada');
+    }
+
+    function saveDecision(key, value) {
+      decisions[key] = value;
+    }
+
+    function confirmDecisions() {
+      if (!decisions.infra || !decisions.ai || !decisions.scale) {
+        showToast('Seleccione as 3 decisões antes de guardar');
+        return;
+      }
+      localStorage.setItem('kc_decisions', JSON.stringify(decisions));
+      showToast('Decisões arquitectónicas guardadas');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('liveToast');
+      document.getElementById('toastMsg').textContent = msg;
+      new bootstrap.Toast(el, { delay: 2800 }).show();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIMBARA | HEALTH INTELLIGENCE</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="../../css/services/health.css" />   
+  
+</head>
+<body>
+
+<header>
+  <div class="brand"><b>KIMBARA</b><small>Health Intelligence</small></div>
+  <div class="sw">
+    <input id="q" autocomplete="off" placeholder="Pesquisar unidades sanitárias…">
+    <div id="sr"></div>
+  </div>
+  <div class="ib"><button id="bn" aria-label="Notificações" title="Notificações">🔔</button><div class="pop" id="pn"></div></div>
+  <div class="ib">
+      <button id="bu" aria-label="Perfil" title="Perfil">👤</button>
+      <div class="pop" id="pu"></div>
+    </div>
+  <button class="btn" id="bt" aria-label="Tema" title="Alternar tema">◐</button>
+  <select id="bl" class="btn" aria-label="Idioma" style="padding:7px 8px">
+    <option value="pt">PT</option><option value="en">EN</option>
+  </select>
+  <button class="btn" id="bs" aria-label="Configurações" title="Configurações">⚙</button>
+</header>
+
+<main>
+  <p class="sub" id="sub"></p>
+
+  <h2 id="h-ov"></h2>
+  <section class="g g4" id="kp"></section>
+
+  <h2 id="h-fl"></h2>
+  <section class="c"><div class="f" id="fl"></div></section>
+
+  <h2 id="h-mp"></h2>
+  <div class="mw">
+    <div class="c" style="padding:12px">
+      <div class="ch" id="ly"></div>
+      <div id="map">
+        <div class="map-toolbar">
+          <button id="mz-in" title="Aproximar">+</button>
+          <button id="mz-out" title="Afastar">−</button>
+          <button id="mz-rst" title="Reset">⌂</button>
+        </div>
+      </div>
+    </div>
+    <aside class="c" id="cd"></aside>
+  </div>
+
+  <h2 id="h-an"></h2>
+  <section class="g g3" id="an"></section>
+
+  <h2 id="h-gp">HEALTH COVERAGE &amp; INFRASTRUCTURE GAP ANALYSIS</h2>
+  <section class="g g2" id="gp"></section>
+
+  <h2 id="h-nd"></h2>
+  <section class="g g2" id="nd"></section>
+
+  <h2 id="h-ex"></h2>
+  <section class="g g3" id="ex"></section>
+
+  <!-- RELATÓRIO TERRITORIAL -->
+  <h2 id="h-rt">🗺️ RELATÓRIO TERRITORIAL POR PROVÍNCIA</h2>
+  <section class="c">
+    <div class="tabs" id="rt-tabs">
+      <button class="tab on" data-rt="table">Tabela</button>
+      <button class="tab" data-rt="chart">Gráfico</button>
+      <button class="tab" data-rt="export">Exportar</button>
+    </div>
+    <div id="rt-body"></div>
+    <div class="carousel-nav" style="margin-top:10px">
+      <button id="rt-prev" title="Anterior">‹</button>
+      <button id="rt-next" title="Seguinte">›</button>
+    </div>
+  </section>
+
+  <!-- RADAR CHART -->
+  <h2 id="h-rd">📊 RADAR DE DESEMPENHO DO SISTEMA DE SAÚDE</h2>
+  <section class="c">
+    <div class="radar-wrap"><canvas id="radarChart"></canvas></div>
+    <p class="mu" style="font-size:12px;margin-top:8px">Índice composto por dimensões críticas da rede sanitária. Dados baseados em indicadores oficiais de Angola (2025–2026).</p>
+  </section>
+
+  <!-- IMAGENS INSTITUIÇÕES -->
+  <h2>🏥 INSTITUIÇÕES DE SAÚDE — REGISTO VISUAL</h2>
+  <section class="inst-grid" id="instGrid"></section>
+
+  <!-- CARROSSEL SUGESTÕES -->
+  <h2>💡 SUGESTÕES DE MELHORIA &amp; ROADMAP</h2>
+  <section class="c" id="improve">
+    <div class="tabs" id="imp-tabs">
+      <button class="tab on" data-t="now">Imediato</button>
+      <button class="tab" data-t="mid">Curto prazo</button>
+      <button class="tab" data-t="long">Médio prazo</button>
+    </div>
+    <div id="imp-body"></div>
+    <div class="carousel-nav">
+      <button id="car-prev" title="Anterior">‹</button>
+      <button id="car-next" title="Seguinte">›</button>
+    </div>
+  </section>
+
+  <footer id="ft"></footer>
+</main>
+
+<aside id="set"></aside>
+<div id="toast"></div>
+
+<!-- MODAL UNIDADE -->
+<div class="modal-bg" id="m-unit">
+  <div class="modal modal-lg">
+    <div class="modal-hd"><h3 id="mu-title">Unidade sanitária</h3><button class="close" data-close>×</button></div>
+    <div class="modal-bd" id="mu-body"></div>
+    <div class="modal-ft">
+      <button class="btn" data-close>Fechar</button>
+      <button class="btn btn-ac" id="mu-report">Reportar desatualização</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NECESSIDADE -->
+<div class="modal-bg" id="m-need">
+  <div class="modal">
+    <div class="modal-hd"><h3>Registar necessidade de assistência</h3><button class="close" data-close>×</button></div>
+    <div class="modal-bd">
+      <div class="form-row"><label>Categoria</label>
+        <select id="n-cat">
+          <option value="med">Assistência médica</option>
+          <option value="mat">Saúde materno-infantil</option>
+          <option value="farm">Medicamentos</option>
+          <option value="ment">Saúde mental</option>
+          <option value="com">Saúde comunitária</option>
+          <option value="urg">Emergência médica</option>
+          <option value="infra">Infraestruturas</option>
+          <option value="eq">Equipamentos</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Província</label><select id="n-prov"></select></div>
+      <div class="form-row"><label>Descrição (sem dados pessoais clínicos)</label><textarea id="n-desc" placeholder="Descreva a necessidade de forma genérica…"></textarea></div>
+      <div class="form-row"><label>Prioridade estimada</label>
+        <select id="n-prio"><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" data-close>Cancelar</button>
+      <button class="btn btn-ac" id="n-submit">Submeter pedido</button>
+    </div>
+  </div>
+</div>
+
+
+  <script src="../../js/services/health.js"></script>
+</body>
+</html>

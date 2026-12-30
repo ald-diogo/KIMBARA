@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Onboarding 2.1.1</title>
+    
+    <link rel="stylesheet" href="../../css/citizen/onboarding.css" />
+    
+</head>
+<body>
+
+<div class="video-wrapper">
+    <!-- Indicador de carregamento -->
+    <div id="loadingIndicator" class="loading-indicator">
+        <div class="spinner"></div>
+        <div>Carregando vídeo...</div>
+    </div>
+
+    <!-- O vídeo NÃO começa muted. O overlay garante o gesto do utilizador. -->
+    <video id="splashVideo" playsinline preload="auto" webkit-playsinline>
+        <source src="../../video/kimbara_views/human_nexus.mp4" type="video/mp4">
+    </video>
+
+    <!-- Overlay de toque (obrigatório para autoplay com som) -->
+    <!-- CORRIGIDO: começa VISÍVEL, não hidden -->
+    <div id="tapOverlay" class="tap-overlay">
+        <div class="play-icon">▶</div>
+        <p>Toque para iniciar</p>
+    </div>
+
+    <!-- Botão de som -->
+    <button id="soundToggle" class="control-btn" title="Desativar som">🔊</button>
+    <!-- Botão de retroceder (seta circular) -->
+    <button id="rewindBtn" class="control-btn" title="Retroceder 5 segundos">↺</button>
+    <!-- Botão de saltar -->
+    <button id="skipBtn" class="control-btn" title="Saltar vídeo">⏭️</button>
+</div>
+
+
+    
+    <script src="../../js/citizen/onboarding.js"></script>
+</body>
+</html>

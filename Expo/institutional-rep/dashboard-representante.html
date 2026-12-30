@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KIMBARA — REPRESENTANTE INSTITUCIONAL</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+ <link rel="stylesheet" href="../css/dashboards/dashboard-representante.css" />    
+
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="logo">
+      <div class="logo-img">
+        <a href="../public/validator/login.html">
+            <img src="../images/assets/citizen/kimbara-logo-rbg.png"
+             class="logo-rbg"/>
+        </a>
+      </div>
+      <h4>KIMBARA</h4>
+      <p data-i18n="logo_sub">Visão Executiva</p>
+    </div>
+    
+  </div>
+<button class="collapse-btn" id="collapseBtn" title="Compactar menu">
+      <i class="fa-solid fa-angles-left"></i>
+    </button>
+  <!-- Avatar do utilizador logo abaixo do logótipo -->
+  <div class="sidebar-user" id="sidebarUser" onclick="openProfileModal()">
+    <img id="sidebarAvatar" src="" alt="Avatar">
+    <div class="su-name" id="sidebarUserName">—</div>
+    <div class="su-role" data-i18n="role_exec">Responsável Executivo</div>
+  </div>
+
+  <nav class="nav flex-column" id="sidebarNav">
+    <button class="nav-link active" data-view="overview"><i class="fa-solid fa-chart-pie"></i><span data-i18n="nav_overview">Visão geral</span></button>
+    <button class="nav-link" data-view="national"><i class="fa-solid fa-chart-column"></i><span data-i18n="nav_national">Indicadores nacionais</span></button>
+    <button class="nav-link" data-view="provinces"><i class="fa-solid fa-map-location-dot"></i><span data-i18n="nav_provinces">Províncias</span></button>
+    <button class="nav-link" data-view="municipalities"><i class="fa-solid fa-city"></i><span data-i18n="nav_municipalities">Municípios</span></button>
+    <button class="nav-link" data-view="categories"><i class="fa-solid fa-layer-group"></i><span data-i18n="nav_categories">Categorias</span></button>
+    <button class="nav-link" data-view="heatmap"><i class="fa-solid fa-fire-flame-curved"></i><span data-i18n="nav_heatmap">Mapa de incidência</span></button>
+    <button class="nav-link" data-view="radar"><i class="fa-solid fa-bullseye"></i><span data-i18n="nav_radar">Radar chart</span></button>
+    <button class="nav-link" data-view="reports"><i class="fa-solid fa-file-lines"></i><span data-i18n="nav_reports">Relatórios executivos</span></button>
+    <button class="nav-link" data-view="trends"><i class="fa-solid fa-chart-line"></i><span data-i18n="nav_trends">Tendências</span></button>
+    <button class="nav-link" data-view="history"><i class="fa-solid fa-clock-rotate-left"></i><span data-i18n="nav_history">Histórico</span></button>
+  </nav>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ============ MAIN ============ -->
+<div class="main-content" id="mainContent">
+
+  <!-- TOPBAR -->
+  <div class="topbar glass-panel">
+    <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="globalSearch" data-i18n-placeholder="search_ph" placeholder="Pesquisar...">
+    </div>
+    <div class="top-actions">
+      <div class="conn-status" id="connStatus" title="Estado de ligação">
+        <span class="conn-dot" id="connDot"></span>
+        <span data-i18n="conn_online">Ligado</span>
+      </div>
+      <div class="period-selector">
+        <i class="fa-regular fa-calendar"></i>
+        <select id="periodSelect">
+          <option value="30" data-i18n="period_30">Últimos 30 dias</option>
+          <option value="90" data-i18n="period_90">Últimos 90 dias</option>
+          <option value="180" data-i18n="period_180">Últimos 6 meses</option>
+          <option value="365" data-i18n="period_365">Último ano</option>
+        </select>
+      </div>
+      <div class="lang-selector">
+        <i class="fa-solid fa-globe"></i>
+        <select id="langSelect">
+          <option value="pt">Português</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="kmb">Kimbundu</option>
+          <option value="umb">Umbundu</option>
+          <option value="tch">Tchokwe</option>
+        </select>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Tema"><i class="fa-solid fa-moon"></i></button>
+      <button class="notification-icon" id="notifBtn" title="Notificações">
+        <i class="fa-regular fa-bell"></i>
+        <span class="notification-badge" id="notifBadge">3</span>
+      </button>
+      <img class="user-avatar" id="topAvatar" src="" alt="Avatar" onclick="openProfileModal()">
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero-text mb-3">
+    <span class="exec-badge"><i class="fa-solid fa-user-shield"></i> <span data-i18n="badge_exec">Visão Executiva</span></span>
+    <h1 id="greeting">—</h1>
+    <p data-i18n="hero_sub">Situação geral da actividade institucional e apoio à decisão.</p>
+  </div>
+
+  <!-- VIEW: OVERVIEW -->
+  <section class="view" id="view-overview">
+    <div class="row g-3 mb-3" id="kpiRow"></div>
+    <div class="row g-3 mb-3">
+      <div class="col-lg-8">
+        <div class="glass-panel p-3">
+          <div class="section-title"><i class="fa-solid fa-map-location-dot"></i> <span data-i18n="sec_map">Distribuição geográfica</span></div>
+          <div class="map-wrapper-exec"><div id="execMap"></div></div>
+          <div class="heatmap-legend">
+            <span data-i18n="legend_low">Baixa</span>
+            <div class="gradient-bar"></div>
+            <span data-i18n="legend_high">Alta</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="glass-panel p-3 h-100">
+          <div class="section-title"><i class="fa-solid fa-tower-broadcast"></i> <span data-i18n="sec_signals">Sinais e indicadores</span></div>
+          <div id="signalsPanel"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="glass-panel p-3">
+          <div class="section-title"><i class="fa-solid fa-bullseye"></i> <span data-i18n="sec_radar">Radar executivo</span></div>
+          <canvas id="overviewRadar" height="220"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="glass-panel p-3">
+          <div class="section-title"><i class="fa-solid fa-list-check"></i> <span data-i18n="sec_decisions">Decisões prioritárias</span></div>
+          <div id="decisionsPanel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: NATIONAL -->
+  <section class="view d-none" id="view-national">
+    <div class="glass-panel p-3 mb-3">
+      <div class="section-title"><i class="fa-solid fa-chart-column"></i> <span data-i18n="nav_national">Indicadores nacionais</span></div>
+      <div class="row g-3" id="nationalKpis"></div>
+    </div>
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-table"></i> <span data-i18n="sec_by_category">Por categoria</span></div>
+      <div class="table-responsive">
+        <table class="table table-kimbara align-middle mb-0">
+          <thead><tr>
+            <th data-i18n="th_category">Categoria</th>
+            <th data-i18n="th_total">Total</th>
+            <th data-i18n="th_priority">Prioritárias</th>
+            <th data-i18n="th_forwarded">Encaminhadas</th>
+            <th data-i18n="th_rate">Taxa resolução</th>
+          </tr></thead>
+          <tbody id="nationalTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: PROVINCES -->
+  <section class="view d-none" id="view-provinces">
+    <div class="glass-panel p-3 mb-3">
+      <div class="section-title"><i class="fa-solid fa-map-location-dot"></i> <span data-i18n="nav_provinces">Províncias</span> — <span data-i18n="jurisdiction">Nova jurisdição de Angola</span></div>
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="table-responsive" style="max-height:420px;overflow-y:auto;">
+            <table class="table table-kimbara align-middle mb-0">
+              <thead><tr>
+                <th data-i18n="th_province">Província</th>
+                <th data-i18n="th_occurrences">Ocorrências</th>
+                <th data-i18n="th_risk">Risco</th>
+              </tr></thead>
+              <tbody id="provinceTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="map-wrapper-exec"><div id="provinceMap" style="height:420px;"></div></div>
+          <div class="mt-2 small text-muted" data-i18n="map_click_hint">Clique numa província para centrar e carregar municípios.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: MUNICIPALITIES -->
+  <section class="view d-none" id="view-municipalities">
+    <div class="glass-panel p-3 mb-3">
+      <div class="section-title"><i class="fa-solid fa-city"></i> <span data-i18n="nav_municipalities">Municípios</span></div>
+      <div class="row g-3 mb-2">
+        <div class="col-md-4">
+          <select class="form-select" id="municipalityProvinceSelect">
+            <option value="" data-i18n="select_province">Seleccione província</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-responsive" style="max-height:460px;overflow-y:auto;">
+        <table class="table table-kimbara align-middle mb-0">
+          <thead><tr>
+            <th data-i18n="th_municipality">Município</th>
+            <th data-i18n="th_province">Província</th>
+            <th data-i18n="th_occurrences">Ocorrências</th>
+            <th data-i18n="th_rate">Taxa resolução</th>
+            <th data-i18n="th_status">Estado</th>
+          </tr></thead>
+          <tbody id="municipalityTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: CATEGORIES -->
+  <section class="view d-none" id="view-categories">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-layer-group"></i> <span data-i18n="nav_categories">Categorias</span></div>
+      <div class="row g-3" id="categoriesGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: HEATMAP -->
+  <section class="view d-none" id="view-heatmap">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-fire-flame-curved"></i> <span data-i18n="nav_heatmap">Mapa de incidência</span></div>
+      <div class="map-wrapper-exec"><div id="heatMap" style="height:480px;"></div></div>
+      <div class="heatmap-legend">
+        <span data-i18n="legend_low">Baixa</span>
+        <div class="gradient-bar"></div>
+        <span data-i18n="legend_high">Alta</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: RADAR -->
+  <section class="view d-none" id="view-radar">
+    <div class="glass-panel p-3">
+      <div class="section-title d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-bullseye"></i> <span data-i18n="nav_radar">Radar chart</span> — <span data-i18n="radar_compare">Comparação</span></span>
+        <button class="btn btn-sm btn-outline-primary" id="resetDataBtn"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="reset_data">Reinicializar dados</span></button>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <select class="form-select" id="radarProvinceA"></select>
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" id="radarProvinceB"></select>
+        </div>
+      </div>
+      <canvas id="execRadar" height="260"></canvas>
+      <p class="small text-muted mt-2" data-i18n="radar_note">Volume, capacidade e resultado são apresentados separadamente. Mais ocorrências não significa pior desempenho.</p>
+    </div>
+  </section>
+
+  <!-- VIEW: REPORTS -->
+  <section class="view d-none" id="view-reports">
+    <div class="glass-panel p-3 mb-3">
+      <div class="section-title"><i class="fa-solid fa-file-lines"></i> <span data-i18n="nav_reports">Relatórios executivos</span></div>
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="glass-panel p-3">
+            <div class="section-title"><i class="fa-solid fa-bullseye"></i> <span data-i18n="radar_reports">Radar do relatório</span></div>
+            <canvas id="reportRadar" height="220"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="glass-panel p-3 h-100">
+            <div class="section-title"><i class="fa-solid fa-robot"></i> NEXA — <span data-i18n="nexa_synthesis">Síntese estratégica</span></div>
+            <div id="reportSynthesis"></div>
+            <button class="btn btn-sm btn-primary mt-2" id="generateReportBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="generate_report">Gerar síntese NEXA</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: TRENDS -->
+  <section class="view d-none" id="view-trends">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-chart-line"></i> <span data-i18n="nav_trends">Tendências</span></div>
+      <canvas id="trendChart" height="240"></canvas>
+    </div>
+  </section>
+
+  <!-- VIEW: HISTORY -->
+  <section class="view d-none" id="view-history">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="nav_history">Histórico</span></div>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER com âncoras -->
+<footer class="footer" id="mainFooter">
+  <div>
+    <a id="linkPrivacy" href="#privacy"><i class="fa-solid fa-shield-halved me-1"></i> <span data-i18n="footer_privacy">Privacidade e Proteção de Dados</span></a> |
+    <a id="linkTerms" href="#terms"><i class="fa-solid fa-file-contract me-1"></i> <span data-i18n="footer_terms">Termos de Utilização</span></a> |
+    <a id="linkContact" href="#contact"><i class="fa-regular fa-comment-dots me-1"></i> <span data-i18n="footer_contact">Fale Connosco</span></a>
+  </div>
+</footer>
+
+<!-- ============ FAB NEXA ============ -->
+<button class="fab-chat" id="fabChat" title="NEXA"><i class="fa-solid fa-comments"></i></button>
+
+<!-- ============ NEXA WINDOW ============ -->
+<div class="nexa-window" id="nexaWindow">
+  <div class="nexa-header">
+    <img id="nexaAvatarImg" src="" alt="NEXA">
+    <div>
+      <div class="nexa-title">NEXA</div>
+      <div class="nexa-status" id="nexaStatus"><span data-i18n="nexa_available">Disponível</span></div>
+    </div>
+    <div class="nexa-actions">
+      <button title="Ajuda">
+        <a href="../public/citizen/central-face.html">
+          <i class="fa-solid fa-headset"></i>
+        </a>
+      </button>
+      <button id="nexaSettingsBtn" title="Personalizar NEXA"><i class="fa-solid fa-gear"></i></button>
+      <button id="nexaCloseBtn" title="Fechar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+  <div id="chatBody"></div>
+  <div class="nexa-footer">
+    <div class="nexa-tools">
+      <button id="toggleVoiceBtn" class="active"><i class="fa-solid fa-volume-high"></i> <span data-i18n="nexa_voice">Voz</span></button>
+      <button id="toggleTextBtn" class="active"><i class="fa-solid fa-align-left"></i> <span data-i18n="nexa_text">Texto</span></button>
+      <button id="speakLastBtn"><i class="fa-solid fa-play"></i> <span data-i18n="nexa_play">Ouvir</span></button>
+      <label class="ms-auto d-flex align-items-center gap-1" style="font-size:0.68rem;">
+        <span data-i18n="nexa_speed">Vel.</span>
+        <input type="range" id="voiceRate" min="0.5" max="1.6" step="0.1" value="1" style="width:60px;">
+      </label>
+    </div>
+    <div class="nexa-input-row">
+      <button class="mic-btn" id="micBtn" title="Microfone"><i class="fa-solid fa-microphone"></i></button>
+      <input type="text" id="chatInput" data-i18n-placeholder="nexa_ph" placeholder="Escreva à NEXA...">
+      <button class="send-btn" id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL PERFIL ============ -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title">
+          <i class="fa-solid fa-user-gear me-2"></i> 
+          <span data-i18n="profile_title">Perfil e personalização</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <ul class="nav nav-pills mb-3" id="profileTabs">
+          <li class="nav-item"><button class="nav-link active" data-ptab="user" data-i18n="tab_user">Utilizador</button></li>
+          <li class="nav-item">
+            <button class="nav-link" data-ptab="nexa" data-i18n="tab_nexa">NEXA</button></li>
+          <li class="nav-item"><button class="nav-link" data-ptab="security" data-i18n="tab_security">Segurança</button></li>
+        </ul>
+
+        <!-- Utilizador -->
+        <div class="profile-tab-content" id="ptab-user">
+          <div class="text-center mb-3">
+            <img id="profilePreview" src="" alt="Preview" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #3b82f6;background:#1e293b;">
+          </div>
+          <label class="form-label small fw-semibold" data-i18n="user_choose_gallery">Escolher da galeria</label>
+          <div class="avatar-gallery mb-3" id="userAvatarGallery"></div>
+          <label class="form-label small fw-semibold" data-i18n="user_upload">Carregar fotografia</label>
+          <input type="file" class="form-control form-control-sm mb-3" id="userUploadInput" accept="image/*">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" data-i18n="user_name">Nome</label>
+            <input type="text" class="form-control form-control-sm" id="userNameInput">
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm flex-fill" id="saveUserProfileBtn"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save">Guardar</span></button>
+            <button class="btn btn-outline-danger btn-sm" id="removeUserAvatarBtn"><i class="fa-solid fa-trash"></i> <span data-i18n="remove">Remover avatar</span></button>
+          </div>
+        </div>
+
+        <!-- NEXA -->
+        <div class="profile-tab-content d-none" id="ptab-nexa">
+          <div class="text-center mb-3">
+            <img id="nexaPreview" src="" alt="NEXA Preview" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #3b82f6;background:#1e293b;">
+            <div class="small text-muted mt-1" data-i18n="nexa_identity">Identidade própria da NEXA (independente do utilizador)</div>
+          </div>
+          <label class="form-label small fw-semibold" data-i18n="nexa_gallery">Galeria da NEXA</label>
+          <div class="avatar-gallery mb-3" id="nexaAvatarGallery"></div>
+          <label class="form-label small fw-semibold" data-i18n="nexa_upload">Carregar avatar da NEXA</label>
+          <input type="file" class="form-control form-control-sm mb-3" id="nexaUploadInput" accept="image/*">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="nexaVoiceEnabled" checked>
+            <label class="form-check-label small" data-i18n="nexa_voice_enable">Activar voz da NEXA</label>
+          </div>
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="nexaReadAloud">
+            <label class="form-check-label small" data-i18n="nexa_read_aloud">Leitura em voz alta das respostas</label>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm flex-fill" id="saveNexaBtn">
+               <span data-i18n="save">Guardar</span> <i class="fa-solid fa-floppy-disk"></i></button>
+          </div>
+        </div>
+
+        <!-- Segurança -->
+        <div class="profile-tab-content d-none" id="ptab-security">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold" data-i18n="sec_current_pass">Senha actual</label>
+            <input type="password" class="form-control form-control-sm" id="currentPass">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold" data-i18n="sec_new_pass">Nova senha</label>
+            <input type="password" class="form-control form-control-sm" id="newPass">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold" data-i18n="sec_confirm_pass">Confirmar nova senha</label>
+            <input type="password" class="form-control form-control-sm" id="confirmPass">
+          </div>
+          <button class="btn btn-primary btn-sm mb-2" id="changePassBtn"><i class="fa-solid fa-key"></i> <span data-i18n="sec_change">Alterar senha</span></button>
+          <hr>
+          <button class="btn btn-outline-danger btn-sm" id="logoutBtn">
+            <a href="../public/validator/logout.html">
+              <i class="fa-solid fa-right-from-bracket"></i> 
+              <span data-i18n="logout">Terminar sessão</span>
+            </a>
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL REDIRECIONAMENTO ============ -->
+<div class="modal fade" id="redirectModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="redirectTitle">—</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="redirectBody">—</div>
+      <div class="modal-footer border-0">
+        <a class="btn btn-primary btn-sm" href="../public/citizen/central-face.html" id="redirectLink">
+          <i class="fa-solid fa-arrow-right"></i> <span data-i18n="go">Ir agora</span></a>
+        <button class="btn btn-danger btn-sm" data-bs-dismiss="modal" data-i18n="close">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script src="../js/dashboards/dashboard-representante.js"></script>
+</body>
+</html>
+

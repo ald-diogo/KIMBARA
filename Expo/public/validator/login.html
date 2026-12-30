@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>KIMBARA — Acesso Seguro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <link rel="stylesheet" href="../../css/validator/login.css" />
+    
+    
+</head>
+<body>
+
+<!-- Toast container -->
+<div class="toast-container-custom" id="toastContainer"></div>
+
+<div class="app-shell">
+
+    <!-- ==================== PAINEL ESQUERDO: MAPA ==================== -->
+    <div class="map-panel">
+        <div id="nexusMap"></div>
+
+        <div class="map-loading" id="mapLoading">
+            <div class="spinner-border text-light" role="status"></div>
+            <span style="font-size:0.85rem;">A carregar mapa de Angola…</span>
+        </div>
+
+        <!-- Barra superior do mapa -->
+        <div class="map-overlay-top">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="mapSearchInput" placeholder="Pesquisar local em Angola…">
+            </div>
+            <button class="map-ctrl-btn" id="btnMyLocation" title="Minha localização">
+                <i class="bi bi-crosshair"></i> <span id="btnMyLocationText">Minha localização</span>
+            </button>
+            <button class="map-ctrl-btn" id="btnToggleShare" title="Partilhar localização">
+                <i class="bi bi-share"></i>
+            </button>
+            <div class="view-toggle">
+                <button id="viewMapBtn" class="active" title="Mapa"><i class="bi bi-map"></i></button>
+                <button id="viewListBtn" title="Lista"><i class="bi bi-list-ul"></i></button>
+                <button id="viewGlobeBtn" title="Globo (Google Maps)"><i class="bi bi-globe"></i></button>
+            </div>
+        </div>
+
+        <!-- Painel lateral de detalhes -->
+        <div class="map-detail-panel collapsed" id="mapDetailPanel">
+            <button class="panel-toggle-btn" id="panelToggleBtn" title="Expandir/Recolher">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <h6><i class="bi bi-geo-alt-fill" style="color:var(--accent-green);"></i> <span id="detailTitle">Detalhes do local</span></h6>
+            <div class="detail-row"><span>Coordenadas</span><strong id="detailCoords">—</strong></div>
+            <div class="detail-row"><span>Latitude</span><strong id="detailLat">—</strong></div>
+            <div class="detail-row"><span>Longitude</span><strong id="detailLng">—</strong></div>
+            <div class="detail-row"><span>Precisão</span><strong id="detailAccuracy">—</strong></div>
+            <div class="detail-row"><span>Categoria</span><strong id="detailCategory">—</strong></div>
+
+            <div style="border-top:1px solid var(--glass-border); margin-top:0.7rem; padding-top:0.7rem;">
+                <div style="font-size:0.72rem; font-weight:600; margin-bottom:0.3rem;">Filtrar por categoria</div>
+                <div class="filter-chips" id="filterChips">
+                    <button class="filter-chip active" data-cat="all">Todos</button>
+                    <button class="filter-chip" data-cat="entrega">Entregas</button>
+                    <button class="filter-chip" data-cat="servico">Serviços</button>
+                    <button class="filter-chip" data-cat="ong">ONG</button>
+                    <button class="filter-chip" data-cat="institucional">Institucional</button>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid var(--glass-border); margin-top:0.7rem; padding-top:0.7rem;">
+                <div style="font-size:0.72rem; font-weight:600; margin-bottom:0.4rem;">
+                    <i class="bi bi-google"></i> Rotas (Google Maps)
+                </div>
+                <iframe id="googleRouteFrame" 
+                        style="width:100%; height:180px; border-radius:10px; border:1px solid var(--glass-border);"
+                        loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                        src="https://maps.google.com/maps?q=Angola&z=5&output=embed"></iframe>
+            </div>
+        </div>
+
+        <!-- Vista de lista -->
+        <div class="map-list-view" id="mapListView">
+            <h6 style="font-weight:700; margin-bottom:0.7rem;"><i class="bi bi-list-ul"></i> Locais em Angola</h6>
+            <div id="mapListItems"></div>
+        </div>
+
+        <!-- Painel de partilha -->
+        <div class="share-panel" id="sharePanel">
+            <div style="font-size:0.78rem; font-weight:700; margin-bottom:0.5rem;">
+                <i class="bi bi-share-fill"></i> Partilhar localização
+            </div>
+            <div class="detail-row"><span>Coordenadas</span><strong id="shareCoords">—</strong></div>
+            <div style="margin-top:0.5rem;">
+                <label style="font-size:0.7rem; font-weight:600;">Validade do link</label>
+                <select class="form-select-sm w-100 mt-1" id="shareExpiry">
+                    <option value="1h">1 hora</option>
+                    <option value="24h" selected>24 horas</option>
+                    <option value="7d">7 dias</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2 mt-2 flex-wrap">
+                <button class="map-ctrl-btn" id="btnCopyLink" style="font-size:0.7rem; padding:0.4rem 0.6rem;">
+                    <i class="bi bi-clipboard"></i> Copiar link
+                </button>
+                <button class="map-ctrl-btn" id="btnShareNative" style="font-size:0.7rem; padding:0.4rem 0.6rem;">
+                    <i class="bi bi-send"></i> Partilhar
+                </button>
+                <button class="map-ctrl-btn" id="btnRevokeShare" style="font-size:0.7rem; padding:0.4rem 0.6rem; background:#e53e3e; color:#fff;">
+                    <i class="bi bi-x-circle"></i> Revogar
+                </button>
+            </div>
+            <div id="shareStatus" style="font-size:0.7rem; color:var(--accent-green); margin-top:0.4rem;"></div>
+        </div>
+    </div>
+
+    <!-- ==================== PAINEL DIREITO: LOGIN ==================== -->
+    <div class="login-panel">
+        <div class="login-card">
+
+            <!-- AÇÕES SUPERIORES -->
+            <div class="top-actions">
+                <!-- Avatar com submenu -->
+                <div class="dropdown">
+                    <div class="profile-avatar" id="profileAvatar" data-bs-toggle="dropdown" aria-expanded="false" title="Menu do utilizador">
+                        <i class="bi bi-person-fill" id="avatarIcon"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> Perfil</a></li>
+                        <li><a class="dropdown-item" href="#" id="editAvatarBtn"><i class="bi bi-camera"></i> Editar Foto</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Configurações</a></li>
+                        <li><a class="dropdown-item" href="../../public/citizen/privacy.html"><i class="bi bi-shield-lock"></i> Privacidade</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item danger" href="logout.html"><i class="bi bi-box-arrow-right"></i> Sair</a></li>
+                    </ul>
+                </div>
+
+                <button id="themeToggleBtn" class="action-btn" aria-label="Alternar tema">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+
+                <!-- Idioma expandido -->
+                <div class="dropdown">
+                    <button class="action-btn dropdown-toggle" type="button" id="langDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Idioma">
+                        <i class="bi bi-globe2"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom" aria-labelledby="langDropdown">
+                        <li><a class="dropdown-item lang-option" data-lang="pt" href="#">🇵🇹 Português</a></li>
+                        <li><a class="dropdown-item lang-option" data-lang="en" href="#">🇬🇧 English</a></li>
+                        <li><a class="dropdown-item lang-option" data-lang="fr" href="#">🇫🇷 Français</a></li>
+                        <li><a class="dropdown-item lang-option" data-lang="es" href="#">🇪🇸 Español</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item lang-option" data-lang="kmb" href="#">🇦🇴 Kimbundu</a></li>
+                        <li><a class="dropdown-item lang-option" data-lang="umb" href="#">🇦🇴 Umbundu</a></li>
+                        <li><a class="dropdown-item lang-option" data-lang="tck" href="#">🇦🇴 Tchokwe</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- HEADER -->
+            <div class="card-header-custom">
+                <div class="brand-icon">
+                     <a href="../../public/citizen/index.html">
+                            <img class="logo-slogan" src="../../images/assets/citizen/kimbara-logo-rbg.png" alt="KIMBARA" onerror="this.style.display='none'">
+                        </a>
+                </div>
+                <h2 id="loginTitle">Acesso seguro</h2>
+                <p id="loginSubtitle">Entre no sistema KIMBARA</p>
+            </div>
+
+            <!-- FORMULÁRIO -->
+            <form id="loginForm" novalidate>
+                <div class="mb-2">
+                    <label class="form-label" id="emailLabel">E-mail</label>
+                    <div class="input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <input type="email" class="form-control" id="emailInput" placeholder="exemplo@kimbara.ao" required>
+                    </div>
+                    <div class="invalid-feedback-custom" id="emailError"></div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label" id="passwordLabel">Senha</label>
+                    <div class="input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="passwordInput" placeholder="••••••••" required>
+                        <button type="button" class="password-toggle-icon" id="togglePasswordBtn" tabindex="-1">
+                            <i class="bi bi-eye-slash"></i>
+                        </button>
+                    </div>
+                    <div class="strength-wrapper">
+                        <div class="progress">
+                            <div id="strengthBar" class="progress-bar" style="width: 0%; background-color: var(--progress-weak);"></div>
+                        </div>
+                        <div class="strength-text" id="strengthText">Força: —</div>
+                    </div>
+                </div>
+
+                <!-- Perfil de acesso com hierarquia -->
+                <div class="mb-2">
+                    <label class="form-label" id="profileLabel">Perfil de acesso</label>
+                    <div class="input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                        <select id="profileSelect" class="form-select" required>
+                            <option value="" disabled selected>Selecione o seu perfil</option>
+                            <optgroup label="── Cidadania ──" id="optgroupCidadao">
+                                <option value="cidadao">Cidadão</option>
+                            </optgroup>
+                            <optgroup label="── Operacional ──" id="optgroupOperacional">
+                                <option value="tecnico">Técnico(a) / Operacional</option>
+                                <option value="moderador">Moderador</option>
+                                <option value="analista">Analista</option>
+                            </optgroup>
+                            <optgroup label="── Gestão ──" id="optgroupGestao">
+                                <option value="gestor_equipa">Gestor(a) de Equipa</option>
+                                <option value="gestor_institucional">Gestor(a) Institucional</option>
+                            </optgroup>
+                            <optgroup label="── Administração ──" id="optgroupAdmin">
+                                <option value="admin_sistema">Administrador(a) do Sistema</option>
+                            </optgroup>
+                            <optgroup label="── Parceiros ──" id="optgroupParceiros">
+                                <option value="ong">Organização / ONG</option>
+                                <option value="desenvolvedor">Desenvolvedor Web</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="invalid-feedback-custom" id="profileError"></div>
+                </div>
+
+                <!-- Localização -->
+                <div class="mb-2">
+                    <label class="form-label" id="locationLabel">
+                        <i class="bi bi-geo-alt"></i> Localização
+                    </label>
+                    <div class="input-group-custom">
+                        <span class="input-group-text"><i class="bi bi-pin-map"></i></span>
+                        <input type="text" class="form-control" id="locationInput" placeholder="Luanda, Angola">
+                        <button type="button" class="password-toggle-icon" id="btnDetectLocation" title="Detectar localização">
+                            <i class="bi bi-crosshair"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback-custom" id="locationError"></div>
+                </div>
+
+                <!-- 2FA -->
+                <div class="mb-2">
+                    <label class="form-label" id="tokenLabel">Código de verificação (2FA)</label>
+                    <div class="d-flex gap-2">
+                        <div class="input-group-custom flex-grow-1">
+                            <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                            <input type="text" class="form-control" id="tokenInput" placeholder="000000" maxlength="6" inputmode="numeric">
+                        </div>
+                        <button type="button" id="sendCodeBtn" class="btn-outline-send">
+                            <span id="sendCodeText">Solicitar Código</span> <i class="bi bi-envelope-open-text"></i>
+                        </button>
+                    </div>
+                    <div class="invalid-feedback-custom" id="tokenError"></div>
+                    <small class="text-muted-custom" id="tokenHint">Clique em "Solicitar" para receber (simulação) um token de 6 dígitos.</small>
+                </div>
+
+                <button type="submit" class="btn btn-login w-100 mt-2" id="loginBtn">
+                    <span id="btnText">Entrar na plataforma</span>
+                    <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                </button>
+
+                <div id="globalErrorMessage" class="global-error"></div>
+                <div id="globalSuccessMessage" class="global-success"></div>
+
+                <div class="d-flex justify-content-between mt-3 flex-wrap gap-2">
+                    <a href="esqueci-me%20-senha.html" id="forgotLink" class="link-underline">🔐 Esqueci-me da senha</a>
+                    <a href="cadastro.html" id="signupLink" class="link-underline">📝 Criar conta</a>
+                </div>
+
+                <div class="text-center mt-2">
+                    <small class="text-muted-custom" id="demoNote">🔐 Credencial: demo@kimbara.ao | Senha: Demo@123</small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para edição de avatar -->
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: var(--card-radius);">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" style="color: var(--text-primary); font-weight: 700;"><i class="bi bi-camera"></i> Editar Foto de Perfil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar" style="filter: invert(0.5);"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-3">
+                    <img id="avatarPreview" src="" alt="Preview" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-green); display: none;">
+                    <div id="avatarPlaceholder" style="width: 120px; height: 120px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; margin: 0 auto; color: #fff; font-size: 3rem;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <label for="avatarUploadInput" class="btn btn-login w-100" style="cursor: pointer;">
+                        <i class="bi bi-upload"></i> Carregar Imagem
+                    </label>
+                    <input type="file" id="avatarUploadInput" accept="image/*" style="display: none;">
+                    <button type="button" class="btn btn-outline-send w-100" id="avatarCameraBtn">
+                        <i class="bi bi-camera"></i> Tirar Foto
+                    </button>
+                    <button type="button" class="btn btn-outline-send w-100" id="avatarRemoveBtn" style="border-color: #e53e3e; color: #e53e3e;">
+                        <i class="bi bi-trash"></i> Remover Foto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    
+    <script src="../../js/validator/login.js"></script>
+</body>
+</html>

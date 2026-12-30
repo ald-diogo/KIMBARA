@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMBARA | Technology & Innovation Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="../../css/services/technology.css" />  
+  
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">K</div>
+    <div class="logo-text">KIMBARA <span>| TECH</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="scrollToSection('radar')">Radar</a></li>
+    <li><a onclick="scrollToSection('eventos')">Eventos</a></li>
+    <li><a onclick="scrollToSection('empresas')">Empresas</a></li>
+    <li><a onclick="scrollToSection('startups')">Startups</a></li>
+    <li><a onclick="scrollToSection('melhorias')">Melhorias</a></li>
+  </ul>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">SISTEMA INTEGRADO DE INTELIGÊNCIA TECNOLÓGICA</div>
+  <h1>KIMBARA | Technology & Innovation</h1>
+  <p class="subtitle">Plataforma de inteligência tecnológica, inovação, empreendedorismo digital e transformação digital — conectando quem desenvolve, quem precisa, quem ensina e quem procura oportunidades.</p>
+</section>
+
+<!-- CARROSSEL -->
+<section class="carousel-section">
+  <div class="carousel-container" id="carousel">
+    <div class="carousel-track" id="carouselTrack">
+      <div class="carousel-slide">
+        <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&h=400&fit=crop" alt="Conferência Tecnológica">
+        <div class="carousel-caption">
+          <h3>ANGOTIC 2026 — Angola ICT Forum</h3>
+          <p>11–13 Junho 2026 · Centro de Convenções de Talatona, Luanda · +180 startups · +20.000 participantes [citation:16]</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?w=1200&h=400&fit=crop" alt="GITEX Africa">
+        <div class="carousel-caption">
+          <h3>GITEX Africa 2026 — Marrakech</h3>
+          <p>7–9 Abril 2026 · O maior evento de tecnologia e startups de África · Foco em IA para transformação inclusiva [citation:19]</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1200&h=400&fit=crop" alt="Africa Tech Summit">
+        <div class="carousel-caption">
+          <h3>Africa Tech Summit London 2026</h3>
+          <p>29 Maio 2026 · London Stock Exchange · 10ª edição · 350+ investidores e fundadores [citation:4]</p>
+        </div>
+      </div>
+      <div class="carousel-slide">
+        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1200&h=400&fit=crop" alt="FITITEL">
+        <div class="carousel-caption">
+          <h3>FITITEL 2026 — Feira de Inovação Tecnológica</h3>
+          <p>3–5 Setembro 2026 · ITEL, Luanda · Lema: Cibersegurança e Confiança Digital na Era da IA [citation:6]</p>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-btn prev" onclick="prevSlide()">‹</button>
+    <button class="carousel-btn next" onclick="nextSlide()">›</button>
+  </div>
+  <div class="carousel-dots" id="carouselDots"></div>
+</section>
+
+<!-- RADAR CHART -->
+<section class="section" id="radar">
+  <h2 class="section-title">Technology <span class="accent">GIS</span> — Radar de Maturidade</h2>
+  <p class="section-subtitle">Visualização interactiva do ecossistema tecnológico angolano com base em dados reais de 2025–2026</p>
+
+  <div class="radar-section">
+    <div class="radar-wrapper">
+      <canvas id="radarChart"></canvas>
+    </div>
+    <div class="radar-info">
+      <h3>Índice de Desenvolvimento Tecnológico</h3>
+      <p>O radar compara a maturidade de Angola em seis dimensões críticas do ecossistema tech, com base em indicadores de eventos, startups, infraestrutura e políticas públicas.</p>
+      <div class="radar-legend">
+        <div class="radar-legend-item">
+          <div class="radar-legend-color" style="background:#00d4ff;"></div>
+          Angola 2026 (estimativa)
+        </div>
+        <div class="radar-legend-item">
+          <div class="radar-legend-color" style="background:#ff6b6b;"></div>
+          Média Africana
+        </div>
+      </div>
+      <div class="highlight-box" style="margin-top:1rem; background:rgba(0,212,255,0.06); border-left:3px solid #00d4ff; padding:0.8rem; border-radius:0 8px 8px 0; font-size:0.85rem; color:#c0d4e8;">
+        <strong>Fonte dos dados:</strong> ANGOTIC 2026 (+180 startups, +100 expositores) [citation:16], FITITEL 2026 [citation:6], ANGOSAT-2 e Projecto Conecta [citation:21], PADA (Banco Mundial) [citation:27].
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-number">+180</div>
+      <div class="stat-label">Startups no ANGOTIC 2026</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">+100</div>
+      <div class="stat-label">Expositores</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">+20.000</div>
+      <div class="stat-label">Participantes</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">10</div>
+      <div class="stat-label">Províncias com Internet (Conecta)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">$4.1B</div>
+      <div class="stat-label">Investimento Tech em África (2025)</div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTOS -->
+<section class="section" id="eventos">
+  <h2 class="section-title">Tech <span class="accent">Events</span> & Knowledge Exchange</h2>
+  <p class="section-subtitle">Clique em cada evento para ver detalhes completos</p>
+
+  <div class="filter-bar">
+    <button class="filter-pill active" onclick="filterEvents('all', this)">Todos</button>
+    <button class="filter-pill" onclick="filterEvents('angola', this)">Angola</button>
+    <button class="filter-pill" onclick="filterEvents('internacional', this)">Internacional</button>
+    <button class="filter-pill" onclick="filterEvents('startup', this)">Startups</button>
+  </div>
+
+  <div class="cards-grid" id="eventsGrid">
+    <div class="card" data-category="angola startup" onclick="openModal('angotic')">
+      <div class="event-thumb">🚀</div>
+      <h4>ANGOTIC 2026</h4>
+      <p>11–13 Junho · Talatona, Luanda</p>
+      <span class="card-tag">Angola · Startups</span>
+    </div>
+    <div class="card" data-category="internacional" onclick="openModal('gitex')">
+      <div class="event-thumb">🌍</div>
+      <h4>GITEX Africa 2026</h4>
+      <p>7–9 Abril · Marrakech, Marrocos</p>
+      <span class="card-tag">Internacional · IA</span>
+    </div>
+    <div class="card" data-category="internacional startup" onclick="openModal('africatech')">
+      <div class="event-thumb">💼</div>
+      <h4>Africa Tech Summit London</h4>
+      <p>29 Maio · London Stock Exchange</p>
+      <span class="card-tag">Internacional · Investimento</span>
+    </div>
+    <div class="card" data-category="angola" onclick="openModal('fititel')">
+      <div class="event-thumb">🔐</div>
+      <h4>FITITEL 2026</h4>
+      <p>3–5 Setembro · ITEL, Luanda</p>
+      <span class="card-tag">Angola · Cibersegurança</span>
+    </div>
+  </div>
+</section>
+
+<!-- EMPRESAS -->
+<section class="section" id="empresas">
+  <h2 class="section-title">Technology <span class="accent">Companies</span> — Diretório</h2>
+  <p class="section-subtitle">Empresas e organizações do ecossistema tecnológico angolano</p>
+
+  <div class="cards-grid">
+    <div class="card" onclick="openModal('smartbit')">
+      <div class="card-icon">🏫</div>
+      <h4>Instituto Politécnico SmartBIT</h4>
+      <p>Instituição de ensino tecnológico · Talatona</p>
+      <span class="card-tag">Educação · Inovação</span>
+    </div>
+    <div class="card" onclick="openModal('kwanza')">
+      <div class="card-icon">💻</div>
+      <h4>Kwanza X</h4>
+      <p>Software personalizado · IA para gestão empresarial</p>
+      <span class="card-tag">Software · IA</span>
+    </div>
+    <div class="card" onclick="openModal('inauditos')">
+      <div class="card-icon">🛰️</div>
+      <h4>Inauditos</h4>
+      <p>IA e tecnologias geoespaciais · Huíla</p>
+      <span class="card-tag">Geoespacial · IA</span>
+    </div>
+    <div class="card" onclick="openModal('tecmicro')">
+      <div class="card-icon">📡</div>
+      <h4>TECMICRO</h4>
+      <p>Pequenos satélites CubeSat · Hardware STEM</p>
+      <span class="card-tag">Espacial · Hardware</span>
+    </div>
+    <div class="card" onclick="openModal('vundax')">
+      <div class="card-icon">📶</div>
+      <h4>VundaX</h4>
+      <p>Conectividade via ANGOSAT-2 · Namibe</p>
+      <span class="card-tag">Telecom · Conectividade</span>
+    </div>
+    <div class="card" onclick="openModal('agriia')">
+      <div class="card-icon">🌾</div>
+      <h4>AGRI IA</h4>
+      <p>IA aplicada à agricultura · Dados de satélite</p>
+      <span class="card-tag">AgriTech · IA</span>
+    </div>
+  </div>
+</section>
+
+<!-- STARTUPS -->
+<section class="section" id="startups">
+  <h2 class="section-title">Startups & <span class="accent">Innovation</span> Showcase</h2>
+  <p class="section-subtitle">Projectos inovadores angolanos com impacto real — clique para conhecer</p>
+
+  <div class="cards-grid">
+    <div class="card" onclick="openModal('avisa')">
+      <div class="card-icon">📍</div>
+      <h4>Avisa Kueto</h4>
+      <p>Plataforma de georreferenciação para localização de cidadãos desaparecidos</p>
+      <span class="card-tag">Impacto Social · Cuando</span>
+    </div>
+    <div class="card" onclick="openModal('tecnagro')">
+      <div class="card-icon">🚁</div>
+      <h4>Tecnagro</h4>
+      <p>Drones e imagens de satélite para agricultura de precisão · Huíla</p>
+      <span class="card-tag">AgriTech · Web Summit IMPACT</span>
+    </div>
+    <div class="card" onclick="openModal('ka')">
+      <div class="card-icon">🌱</div>
+      <h4>KA Solutions</h4>
+      <p>Combate ao desperdício agrícola · Melhor startup Unitel 2025</p>
+      <span class="card-tag">AgriTech · Premiado</span>
+    </div>
+    <div class="card" onclick="openModal('teramed')">
+      <div class="card-icon">🏥</div>
+      <h4>Teramed</h4>
+      <p>Sistema "Baika+Saúde" para consultas médicas à distância</p>
+      <span class="card-tag">HealthTech · +70 mil pessoas</span>
+    </div>
+    <div class="card" onclick="openModal('dronesig')">
+      <div class="card-icon">🛸</div>
+      <h4>DRONESIG</h4>
+      <p>Drones, SIG e monitorização territorial · 8 anos de experiência</p>
+      <span class="card-tag">Geoespacial · Drones</span>
+    </div>
+    <div class="card" onclick="openModal('smartbit_waste')">
+      <div class="card-icon">♻️</div>
+      <h4>Sistema Inteligente de Resíduos</h4>
+      <p>Sensores ultrassónicos + energia solar · SmartBIT</p>
+      <span class="card-tag">Smart City · ANGOTIC 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- MELHORIAS -->
+<section class="section" id="melhorias">
+  <h2 class="section-title">Sugestões de <span class="accent">Melhoria</span></h2>
+  <p class="section-subtitle">Recomendações estratégicas para evoluir o módulo KIMBARA Technology</p>
+
+  <div class="suggestion-grid">
+    <div class="suggestion-card">
+      <div class="num">01</div>
+      <h4>Radar Chart Dinâmico por Província</h4>
+      <p>Permitir que o utilizador seleccione uma província e veja o radar de maturidade tecnológica específico, comparando com a média nacional.</p>
+    </div>
+    <div class="suggestion-card">
+      <div class="num">02</div>
+      <h4>Integração com ANGOSAT-2</h4>
+      <p>Camada de conectividade no mapa GIS alimentada por dados reais do Projecto Conecta e cobertura do ANGOSAT-2 [citation:21].</p>
+    </div>
+    <div class="suggestion-card">
+      <div class="num">03</div>
+      <h4>Marketplace de Talentos Tech</h4>
+      <p>Conectar developers a empresas com vagas reais, com filtros por província e área tecnológica.</p>
+    </div>
+    <div class="suggestion-card">
+      <div class="num">04</div>
+      <h4>Alertas de Oportunidades</h4>
+      <p>Notificações push para bolsas, hackathons e programas de financiamento com base no perfil do utilizador.</p>
+    </div>
+    <div class="suggestion-card">
+      <div class="num">05</div>
+      <h4>Dashboard de Inclusão Digital</h4>
+      <p>Mapa de calor com escolas sem computadores, comunidades sem cobertura e necessidades de formação [citation:27].</p>
+    </div>
+    <div class="suggestion-card">
+      <div class="num">06</div>
+      <h4>Verificação Blockchain de Certificados</h4>
+      <p>Formações concluídas na plataforma geram certificados digitais verificáveis, combatendo fraude.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>KIMBARA | Technology & Innovation Intelligence · Sistema Integrado de Tecnologia, Inovação, Empreendedorismo e Transformação Digital</p>
+  <p style="margin-top:0.5rem;">Dados baseados em fontes públicas: ANGOTIC 2026, FITITEL 2026, Africa Tech Summit, ANGOP, GGPEN, UNDP Angola.</p>
+</footer>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+
+
+<script src="../../js/services/technology.js"></script>
+</body>
+</html>

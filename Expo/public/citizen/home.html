@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+<title>KIMBARA · proteção e alerta comunitário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/cesium@1.115/Build/Cesium/Cesium.js"></script>
+<link href="https://unpkg.com/cesium@1.115/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<link rel="stylesheet" href="../../css/citizen/home.css" />
+
+</head>
+<body>
+<div id="preloader" aria-hidden="true">
+  <img src="../../images/assets/citizen/kimbara-logo-rbg.png" alt="">
+  <div class="bar"><i></i></div></div>
+<div id="scrollProgress" aria-hidden="true"></div>
+<div id="cursorGlow" aria-hidden="true"></div>
+
+<!-- TOPBAR -->
+<header class="topbar" id="topbar">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <a href="../validator/login.html" class="brand-logo text-decoration-none"><img src="../../images/assets/citizen/kimbara-logo-rbg.png" class="globe-africa" alt="KIMBARA Logo" /></a>
+      <span class="d-none d-lg-block text-secondary" style="font-size:.9rem;">| inteligência comunitária</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 gap-md-3">
+      <div class="d-none d-md-block position-relative" style="width:240px;">
+        <input type="search" id="globalSearchInput" class="form-control rounded-pill" placeholder="Como podemos ajudar hoje?" style="background:var(--bg-surface);border:1px solid var(--border-light);color:var(--text-primary);" autocomplete="off">
+        <div class="search-suggestions" id="searchSuggestions">
+          <div data-nav="map">🗺️ Abrir mapa</div>
+          <div data-nav="services">🏥 Serviços comunitários</div>
+          <div data-nav="campaigns">📢 Campanhas ativas</div>
+          <div data-nav="location">📍 Minha localização</div>
+          <div data-nav="saved">⭐ Localizações guardadas</div>
+        </div>
+      </div>
+      <select id="languageSelect" class="language-selector" aria-label="Idioma">
+        <option value="pt">🇵🇹 PT</option><option value="en">🇬🇧 EN</option><option value="fr">🇫🇷 FR</option><option value="es">🇪🇸 ES</option>
+        <option value="kmb">🇦🇴 Kimbundu</option><option value="umb">🇦🇴 Umbundu</option><option value="tch">🇦🇴 Tchokwe</option>
+      </select>
+      <a href="central-face.html" 
+         class="nav-icon-btn social-top" 
+         id="socialBtn" c
+         title="Rede social KIMBARA" 
+         aria-label="Rede social KIMBARA">
+        <i class="fa-solid fa-headset"></i></a>
+      <a href="#" 
+         class="nav-icon-btn wa-top" 
+         id="waTopBtn" data-wa="Olá KIMBARA! Preciso de apoio." title="WhatsApp +244 921 151 685" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      <button class="nav-icon-btn" id="notificationBtn" aria-label="Notificações">
+        <i data-lucide="bell"></i><span class="notif-dot" id="notifDot"></span></button>
+      <div class="position-relative">
+        <button class="nav-icon-btn p-0" id="profileBtn" aria-label="Perfil"><img src="../../images/assets/validator/avatar-gamer.png" alt="Avatar do utilizador" class="profile-avatar" /></button>
+        <div class="profile-menu" id="profileMenu">
+          <a href="#" data-profile="profile"><i data-lucide="user" class="me-2" style="width:16px;"></i> Perfil</a>
+          <a href="#" data-profile="settings"><i data-lucide="settings" class="me-2" style="width:16px;"></i> Configurações</a>
+          <a href="#" data-profile="privacy"><i data-lucide="shield" class="me-2" style="width:16px;"></i> Privacidade</a>
+          <div class="theme-switch" id="themeSwitch"><span><i data-lucide="moon" style="width:16px;margin-right:6px;"></i> Tema escuro</span><div class="switch"></div></div>
+          <a href="#" data-profile="logout"><i data-lucide="log-out" class="me-2" style="width:16px;"></i> Sair</a>
+        </div>
+      </div>
+      <button class="nav-icon-btn d-md-none" data-bs-toggle="collapse" data-bs-target="#mobileNav" aria-label="Menu"><i data-lucide="menu"></i></button>
+    </div>
+  </div>
+  <div class="collapse d-md-none mt-2" id="mobileNav">
+    <div class="container pb-2">
+      <input type="search" class="form-control rounded-pill mb-2" placeholder="Pesquisar..." style="background:var(--bg-surface);" id="mobileSearchInput">
+      <div class="d-grid gap-2">
+        <a href="#" class="btn-glass btn-sm text-start text-decoration-none" data-nav="home"><i data-lucide="home" class="me-2" style="width:16px;"></i>Início</a>
+        <a href="#map-section" class="btn-glass btn-sm text-start text-decoration-none" data-nav="map"><i data-lucide="map" class="me-2" style="width:16px;"></i>Mapa Vivo</a>
+        <a href="#services" class="btn-glass btn-sm text-start text-decoration-none" data-nav="services"><i data-lucide="heart-handshake" class="me-2" style="width:16px;"></i>Serviços</a>
+        <a href="kimb-whats.html" class="btn-glass btn-sm text-start text-decoration-none">
+          <i class="fa-solid fa-people-group me-2"></i>Rede social</a>
+        <a href="#" data-wa="Olá KIMBARA! Preciso de apoio." class="btn-glass btn-sm text-start text-decoration-none" style="color:#25D366"><i class="fa-brands fa-whatsapp me-2"></i>WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="orb orb1" data-depth="40"></div><div class="orb orb2" data-depth="-30"></div>
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7 hero-content">
+        <span class="hero-eyebrow"><i class="fa-solid fa-shield-heart"></i> Proteção comunitária · Angola</span>
+        <h1 data-i18n="heroTitle">A força da união.<br> A inteligência da proteção.</h1>
+        <p class="mt-3" data-i18n="heroSubtitle">O KIMBARA conecta comunidades, instituições e serviços de resposta para apoiar a proteção e a assistência em situações de emergência.</p>
+        <p class="mt-2" style="font-size:1.1rem;opacity:.9;" data-i18n="heroComplement">Comunique alertas, encontre apoio, descubra serviços e acompanhe iniciativas que reforçam a segurança da sua comunidade.</p>
+        <div class="hero-rotator" aria-hidden="true">
+          <span class="rot-chip on" data-i18n="rot1">Alertar</span><span class="rot-chip" data-i18n="rot2">Proteger</span><span class="rot-chip" data-i18n="rot3">Apoiar</span><span class="rot-chip" data-i18n="rot4">Unir</span></div>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <button class="btn-primary-custom" data-action="help" data-i18n="btnHelp">Preciso de ajuda</button>
+          <button class="btn-secondary-custom" data-action="report" data-i18n="btnReport">Comunicar um problema</button>
+          <button class="btn-glass" data-action="findService" data-i18n="btnFindService">Encontrar um serviço</button>
+          <button class="btn-glass" data-action="protection" data-i18n="btnProtection">Ajuda e proteção</button>
+          <button class="btn-glass" data-action="volunteer" data-i18n="btnVolunteer">Quero ajudar</button>
+          <button class="btn-glass" data-action="map" data-i18n="btnMap">Consultar o mapa</button>
+          <a href="#" data-wa="Olá KIMBARA! Preciso de ajuda." class="btn-glass text-decoration-none" style="color:#25D366"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-5">
+          <div class="glass-panel p-3 px-4 d-flex align-items-center gap-2"><i data-lucide="activity" style="color:#66bb6a;"></i><span><strong>Plataforma ativa</strong> · 15 províncias</span></div>
+          <div class="glass-panel p-3 px-4 d-flex align-items-center gap-2"><i data-lucide="building-2" style="color:var(--color-secondary);"></i><span><strong>3.247 serviços</strong> registados (demo)</span></div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-block text-end hero-visual">
+        <div class="float-chip fc1"><i class="fa-solid fa-circle-check" style="color:#66bb6a"></i> 24/7</div>
+        <div class="float-chip fc2"><i class="fa-solid fa-location-dot" style="color:var(--color-secondary)"></i> Luanda · Mapa vivo</div>
+        <div class="float-chip fc3"><i class="fa-brands fa-whatsapp" style="color:#25D366"></i> WhatsApp</div>
+        <div class="glass-panel p-4 d-inline-block text-start" style="max-width:290px;color:#fff;cursor:pointer;" id="heroNexaCard">
+          <i data-lucide="message-circle" style="color:var(--color-secondary);width:32px;height:32px;"></i>
+          <p class="mt-2 mb-0 fw-semibold">NEXA assistente</p>
+          <small style="opacity:.85;">Sempre disponível para orientar. Clique para conversar.</small>
+          <div class="mt-2"><span class="ai-core-badge"><i data-lucide="cpu" style="width:12px;height:12px;"></i> IA ativa</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+<a href="#services" class="scroll-hint" aria-label="Descer"><span></span></a>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span><i class="fa-solid fa-shield-halved"></i> Proteção</span><span><i class="fa-solid fa-bullhorn"></i> Alerta comunitário</span><span><i class="fa-solid fa-map-location-dot"></i> Mapa vivo</span><span><i class="fa-solid fa-people-group"></i> Voluntariado</span><span><i class="fa-solid fa-robot"></i> NEXA IA</span><span><i class="fa-solid fa-brands fa-whatsapp"></i> WhatsApp</span><span><i class="fa-solid fa-brands fa-google"></i> Google Maps</span><span><i class="fa-solid fa-heart"></i> Comunidade</span><span><i class="fa-solid fa-shield-halved"></i> Proteção</span><span><i class="fa-solid fa-bullhorn"></i> Alerta comunitário</span><span><i class="fa-solid fa-map-location-dot"></i> Mapa vivo</span><span><i class="fa-solid fa-people-group"></i> Voluntariado</span><span><i class="fa-solid fa-robot"></i> NEXA IA</span><span><i class="fa-solid fa-brands fa-whatsapp"></i> WhatsApp</span><span><i class="fa-solid fa-brands fa-google"></i> Google Maps</span><span><i class="fa-solid fa-heart"></i> Comunidade</span></div></div>
+
+<!-- STATS -->
+<section class="container reveal">
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="glass-panel stat-card"><div class="s-ico"><i class="fa-solid fa-map-location-dot"></i></div><div class="num" data-count="15">0</div><small data-i18n="statProv">Províncias cobertas</small></div></div>
+    <div class="col-6 col-lg-3"><div class="glass-panel stat-card"><div class="s-ico"><i class="fa-solid fa-building-columns"></i></div><div class="num" data-count="3247">0</div><small data-i18n="statServ">Serviços registados</small></div></div>
+    <div class="col-6 col-lg-3"><div class="glass-panel stat-card"><div class="s-ico"><i class="fa-solid fa-circle-check"></i></div><div class="num" data-count="128">0</div><small data-i18n="statAlerts">Alertas resolvidos</small></div></div>
+    <div class="col-6 col-lg-3"><div class="glass-panel stat-card"><div class="s-ico"><i class="fa-solid fa-clock"></i></div><div class="num" data-count="24">0</div><small data-i18n="stat24">Atendimento 24h / 7 dias</small></div></div>
+  </div>
+</section>
+
+<!-- LINHAS DE EMERGENCIA -->
+<section class="container my-5 reveal">
+  <div class="text-center mb-4"><h2 class="section-title" data-i18n="emTitle">Linhas de emergência</h2></div>
+  <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5"><div class="col"><a class="em-card" href="tel:113" style="--c:#c62828"><span class="em-ico"><i class="fa-solid fa-shield"></i></span><span><strong>113</strong><small data-i18n="emPol">Polícia</small></span></a></div><div class="col"><a class="em-card" href="tel:115" style="--c:#ed6c02"><span class="em-ico"><i class="fa-solid fa-fire-extinguisher"></i></span><span><strong>115</strong><small data-i18n="emFire">Bombeiros</small></span></a></div><div class="col"><a class="em-card" href="tel:112" style="--c:#2e7d32"><span class="em-ico"><i class="fa-solid fa-truck-medical"></i></span><span><strong>112</strong><small data-i18n="emMed">Emergência médica</small></span></a></div><div class="col"><a class="em-card" href="tel:111" style="--c:#1b4d3e"><span class="em-ico"><i class="fa-solid fa-headset"></i></span><span><strong>111</strong><small data-i18n="emSup">Linha de apoio</small></span></a></div><div class="col"><a class="em-card" href="tel:150" style="--c:#7209b7"><span class="em-ico"><i class="fa-solid fa-child"></i></span><span><strong>150</strong><small data-i18n="emChild">Linha da Criança</small></span></a></div></div>
+</section>
+
+<!-- SMART CARD -->
+<section class="container my-4 reveal">
+  <div class="smart-card" id="smartCard">
+    <div class="d-flex align-items-start gap-3">
+      <i data-lucide="sparkles" style="width:32px;height:32px;opacity:.9;flex-shrink:0;"></i>
+      <div>
+        <h5 class="mb-1 fw-bold" id="smartCardTitle">Sugestão inteligente</h5>
+        <p class="mb-0 small" id="smartCardText">Com base na sua localização (Luanda), existem 3 campanhas de vacinação ativas e 2 alertas comunitários na sua área.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARDS -->
+<section class="cards-section" id="services">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3 reveal"><div class="action-card card-blue">
+        <img src="../../images/assets/citizen/problem.png" class="card-bg" alt="Ajuda">
+        <a href="help.html"><div class="overlay"><div class="icon-box"><i class="fa-solid fa-hand-holding-heart"></i></div><h4 data-i18n="card_help_title">Preciso de Ajuda</h4><p data-i18n="card_help_desc">Encontre orientação, apoio e informações úteis.</p><div class="arrow-btn"><i class="fa-solid fa-arrow-right"></i></div></div></a>
+      </div></div>
+      <div class="col-md-6 col-lg-3 reveal"><div class="action-card card-orange">
+        <img src="../../images/assets/citizen/alert.png" class="card-bg" alt="Problema">
+        <a href="aid.html"><div class="overlay"><div class="icon-box"><i class="fa-solid fa-bullhorn"></i></div><h4 data-i18n="card_report_title">Comunicar um Problema</h4><p data-i18n="card_report_desc">Ajude a melhorar a sua comunidade.</p><div class="arrow-btn"><i class="fa-solid fa-arrow-right"></i></div></div></a>
+      </div></div>
+      <div class="col-md-6 col-lg-3 reveal"><div class="action-card card-green">
+        <img src="../../images/assets/citizen/service.png" class="card-bg" alt="Serviço">
+        <a href="direct.html"><div class="overlay"><div class="icon-box"><i class="fa-solid fa-location-dot"></i></div><h4 data-i18n="card_service_title">Encontrar um Serviço</h4><p data-i18n="card_service_desc">Localize serviços públicos, instituições e apoio social.</p><div class="arrow-btn"><i class="fa-solid fa-arrow-right"></i></div></div></a>
+      </div></div>
+      <div class="col-md-6 col-lg-3 reveal"><div class="action-card card-purple">
+        <img src="../../images/assets/citizen/vitimas.png" class="card-bg" alt="Proteção">
+        <a href="emergency.html"><div class="overlay"><div class="icon-box"><i class="fa-solid fa-shield-halved"></i></div><h4 data-i18n="card_protection_title">Ajuda e Proteção</h4><p data-i18n="card_protection_desc">Em situações sensíveis, fale de forma segura e confidencial.</p><div class="arrow-btn"><i class="fa-solid fa-arrow-right"></i></div></div></a>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="container my-5 pt-4 reveal">
+  <div class="text-center mb-4"><div class="section-kicker" data-i18n="howKicker">Como funciona</div><h2 class="section-title" data-i18n="howTitle">Três passos para agir</h2></div>
+  <div class="row g-4 steps-row">
+    <div class="col-md-4"><div class="glass-panel step-card"><span class="step-n">1</span><div class="step-ico"><i class="fa-solid fa-bullhorn"></i></div><h5 class="fw-bold" data-i18n="step1t">Comunique</h5><p class="small text-secondary mb-0" data-i18n="step1d">Reporte uma ocorrência ou alerta com informação clara, por texto ou por voz.</p></div></div>
+    <div class="col-md-4"><div class="glass-panel step-card"><span class="step-n">2</span><div class="step-ico" style="background:var(--color-accent)"><i class="fa-solid fa-circle-check"></i></div><h5 class="fw-bold" data-i18n="step2t">Validação</h5><p class="small text-secondary mb-0" data-i18n="step2d">A equipa e as entidades competentes verificam a informação antes da divulgação.</p></div></div>
+    <div class="col-md-4"><div class="glass-panel step-card"><span class="step-n">3</span>
+      <div class="step-ico" style="background:var(--color-info)"><i class="fa-solid fa-people-group"></i></div><h5 class="fw-bold" data-i18n="step3t">Ação comunitária</h5><p class="small text-secondary mb-0" data-i18n="step3d">A comunidade e os serviços de resposta são mobilizados na zona certa.</p></div></div>
+  </div>
+</section>
+
+<!-- CARROSSEL -->
+<section class="container my-5 pt-3 reveal" id="carousel-section">
+  <div class="text-center mb-4"><div class="section-kicker" data-i18n="carKicker">Em destaque</div><h2 class="section-title" data-i18n="carTitle">Iniciativas e serviços perto de si</h2></div>
+  <div id="kimCarousel" class="carousel slide carousel-fade kcar" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="hover">
+    <div class="carousel-indicators"><button type="button" data-bs-target="#kimCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button><button type="button" data-bs-target="#kimCarousel" data-bs-slide-to="1" class="" aria-label="Slide 2"></button><button type="button" data-bs-target="#kimCarousel" data-bs-slide-to="2" class="" aria-label="Slide 3"></button><button type="button" data-bs-target="#kimCarousel" data-bs-slide-to="3" class="" aria-label="Slide 4"></button></div>
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="../../images/assets/citizen/vacinas.png"
+             alt="" 
+             loading="lazy">
+      <div class="carousel-caption">
+        <span class="kcar-tag">
+        <i class="fa-solid fa-syringe"></i> KIMBARA
+        </span>
+        <h3 data-i18n="car1t"></h3>
+        <p data-i18n="car1d"></p><button class="btn-secondary-custom" onclick="openGMap('Centro de Saúde do Kilamba, Luanda','Centro de Saúde do Kilamba')"><i class="fa-brands fa-google me-2"></i><span data-i18n="carBtnMap">Ver no Google Maps</span></button></div></div><div class="carousel-item "><img src="../../images/assets/citizen/problem.png" alt="" loading="lazy"><div class="carousel-caption"><span class="kcar-tag"><i class="fa-solid fa-bowl-food"></i> KIMBARA</span><h3 data-i18n="car2t"></h3><p data-i18n="car2d"></p><button class="btn-secondary-custom" onclick="openGMap('Cazenga, Luanda','Cazenga')"><i class="fa-brands fa-google me-2"></i><span data-i18n="carBtnMap">Ver no Google Maps</span></button></div></div><div class="carousel-item "><img src="../../images/assets/citizen/josina_machel.png" alt="" loading="lazy"><div class="carousel-caption"><span class="kcar-tag"><i class="fa-solid fa-hospital"></i> KIMBARA</span><h3 data-i18n="car3t"></h3><p data-i18n="car3d"></p><button class="btn-secondary-custom" onclick="openGMap('Hospital Josina Machel, Luanda','Hospital Josina Machel')"><i class="fa-brands fa-google me-2"></i><span data-i18n="carBtnMap">Ver no Google Maps</span></button></div></div><div class="carousel-item "><img src="../../images/assets/citizen/alert-people.png" alt="" loading="lazy"><div class="carousel-caption"><span class="kcar-tag"><i class="fa-solid fa-bullhorn"></i> KIMBARA</span><h3 data-i18n="car4t"></h3><p data-i18n="car4d"></p><button class="btn-alert-campaign" onclick="bootstrap.Modal.getOrCreateInstance(document.getElementById('missingAlertModal')).show()"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="carBtnAlert">Comunicar alerta</span></button></div></div></div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#kimCarousel" data-bs-slide="prev" aria-label="Anterior"><span class="carousel-control-prev-icon"></span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#kimCarousel" data-bs-slide="next" aria-label="Seguinte"><span class="carousel-control-next-icon"></span></button>
+  </div>
+</section>
+
+<!-- MAPA -->
+<section id="map-section" class="container my-5 pt-2 reveal">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="section-title"><i data-lucide="map-pin" class="me-2"></i> <span data-i18n="mapTitle">Mapa Vivo da Comunidade</span></h2>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn-glass btn-sm" id="toggleMapView"><i data-lucide="globe" style="width:14px;"></i> <span id="mapViewLabel">Globo 3D</span></button>
+      <button class="btn-glass btn-sm" id="toggleGoogleMaps"><i class="fa-brands fa-google"></i> Google Maps</button>
+      <span class="badge rounded-pill align-self-center" style="background:var(--color-secondary);color:#1e2a2a;">Angola · dados demo</span>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="position-relative">
+        <div id="map-container" class="map-view"></div>
+        <div id="globe-container" class="globe-view"><div id="cesiumContainer"></div></div>
+        <div id="googleMaps-container" class="google-map-container">
+          <iframe id="googleMapIframe" title="Google Maps" src="https://maps.google.com/maps?q=-8.8383,13.2344&z=13&output=embed&hl=pt" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        <div class="map-controls">
+          <button id="zoomInBtn" title="Ampliar"><i data-lucide="plus" style="width:16px;"></i></button>
+          <button id="zoomOutBtn" title="Reduzir"><i data-lucide="minus" style="width:16px;"></i></button>
+          <button id="layerToggleBtn" title="Camadas"><i data-lucide="layers" style="width:16px;"></i></button>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <button class="btn-glass btn-sm" id="locateMeBtn"><i data-lucide="locate" style="width:14px;"></i> Minha localização</button>
+        <button class="btn-glass btn-sm" id="clearFiltersBtn">Limpar filtros</button>
+        <button class="btn-glass btn-sm" id="shareLocationBtn"><i data-lucide="share-2" style="width:14px;"></i> Partilhar localização</button>
+        <button class="btn-glass btn-sm" id="savedLocationsBtn"><i data-lucide="bookmark" style="width:14px;"></i> Guardadas</button>
+        <button class="btn-glass btn-sm" id="openGmapModalBtn"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> Google Maps ampliado</button>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-panel map-side p-4 h-100">
+        <h5 class="fw-semibold"><i data-lucide="sliders" class="me-1" style="width:18px;"></i> Filtros e informações</h5>
+        <div class="mt-3"><label class="form-label small fw-semibold">Categoria</label>
+          <select class="form-select form-select-sm" id="mapCategoryFilter"><option value="all">Todas as categorias</option><option value="saude">Saúde</option><option value="social">Assistência social</option><option value="educacao">Educação</option><option value="protecao">Proteção</option></select></div>
+        <div class="mt-3"><label class="form-label small fw-semibold">Pesquisar local</label>
+          <input type="text" class="form-control form-control-sm" id="mapSearchInput" placeholder="Ex: Luanda, Benguela... (Enter)"></div>
+        <div class="mt-3 p-3 rounded-3" style="background:var(--bg-body);border-left:4px solid var(--color-secondary);">
+          <p class="mb-1 fw-semibold">Estado da informação</p><span class="badge bg-success me-1">Verificado</span><span class="badge bg-warning text-dark">Em validação</span>
+        </div><hr>
+        <p class="small text-secondary">Selecione um marcador para ver detalhes. Localização simulada para demonstração.</p>
+        <div id="locationDetailsPanel" class="mt-3 p-3 rounded-3" style="background:var(--bg-body);display:none;">
+          <h6 class="fw-bold mb-2" id="detailTitle">Local selecionado</h6>
+          <p class="small mb-1" id="detailCategory">Categoria: —</p><p class="small mb-1" id="detailDistance">Distância: —</p>
+          <button class="btn-glass btn-sm mt-2 w-100" id="detailRouteBtn">Rotas e direções</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATIVIDADE -->
+<section class="container my-5 reveal">
+  <h2 class="section-title mb-4"><i data-lucide="clock" class="me-2"></i> <span data-i18n="activityTitle">Atividade recente</span></h2>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="glass-panel p-3 h-100">
+      <div class="activity-card"><i data-lucide="calendar" style="color:var(--color-primary);width:20px;flex-shrink:0;"></i><div><p class="mb-0 fw-semibold small">Campanha de vacinação</p><p class="activity-date mb-0">Hoje, 09:00 · Saúde</p><p class="small text-secondary mb-0">Centro de saúde do Kilamba</p></div></div>
+      <div class="activity-card"><i data-lucide="calendar" style="color:var(--color-primary);width:20px;flex-shrink:0;"></i><div><p class="mb-0 fw-semibold small">Distribuição de alimentos</p><p class="activity-date mb-0">Amanhã, 14:00 · Assistência social</p><p class="small text-secondary mb-0">Bairro Cazenga</p></div></div>
+      <div class="activity-card border-0"><i data-lucide="calendar" style="color:var(--color-primary);width:20px;flex-shrink:0;"></i><div><p class="mb-0 fw-semibold small">Formação digital</p><p class="activity-date mb-0">22 Fev, 10:00 · Educação</p><p class="small text-secondary mb-0">Biblioteca Municipal de Luanda</p></div></div>
+    </div></div>
+    <div class="col-md-4"><div class="location-card h-100">
+      <div class="img-bg" 
+           style="background-image:url('../../images/assets/citizen/josina_machel.png');"><span class="badge bg-success">Verificado</span></div>
+      <div class="card-body">
+        <h6 class="fw-bold mb-1">Hospital Josina Machel</h6>
+        <p class="small text-secondary mb-1"><i data-lucide="map-pin" style="width:14px;"></i> Luanda · ~2.3 km</p><p class="small mb-2">Saúde</p>
+        <div class="d-flex gap-2"><button class="btn-glass btn-sm flex-fill" data-mapview="true">Ver no mapa</button><button class="btn-glass btn-sm flex-fill" data-details="true">Detalhes</button></div>
+      </div>
+    </div></div>
+    <div class="col-md-4"><div class="glass-panel p-4 h-100">
+      <h5 class="fw-bold"><i data-lucide="megaphone" class="me-2" style="color:var(--color-secondary);"></i> <span data-i18n="campaignsTitle">Campanhas e iniciativas</span></h5>
+      <ul class="list-unstyled mt-3" id="campaignsList">
+        <li class="mb-3 d-flex justify-content-between align-items-center"><span><i data-lucide="heart" class="me-1" style="color:var(--color-danger);width:16px;"></i> Campanha de saúde materna</span><span class="badge bg-success">ativa</span></li>
+        <li class="mb-3 d-flex justify-content-between align-items-center"><span><i data-lucide="droplet" class="me-1" style="color:var(--color-info);width:16px;"></i> Água potável para todos</span><span class="badge bg-warning text-dark">em breve</span></li>
+        <li class="d-flex justify-content-between align-items-center"><span><i data-lucide="book-open" class="me-1" style="color:var(--color-primary);width:16px;"></i> Alfabetização digital</span><span class="badge bg-secondary">concluída</span></li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- VOLUNTARIOS + REDE SOCIAL -->
+<section class="container my-5 reveal" id="volunteers-section">
+  <div class="glass-panel p-4 p-md-5">
+    <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="section-kicker" 
+           style="color:var(--color-accent)" 
+           data-i18n="volKicker">
+        Voluntariado
+      </div>
+      <h2 class="fw-bold" data-i18n="volTitle">Junte-se à rede KIMBARA</h2>
+      <p class="mb-4" data-i18n="volDesc">
+        Partilhe o seu tempo e competências, ligue-se a outros voluntários na nossa rede social e fale connosco diretamente no WhatsApp.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <button 
+                class="btn-primary-custom" 
+                data-action="volunteer" 
+                data-i18n="btnVolunteer">
+          Quero ajudar
+        </button>
+        
+        <a href="central-face.html" 
+           class="btn-secondary-custom text-decoration-none d-inline-flex align-items-center gap-2">
+          <i class="fa-solid fa-headset"></i>
+          <span data-i18n="volBtnSocial">Rede social KIMBARA</span>
+        </a>
+        
+        <a href="#" 
+           data-wa="Olá KIMBARA! Quero ser voluntário." 
+           class="btn-primary-custom btn-wa text-decoration-none d-inline-flex align-items-center gap-2">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span data-i18n="volBtnWa">Falar no WhatsApp</span>
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-4 text-center">
+      <a href="central-face.html" 
+         class="social-orb" 
+         aria-label="Rede social KIMBARA">
+        <i class="fa-solid fa-headset"></i>
+        <span data-i18n="volBtnSocial">Rede social KIMBARA</span>
+      </a>
+    </div>
+  </div></div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container"><div class="row g-4">
+    <div class="col-md-4"><div class="brand-logo mb-2"><img src="../../images/assets/citizen/kimbara-logo-rbg.png" class="africa" alt="KIMBARA" /></div><p class="small text-secondary">Plataforma angolana de inteligência comunitária, assistência humana e coordenação institucional.</p><div class="f-social"><a href="#" data-wa="Olá KIMBARA!" style="background:#25D366" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      <a href="central-face.html" 
+         style="background:linear-gradient(135deg,#7209b7,#356be5)" 
+         aria-label="Rede social">
+        <i class="fa-solid fa-headset"></i>
+      </a>
+      <a href="#" onclick="openGMap('','Google Maps');return false" style="background:#e81a5f" aria-label="Google Maps">
+      <i class="fa-brands fa-google"></i></a></div></div>
+    <div class="col-md-2"><h6 class="fw-bold">Institucional</h6><ul class="list-unstyled small"><li>
+      <a href="about.html"  class="text-decoration-none text-secondary">Sobre</a></li><li>
+      <a href="privacy.html"  class="text-decoration-none text-secondary">Privacidade</a></li><li>
+      <a href="term.html"  class="text-decoration-none text-secondary">Termos</a></li></ul></div>
+    <div class="col-md-3"><h6 class="fw-bold">Ajuda e suporte</h6><ul class="list-unstyled small"><li><a href="#" data-info="Centro de ajuda" class="text-decoration-none text-secondary">Centro de ajuda</a></li><li><a href="#" data-info="Acessibilidade" class="text-decoration-none text-secondary">Acessibilidade</a></li>
+      <li>
+        <a href="#" 
+           data-info="Contactos" 
+           class="text-decoration-none text-secondary">
+          Contactos
+        </a>
+      </li>
+      </ul>
+    </div>
+    <div class="col-md-3 text-md-end"><p class="small text-secondary mb-1">© 2026 KIMBARA</p><p class="small text-secondary mb-1">Demonstração interativa</p><p class="small mb-0"><a href="#" data-wa="Olá KIMBARA!" class="text-decoration-none" style="color:#25D366"><i class="fa-brands fa-whatsapp"></i> +244 921 151 685</a></p></div>
+  </div></div>
+</footer>
+
+
+<!-- FAB ALERTA -->
+<button type="button" 
+        class="missing-alert-fab" 
+        id="missingAlertFab" 
+        aria-label="Abrir campanha de comunicação de desaparecimento"
+        title="Comunicar alerta de desaparecimento">
+  <i class="fa-solid fa-user-slash"></i>
+  <span class="alert-count">!</span>
+</button>
+
+<!-- MODAL PUBLICITÁRIO -->
+<div class="modal fade missing-alert-modal" id="missingAlertModal" tabindex="-1" aria-labelledby="missingAlertModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="missing-alert-visual">
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      <div class="campaign-copy">
+        <span class="missing-alert-tag"><i class="fa-solid fa-bullhorn"></i> ALERTA COMUNITÁRIO KIMBARA</span>
+        <h2 id="missingAlertModalLabel">Uma informação pode ajudar a encontrar alguém.</h2>
+        <p class="mt-3">Ajude a divulgar uma situação de desaparecimento. Comunique um alerta com informações claras e permita que a comunidade e as entidades competentes possam agir.</p>
+        <a class="btn-alert-campaign" 
+           href="front-adam.html" 
+           id="communicateMissingAlert">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Comunicar alerta <i class="fa-solid fa-arrow-right">
+          </i>
+        </a>
+        <a class="btn-alert-campaign btn-wa ms-md-2 mt-2 mt-md-0" href="#" data-wa="ALERTA KIMBARA: quero comunicar um desaparecimento."><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+        <div class="missing-alert-note">Em caso de perigo imediato, contacte diretamente os serviços de emergência competentes. Evite divulgar publicamente dados pessoais sensíveis ou informações não confirmadas.</div>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<!-- MODAL GENÉRICO (perfil, ajuda, notificações, detalhes...) -->
+<div class="modal fade k-modal" id="kimModal" tabindex="-1" aria-labelledby="kimModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="kimModalTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body" id="kimModalBody"></div>
+  </div></div>
+</div>
+
+<!-- MODAL GOOGLE MAPS (integrado com o chatbot) -->
+<div class="modal fade k-modal" id="gmapModal" tabindex="-1" aria-labelledby="gmapTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="gmapTitle"><i class="fa-brands fa-google me-2"></i><span id="gmapTitleText">Google Maps</span></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body">
+      <div class="input-group">
+        <input type="text" class="form-control" id="gmapSearch" placeholder="Pesquisar no mapa: hospital, farmácia, bairro...">
+        <button class="btn-primary-custom" id="gmapSearchBtn" style="border-radius:0 12px 12px 0;padding:8px 22px;"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-3" id="gmapChips">
+        <button class="chip" data-q="hospitais">🏥 Hospitais</button><button class="chip" data-q="farmácias">💊 Farmácias</button><button class="chip" data-q="esquadra de polícia">🚔 Polícia</button><button class="chip" data-q="bombeiros">🚒 Bombeiros</button><button class="chip" data-q="escolas">🏫 Escolas</button><button class="chip" data-q="">📍 Local atual</button>
+      </div>
+      <iframe id="gmapFrame" title="Google Maps" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <select id="gmapMode" class="form-select form-select-sm w-auto" aria-label="Modo de viagem"><option value="driving">🚗 Condução</option><option value="walking">🚶 A pé</option><option value="transit">🚌 Transportes</option><option value="bicycling">🚲 Bicicleta</option></select>
+        <button class="btn-glass btn-sm" id="gmapLocate"><i class="fa-solid fa-crosshairs"></i> Usar a minha localização</button>
+        <a class="btn-glass btn-sm text-decoration-none" id="gmapRoute" target="_blank" rel="noopener"><i class="fa-solid fa-route"></i> Rotas</a>
+        <a class="btn-glass btn-sm text-decoration-none" id="gmapExternal" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir no Google Maps</a>
+        <a class="btn-glass btn-sm text-decoration-none" id="gmapWA" target="_blank" rel="noopener" style="color:#25D366"><i class="fa-brands fa-whatsapp"></i> Enviar local por WhatsApp</a>
+        <button class="btn-glass btn-sm ms-auto" id="gmapToChat"><i class="fa-solid fa-comment"></i> Enviar para o chat</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+  
+
+
+<!-- CHATBOT -->
+<div id="nexaFab" class="nexa-fab" title="Falar com NEXA">
+  <img src="../../images/assets/citizen/kimbara-ai.png" 
+       alt="NEXA" style="width:59px;height:59px;border-radius:50px;"/>
+</div>
+<div id="nexaChatWindow" class="nexa-chat-window">
+  <div class="nexa-header">
+    <div class="d-flex align-items-center gap-2"><div style="position:relative;"><i data-lucide="bot" style="width:24px;"></i><span style="position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;background:#4caf50;border-radius:50%;border:2px solid var(--color-primary);"></span></div><strong>NEXA</strong><span class="badge bg-success rounded-pill ms-2">online</span></div>
+    <div class="d-flex gap-2 align-items-center">
+      <button class="btn btn-sm text-white p-0 px-1" 
+              title="Ver problemas">
+        <a href="gallery.html">
+          <i class="fa-solid fa-eye-slash"></i>
+        </a>
+      </button>
+      <button class="btn btn-sm text-white p-0 px-1" 
+              id="clearChatBtn" 
+              title="Limpar conversa"
+              style="color: red">
+        <i class="fa-solid fa-trash-can" style="color: red"></i>
+      </button>
+      <button class="btn-close btn-close-white" 
+              id="closeChatBtn" 
+              aria-label="Fechar chat">
+      </button>
+    </div>
+  </div>
+  <div class="nexa-messages" id="chatMessages">
+    <div class="message bot">Olá! Sou a NEXA. Posso ajudar a encontrar serviços, comunicar problemas ou explicar o funcionamento da plataforma. Como posso ajudar?</div>
+    <div class="message bot" style="font-size:.8rem;opacity:.85;">🎤 Pode falar por voz ou escrever. Experimente: "Abre o mapa", "Minha localização", "Hospitais", "Google Maps".</div>
+  </div>
+  <div class="chat-chips" id="chatChips">
+    <button data-suggestion="Hospitais">🏥 Hospitais</button><button data-suggestion="Farmácias">💊 Farmácias</button><button data-suggestion="Polícia">🚔 Polícia</button><button data-suggestion="Como chegar">🧭 Rotas</button><button data-suggestion="Quero ser voluntário">💚 Voluntário</button><button data-suggestion="WhatsApp">💬 WhatsApp</button>
+  </div>
+  <div class="chat-toolbar">
+    <button class="voice-btn" id="voiceRecordBtn"><i class="fa-solid fa-microphone"></i><span class="tooltip-custom">Falar por áudio</span></button>
+    <button class="chat-icon-btn" data-suggestion="Ajuda-me a utilizar este sistema"><i class="fa-solid fa-circle-question"></i><span class="tooltip-custom">Ajuda</span></button>
+    <button class="chat-icon-btn" data-suggestion="Encontra serviços próximos"><i class="fa-solid fa-location-dot"></i><span class="tooltip-custom">Serviços próximos</span></button>
+    <button class="chat-icon-btn" data-suggestion="Mostre a minha localização"><i class="fa-solid fa-crosshairs"></i><span class="tooltip-custom">Minha localização</span></button>
+    <button class="chat-icon-btn" id="chatMapBtn" data-suggestion="Abre o Google Maps"><i class="fa-solid fa-map"></i><span class="tooltip-custom">Google Maps</span></button>
+    <button class="chat-icon-btn" id="waChatBtn" style="color:#25D366"><i class="fa-brands fa-whatsapp"></i><span class="tooltip-custom">WhatsApp</span></button>
+    <button class="specialist-icon-btn" id="specialistBtn"><i class="fa-solid fa-user-doctor"></i><span class="tooltip-custom">Falar com especialista</span></button>
+  </div>
+  <div class="p-3 border-top"><div class="d-flex gap-2">
+    <input type="text" id="chatInput" class="form-control rounded-pill" placeholder="Escreva a sua mensagem..." style="background:var(--bg-body);color:var(--text-primary);">
+    <button class="btn-primary-custom rounded-circle p-0" id="sendChatBtn" style="width:44px;height:44px;flex-shrink:0;" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+  </div></div>
+</div>
+
+<button id="toTop" aria-label="Voltar ao topo"><i class="fa-solid fa-arrow-up"></i></button>
+<div class="notification-area" id="notificationArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  
+  <script src="../../js/citizen/home.js"></script>
+</body>
+</html>

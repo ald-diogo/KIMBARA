@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>KIMBARA — CIDADÃO</title>
+  <!-- Bootstrap 5.3.2 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6.4.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Google Fonts Inter (fallback) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js para Radar Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+   <link rel="stylesheet" href="../css/dashboards/dashboard-citizen.css" />  
+    
+    
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" id="sidebar">
+  <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Compactar">
+    <i class="fa-solid fa-angles-left"></i>
+  </button>
+
+  <!-- LOGÓTIPO -->
+  <div class="logo">
+    <a href="../public/validator/login.html">
+            <img src="../images/assets/citizen/kimbara-logo-rbg.png"
+             class="logo-rbg"/>
+        </a>
+    <p data-i18n="brand_sub">Cidadão</p>
+  </div>
+
+  <!-- IMAGEM DO UTILIZADOR LOGO ABAIXO DO LOGÓTIPO -->
+  <div class="sidebar-user-block">
+    <img id="sidebarUserAvatar" src="https://ui-avatars.com/api/?name=Utilizador&background=3b82f6&color=fff" alt="Avatar">
+    <div class="user-name" id="sidebarUserName">Utilizador</div>
+    <div class="user-role" data-i18n="role_citizen">Cidadão</div>
+  </div>
+    
+<!-- PERFIL (rodapé sidebar) -->
+  <div class="user-profile" 
+       style="margin-bottom:auto;
+              padding-bottom:15px; 
+              border-bottom:1px solid rgba(255,255,255,0.1);text-align:center;">
+    <button class="btn btn-sm btn-outline-light w-100" id="openProfileModalBtn">
+      <i class="fa-solid fa-user"></i>
+      <span data-i18n="profile_menu">Menu do Perfil</span>
+    </button>
+  </div>
+    
+  <!-- NAVEGAÇÃO -->
+  <ul class="nav flex-column" id="sidebarNav">
+    <li class="nav-item">
+      <a class="nav-link active" data-tab="home"><i class="fa-solid fa-house"></i><span data-i18n="nav_home">Início</span></a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-tab="communicate"><i class="fa-solid fa-file-pen"></i><span data-i18n="nav_communicate">Comunicar</span></a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-tab="map"><i class="fa-solid fa-map-location-dot"></i><span data-i18n="nav_map">Mapa de Assistência</span></a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-tab="reports"><i class="fa-solid fa-chart-pie"></i><span data-i18n="nav_reports">Relatórios</span></a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-tab="history"><i class="fa-solid fa-clock-rotate-left"></i><span data-i18n="nav_history">Histórico</span></a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-tab="profile"><i class="fa-solid fa-user-gear"></i><span data-i18n="nav_profile">Perfil</span></a>
+    </li>
+  </ul>
+
+  
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ================= MAIN ================= -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOPBAR -->
+  <div class="topbar glass-panel">
+    <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass" style="color:#64748b;"></i>
+      <input type="text" id="globalSearch" data-i18n-placeholder="search_placeholder" placeholder="Pesquisar...">
+    </div>
+    <div class="top-actions">
+      <div class="lang-selector">
+        <i class="fa-solid fa-globe"></i>
+        <select id="langSelect" aria-label="Idioma">
+          <option value="pt">Português</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="kmb">Kimbundu</option>
+          <option value="umb">Umbundu</option>
+          <option value="tch">Tchokwe</option>
+        </select>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Tema">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button class="notification-icon" id="notifBtn" title="Notificações">
+        <i class="fa-solid fa-bell"></i>
+        <span class="notification-badge" id="notifBadge">3</span>
+      </button>
+      <img class="user-avatar" id="topUserAvatar" src="https://ui-avatars.com/api/?name=Utilizador&background=3b82f6&color=fff" alt="Avatar" title="Perfil">
+    </div>
+  </div>
+
+  <!-- SAUDAÇÃO -->
+  <div class="glass-panel p-4 mb-4">
+    <div class="hero-text text-center">
+      <h1 id="greetingTitle">Bom dia, Utilizador</h1>
+      <p id="greetingSub" data-i18n="hero_sub">Bem-vindo ao KIMBARA. Como podemos ajudar?</p>
+    </div>
+    <div class="d-flex justify-content-center gap-3 mt-3 flex-wrap">
+      <span class="small-muted"><span class="status-dot available"></span> <span data-i18n="status_connected">Ligado ao núcleo KIMBARA</span></span>
+      <span class="small-muted"><i class="fa-solid fa-clock"></i> <span id="localTime"></span></span>
+    </div>
+  </div>
+    
+     <!-- STAT CARDS -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3"><div class="stat-card blue glass-panel"><i class="fa-solid fa-file-lines stat-icon"></i><div class="stat-info"><h4>128</h4><p data-i18n="stat_total">Comunicações</p></div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card green glass-panel"><i class="fa-solid fa-check-circle stat-icon"></i><div class="stat-info"><h4>92</h4><p data-i18n="stat_resolved">Resolvidas</p></div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card orange glass-panel"><i class="fa-solid fa-hourglass-half stat-icon"></i><div class="stat-info"><h4>21</h4><p data-i18n="stat_progress">Em andamento</p></div></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card purple glass-panel"><i class="fa-solid fa-triangle-exclamation stat-icon"></i><div class="stat-info"><h4>15</h4><p data-i18n="stat_urgent">Urgentes</p></div></div></div>
+    </div>
+
+  <!-- ================= TAB: HOME ================= -->
+  <section class="tab-pane active" id="tab-home">
+    <div class="glass-panel p-4 mb-4">
+      <h2 class="mb-2" data-i18n="home_title">Como podemos ajudar?</h2>
+      <p class="small-muted" data-i18n="home_desc">Selecione uma categoria para iniciar a sua comunicação.</p>
+      <div class="row g-3 mt-2">
+        <div class="col-6 col-md-3">
+          <div class="category-card">
+            <img src="../images/assets/comunity/emergency-alert.jpg" alt="Emergência">
+            <h6 data-i18n="cat_emergency">Emergência</h6>
+            <p data-i18n="cat_emergency_desc">Comunicar uma situação urgente.</p>
+            <button class="btn btn-sm btn-danger mx-2" onclick="startCategory('emergency')" data-i18n="btn_start">Iniciar</button>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="category-card">
+            <img src="../images/assets/comunity/assistencia.jpg" alt="Assistência">
+            <h6 data-i18n="cat_assistance">Assistência</h6>
+            <p data-i18n="cat_assistance_desc">Registar uma necessidade de apoio.</p>
+            <button class="btn btn-sm btn-primary mx-2" onclick="startCategory('assistance')" data-i18n="btn_start">Iniciar</button>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="category-card">
+            <img src="../images/assets/comunity/people.jpg" alt="Pessoas vulneráveis">
+            <h6 data-i18n="cat_vulnerable">Pessoas vulneráveis</h6>
+            <p data-i18n="cat_vulnerable_desc">Comunicar uma necessidade de protecção.</p>
+            <button class="btn btn-sm btn-warning mx-2" onclick="startCategory('vulnerable')" data-i18n="btn_start">Iniciar</button>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="category-card">
+            <img src="../images/assets/comunity/problem-comunity.jpg" alt="Problemas comunitários">
+            <h6 data-i18n="cat_community">Problemas comunitários</h6>
+            <p data-i18n="cat_community_desc">Registar problemas locais.</p>
+            <button class="btn btn-sm btn-secondary mx-2" onclick="startCategory('community')" data-i18n="btn_start">Iniciar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   
+
+    <!-- PAINEL NEXA + DICAS -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="glass-panel nexa-panel h-100">
+          <div class="nexa-header">
+            <img class="nexa-avatar" id="nexaHomeAvatar" src="https://ui-avatars.com/api/?name=NEXA&background=0d6efd&color=fff" alt="NEXA">
+            <div>
+              <strong>NEXA</strong>
+              <div class="nexa-status">
+                <span class="status-dot available"></span>
+                <span data-i18n="nexa_available">Disponível</span>
+                <button class="fab-mini ms-2" id="nexaToggleVoiceHome"><i class="fa-solid fa-volume-high"></i></button>
+                <button class="fab-mini" id="nexaOpenFromHome"><i class="fa-solid fa-comments"></i> <span data-i18n="nexa_open">Abrir</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="small-muted" data-i18n="nexa_home_desc">A NEXA pode ajudar a preencher comunicações, orientar sobre localizações e explicar referências. Use o botão flutuante para conversar.</p>
+          <div class="nexa-footer">
+            <i class="fa-solid fa-shield-halved"></i> <span data-i18n="nexa_disclaimer">A NEXA não substitui profissionais de emergência, saúde ou assistência social.</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="glass-panel tips-panel h-100">
+          <h6><i class="fa-solid fa-lightbulb text-warning"></i> <span data-i18n="tips_title">Dicas e Orientações</span></h6>
+          <ul>
+            <li><i class="fa-solid fa-check-circle"></i><span data-i18n="tip1">Em caso de emergência ligue 112 ou utilize o botão de comunicação urgente.</span></li>
+            <li><i class="fa-solid fa-check-circle"></i><span data-i18n="tip2">Partilhe a sua localização para uma resposta mais rápida.</span></li>
+            <li><i class="fa-solid fa-check-circle"></i><span data-i18n="tip3">Pode anexar fotos, vídeos, PDF ou áudio com protecção de privacidade.</span></li>
+            <li><i class="fa-solid fa-check-circle"></i><span data-i18n="tip4">Acompanhe o estado do seu pedido na secção Histórico.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: COMMUNICATE ================= -->
+  <section class="tab-pane" id="tab-communicate">
+    <div class="glass-panel p-4 mb-4">
+      <h2 data-i18n="form_title">Nova Comunicação</h2>
+      <p class="small-muted" data-i18n="form_subtitle">Preencha os passos abaixo. Pode navegar entre etapas.</p>
+
+      <!-- Steps indicator -->
+      <div class="d-flex gap-2 mb-3 flex-wrap" id="formStepsIndicator">
+        <span class="badge bg-primary">1. <span data-i18n="step1">Tipo</span></span>
+        <span class="badge bg-secondary">2. <span data-i18n="step2">Risco</span></span>
+        <span class="badge bg-secondary">3. <span data-i18n="step3">Localização</span></span>
+        <span class="badge bg-secondary">4. <span data-i18n="step4">Anexos</span></span>
+        <span class="badge bg-secondary">5. <span data-i18n="step5">Privacidade</span></span>
+        <span class="badge bg-secondary">6. <span data-i18n="step6">Confirmação</span></span>
+      </div>
+
+      <!-- ETAPA 1: Tipo -->
+      <div class="form-step" data-step="1">
+        <h5 data-i18n="step1_title">1. Tipo de comunicação</h5>
+        <div class="mb-3">
+          <label class="form-label" data-i18n="category_label">Categoria</label>
+          <select class="form-select" id="commCategory">
+            <option value="emergency" data-i18n="cat_emergency">Emergência</option>
+            <option value="assistance" data-i18n="cat_assistance">Assistência</option>
+            <option value="vulnerable" data-i18n="cat_vulnerable">Pessoas vulneráveis</option>
+            <option value="community" data-i18n="cat_community">Problemas comunitários</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" data-i18n="description_label">Descrição da situação</label>
+          <textarea class="form-control" id="commDescription" rows="4" data-i18n-placeholder="description_placeholder" placeholder="Descreva a situação..."></textarea>
+        </div>
+        <button class="btn btn-primary next-step" data-next="2" data-i18n="btn_next">Seguinte</button>
+      </div>
+
+      <!-- ETAPA 2: Risco -->
+      <div class="form-step hidden" data-step="2">
+        <h5 data-i18n="step2_title">2. Classificação de risco</h5>
+        <div class="mb-3">
+          <label class="form-label" data-i18n="risk_q1">Existe risco imediato para a vida?</label>
+          <select class="form-select" id="riskQ1">
+            <option value="no" data-i18n="risk_no">Não</option>
+            <option value="yes" data-i18n="risk_yes">Sim</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" data-i18n="risk_q2">Há pessoas feridas ou em perigo?</label>
+          <select class="form-select" id="riskQ2">
+            <option value="no" data-i18n="risk_no">Não</option>
+            <option value="yes" data-i18n="risk_yes">Sim</option>
+          </select>
+        </div>
+        <div class="alert alert-warning" id="riskAlert" style="display:none;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span data-i18n="risk_urgent_alert">Situação urgente. Ligue 112 imediatamente. A classificação sugerida é apenas indicativa e será revista por uma pessoa autorizada.</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary prev-step" data-prev="1" data-i18n="btn_prev">Anterior</button>
+          <button class="btn btn-primary next-step" data-next="3" data-i18n="btn_next">Seguinte</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: Localização -->
+      <div class="form-step hidden" data-step="3">
+        <h5 data-i18n="step3_title">3. Localização</h5>
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <button class="btn btn-outline-primary btn-sm" id="useGpsBtn"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="use_gps">Usar GPS</span></button>
+          <button class="btn btn-outline-primary btn-sm" id="pickOnMapBtn"><i class="fa-solid fa-map-pin"></i> <span data-i18n="pick_map">Selecionar no mapa</span></button>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label" data-i18n="province_label">Província</label>
+            <select class="form-select" id="provinceSelect"><option value="">—</option></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" data-i18n="municipality_label">Município</label>
+            <select class="form-select" id="municipalitySelect"><option value="">—</option></select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" data-i18n="reference_label">Referência local</label>
+          <input type="text" class="form-control" id="localReference" data-i18n-placeholder="reference_placeholder" placeholder="Ex.: Bairro, rua, ponto de referência...">
+        </div>
+        <div id="locationStatus" class="small-muted mb-2"></div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary prev-step" data-prev="2" data-i18n="btn_prev">Anterior</button>
+          <button class="btn btn-primary next-step" data-next="4" data-i18n="btn_next">Seguinte</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: Anexos -->
+      <div class="form-step hidden" data-step="4">
+        <h5 data-i18n="step4_title">4. Anexos</h5>
+        <p class="small-muted" data-i18n="attachments_desc">Fotografias, vídeos, PDF e áudio. Limite: 25 MB por ficheiro.</p>
+        <div class="upload-area" id="uploadArea">
+          <i class="fa-solid fa-cloud-arrow-up fa-2x mb-2"></i>
+          <div data-i18n="upload_click">Clique para selecionar ficheiros ou arraste para aqui</div>
+          <input type="file" id="fileInput" multiple accept="image/*,video/*,application/pdf,audio/*" class="hidden">
+        </div>
+        <div id="filePreviewList" class="mt-3"></div>
+        <div class="d-flex gap-2 mt-3">
+          <button class="btn btn-secondary prev-step" data-prev="3" data-i18n="btn_prev">Anterior</button>
+          <button class="btn btn-primary next-step" data-next="5" data-i18n="btn_next">Seguinte</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 5: Privacidade -->
+      <div class="form-step hidden" data-step="5">
+        <h5 data-i18n="step5_title">5. Privacidade e Proteção de Dados</h5>
+        <p class="small-muted" data-i18n="privacy_desc">Reveja os anexos antes do envio. Pode ocultar informação sensível, pixelizar rostos e remover metadados.</p>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="pixelFaces">
+          <label class="form-check-label" for="pixelFaces" data-i18n="pixel_faces">Pixelizar rostos nas imagens</label>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="removeMetadata" checked>
+          <label class="form-check-label" for="removeMetadata" data-i18n="remove_metadata">Remover metadados (localização, câmara, etc.)</label>
+        </div>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="confirmShare">
+          <label class="form-check-label" for="confirmShare" data-i18n="confirm_share">Confirmo que pretendo partilhar estes anexos.</label>
+        </div>
+        <div id="privacyPreview" class="mb-2"></div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-secondary prev-step" data-prev="4" data-i18n="btn_prev">Anterior</button>
+          <button class="btn btn-success" id="submitCommunicationBtn" data-i18n="btn_submit">Enviar Comunicação</button>
+        </div>
+      </div>
+
+      <!-- ETAPA 6: Confirmação -->
+      <div class="form-step hidden" data-step="6">
+        <h5 data-i18n="step6_title">6. Confirmação</h5>
+        <div class="alert alert-success" id="confirmationBox">
+          <p><strong data-i18n="ref_number">Número de referência:</strong> <span id="refNumber"></span></p>
+          <p><strong data-i18n="ref_date">Data e hora:</strong> <span id="refDate"></span></p>
+          <p><strong data-i18n="ref_status">Estado inicial:</strong> <span data-i18n="status_received">Comunicação recebida</span></p>
+          <p><strong data-i18n="ref_category">Categoria:</strong> <span id="refCategory"></span></p>
+          <p><strong data-i18n="ref_next">Próxima etapa prevista:</strong> <span data-i18n="next_validation">Em validação</span></p>
+          <p><strong data-i18n="ref_track">Forma de acompanhar:</strong> <span data-i18n="track_history">Secção Histórico</span></p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary" onclick="switchTab('history')" data-i18n="btn_go_history">Ir para Histórico</button>
+          <button class="btn btn-outline-secondary" onclick="resetForm()" data-i18n="btn_new">Nova Comunicação</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="glass-panel p-4 mb-4">
+      <h5 data-i18n="timeline_title">Timeline de Acompanhamento</h5>
+      <div class="timeline" id="timeline">
+        <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-inbox"></i></div><span data-i18n="tl_received">Recebida</span></div>
+        <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-solid fa-magnifying-glass"></i></div><span data-i18n="tl_validation">Em validação</span></div>
+        <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-solid fa-share"></i></div><span data-i18n="tl_forwarded">Encaminhada</span></div>
+        <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-solid fa-headset"></i></div><span data-i18n="tl_followup">Em acompanhamento</span></div>
+        <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-solid fa-check"></i></div><span data-i18n="tl_closed">Concluída</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: MAP ================= -->
+  <section class="tab-pane" id="tab-map">
+    <div class="glass-panel p-4 mb-4">
+      <h2 data-i18n="map_title">Mapa de Assistência</h2>
+      <div class="row g-2 mb-3">
+        <div class="col-md-3">
+          <select class="form-select" id="mapProvinceFilter"><option value="" data-i18n="all_provinces">Todas as províncias</option></select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="mapMunicipalityFilter"><option value="" data-i18n="all_municipalities">Todos os municípios</option></select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="mapServiceFilter">
+            <option value="" data-i18n="all_services">Todos os serviços</option>
+            <option value="health" data-i18n="svc_health">Saúde</option>
+            <option value="social" data-i18n="svc_social">Assistência Social</option>
+            <option value="shelter" data-i18n="svc_shelter">Abrigo</option>
+            <option value="police" data-i18n="svc_police">Polícia</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select class="form-select" id="mapAvailabilityFilter">
+            <option value="" data-i18n="all_availability">Disponibilidade</option>
+            <option value="available" data-i18n="avail_available">Disponível</option>
+            <option value="busy" data-i18n="avail_busy">Ocupado</option>
+          </select>
+        </div>
+      </div>
+      <div id="map"></div>
+      <p class="small-muted mt-2" data-i18n="map_note">A localização privada de beneficiários nunca é exposta publicamente.</p>
+    </div>
+  </section>
+
+  <!-- ================= TAB: REPORTS ================= -->
+  <section class="tab-pane" id="tab-reports">
+    <div class="glass-panel p-4 mb-4">
+      <h2 data-i18n="reports_title">Relatórios</h2>
+      <p class="small-muted" data-i18n="reports_desc">Dados simulados. Os gráficos serão reinicializados quando dados reais estiverem disponíveis.</p>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="glass-panel p-3">
+            <h6 data-i18n="radar_1_title">Distribuição por Categoria</h6>
+            <div class="radar-container"><canvas id="radarChart1"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="glass-panel p-3">
+            <h6 data-i18n="radar_2_title">Tempo Médio de Resposta (dias)</h6>
+            <div class="radar-container"><canvas id="radarChart2"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: HISTORY ================= -->
+  <section class="tab-pane" id="tab-history">
+    <div class="glass-panel p-4 mb-4">
+      <h2 data-i18n="history_title">Histórico de Ocorrências</h2>
+      <div class="table-responsive">
+        <table class="table align-middle" id="historyTable">
+          <thead>
+            <tr>
+              <th data-i18n="th_ref">Referência</th>
+              <th data-i18n="th_category">Categoria</th>
+              <th data-i18n="th_date">Data</th>
+              <th data-i18n="th_status">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB: PROFILE ================= -->
+  <section class="tab-pane" id="tab-profile">
+    <div class="glass-panel p-4 mb-4">
+      <h2 data-i18n="profile_title">Perfil do Utilizador</h2>
+      <div class="row g-4">
+        <div class="col-md-4 text-center">
+          <img id="profileAvatarPreview" src="https://ui-avatars.com/api/?name=Utilizador&background=3b82f6&color=fff" alt="Avatar" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #3b82f6;">
+          <div class="mt-2">
+            <button class="btn btn-sm btn-outline-primary" id="profileRemoveAvatar"><i class="fa-solid fa-trash"></i> <span data-i18n="remove_avatar">Remover</span></button>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <h6 data-i18n="gallery_title">Galeria de Avatares</h6>
+          <div class="avatar-gallery mb-3" id="userAvatarGallery"></div>
+          <label class="form-label" data-i18n="upload_avatar">Ou carregue uma fotografia</label>
+          <input type="file" class="form-control" id="userAvatarUpload" accept="image/*">
+          <div class="mt-3">
+            <h6 data-i18n="profile_info">Informação da Conta</h6>
+            <p><strong data-i18n="profile_name">Nome:</strong> <span id="profileNameDisplay">Utilizador</span></p>
+            <p><strong data-i18n="profile_email">Email:</strong> <span id="profileEmail">utilizador@kimbara.ao</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div>
+      <a href="../public/citizen/privacy.html"><i class="fa-solid fa-shield-halved me-1"></i> <span data-i18n="footer_privacy">Privacidade e Proteção de Dados</span></a> |
+      <a href="../public/citizen/term.html" id="footerTerms"><i class="fa-solid fa-file-contract me-1"></i> 
+        <span data-i18n="footer_terms">Termos de Utilização</span></a> |
+      <a href="../public/citizen/contact-us.html" id="footerContact"><i class="fa-regular fa-comment-dots me-1"></i> <span data-i18n="footer_contact">Fale Connosco</span></a>
+    </div>
+    <div><img class="heart" src="../images/logo-kimbara.png" alt="KIMBARA" onerror="this.style.display='none'"></div>
+  </footer>
+</main>
+
+<!-- ================= BOTÃO FLUTUANTE NEXA ================= -->
+<button class="fab-chat" id="fabChat" title="NEXA"><i class="fa-solid fa-robot"></i></button>
+
+<!-- ================= MODAL CHAT NEXA ================= -->
+<div class="modal fade" id="chatModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <img class="nexa-avatar-lg" id="nexaChatAvatar" src="https://ui-avatars.com/api/?name=NEXA&background=0d6efd&color=fff" alt="NEXA">
+          <div>
+            <strong>NEXA</strong>
+            <div class="nexa-status">
+              <span class="status-dot available"></span>
+              <span data-i18n="nexa_available">Disponível</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Preferências NEXA -->
+        <div class="d-flex flex-wrap gap-2 mb-2 align-items-center">
+          <button class="fab-mini" id="nexaToggleVoiceChat"><i class="fa-solid fa-volume-high"></i> <span data-i18n="nexa_voice_toggle">Voz</span></button>
+          <label class="small-muted"><span data-i18n="nexa_volume">Volume</span>
+            <input type="range" id="nexaVolume" min="0" max="1" step="0.1" value="0.8" style="width:80px;vertical-align:middle;">
+          </label>
+          <label class="small-muted"><span data-i18n="nexa_rate">Velocidade</span>
+            <input type="range" id="nexaRate" min="0.5" max="1.5" step="0.1" value="1" style="width:80px;vertical-align:middle;">
+          </label>
+          <select class="form-select form-select-sm" id="nexaResponseMode" style="width:auto;">
+            <option value="text" data-i18n="nexa_mode_text">Resposta em texto</option>
+            <option value="audio" data-i18n="nexa_mode_audio">Resposta em áudio</option>
+          </select>
+          <button class="fab-mini" id="nexaAvatarSettingsBtn"><i class="fa-solid fa-image"></i> <span data-i18n="nexa_avatar_settings">Avatar NEXA</span></button>
+        </div>
+
+        <!-- Galeria de avatares NEXA -->
+        <div id="nexaAvatarGalleryPanel" class="mb-3 hidden">
+          <h6 data-i18n="nexa_gallery_title">Escolha o avatar da NEXA</h6>
+          <div class="avatar-gallery" id="nexaAvatarGallery"></div>
+          <label class="form-label mt-2" data-i18n="nexa_upload_avatar">Ou carregue um avatar</label>
+          <input type="file" class="form-control" id="nexaAvatarUpload" accept="image/*">
+        </div>
+
+        <div id="chatBody"></div>
+        <div class="d-flex gap-2 mt-2">
+          <input type="text" class="form-control" id="chatInput" data-i18n-placeholder="chat_placeholder" placeholder="Escreva a sua mensagem...">
+          <button class="btn btn-primary" id="chatSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+          <button class="btn btn-outline-secondary" id="chatMicBtn"><i class="fa-solid fa-microphone"></i></button>
+          <button class="btn btn-outline-info" id="chatMapBtn"><i class="fa-solid fa-map-location-dot"></i></button>
+          <button class="btn btn-outline-success" id="chatCentralBtn">
+            <i class="fa-solid fa-headset"></i>
+          </button>
+        </div>
+        <div class="nexa-footer mt-2">
+          <i class="fa-solid fa-shield-halved"></i> <span data-i18n="nexa_disclaimer">A NEXA não substitui profissionais de emergência, saúde ou assistência social.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL PERFIL (submenu) ================= -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h5 class="modal-title" data-i18n="profile_menu_title">Menu do Perfil</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-submenu-item" id="menuEditProfile"><i class="fa-solid fa-user-pen"></i> <span data-i18n="menu_edit_profile">Editar Perfil</span></div>
+        <div class="profile-submenu-item" id="menuChangePassword">
+          <a href="../public/validator/change-password.html">
+            <i class="fa-solid fa-key"></i> 
+            <span data-i18n="menu_change_password">Alterar Senha</span>
+          </a>
+        </div>
+        <div class="profile-submenu-item" id="menuAvatarSettings"><i class="fa-solid fa-image"></i> <span data-i18n="menu_avatar">Avatar</span></div>
+        <div class="profile-submenu-item" id="menuNotifications"><i class="fa-solid fa-bell"></i> <span data-i18n="menu_notifications">Notificações</span></div>
+        <div class="profile-submenu-item danger" 
+             id="menuLogout">
+          <a href="../public/validator/logout.html">
+            <i class="fa-solid fa-right-from-bracket"></i> 
+            <span data-i18n="menu_logout">Terminar Sessão</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL ALTERAR SENHA ================= -->
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h5 class="modal-title" data-i18n="change_password_title">Alterar Senha</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label" data-i18n="current_password">Senha atual</label><input type="password" class="form-control" id="currentPassword"></div>
+        <div class="mb-2"><label class="form-label" data-i18n="new_password">Nova senha</label><input type="password" class="form-control" id="newPassword"></div>
+        <div class="mb-2"><label class="form-label" data-i18n="confirm_password">Confirmar nova senha</label><input type="password" class="form-control" id="confirmPassword"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger" data-bs-dismiss="modal" data-i18n="btn_cancel">Cancelar</button>
+        <button class="btn btn-outline-success" id="savePasswordBtn" data-i18n="btn_save">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+    <script src="../js/dashboards/dashboard-citizen.js"></script>
+<!-- ================= BOTÕES DE CHAMADA (redirecionamento para central-face.html) ================= -->
+<!-- Estes botões foram pedidos explicitamente e redirecionam -->
+<div class="position-fixed" style="bottom:100px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:1090;">
+  <button class="btn btn-primary rounded-circle" style="width:56px;height:56px;" title="Chamada de voz" onclick="window.location.href='../public/citizen/central-face.html'">
+    <i class="fa-solid fa-phone"></i>
+  </button>
+  <button class="btn btn-success rounded-circle" style="width:56px;height:56px;" title="Videochamada" onclick="window.location.href='../public/citizen/central-face.html'">
+    <i class="fa-solid fa-video"></i>
+  </button>
+</div>
+
+</body>
+</html>
+

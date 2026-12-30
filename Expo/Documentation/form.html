@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#0a1628"/>
+<title>KIMBARA | FIELD CONNECT</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <link rel="stylesheet" href="../css/Documentation/form.css" />
+
+</head>
+<body>
+
+<header class="fc-header">
+<button class="btn-icon-header btn-menu-mobile" 
+        id="btnMenu">
+    <i class="bi bi-list"></i>
+</button>
+<div class="fc-logo">
+    <div class="fc-logo-icon">KC</div>
+    <div class="fc-logo-text">
+        <span class="brand">KIMBARA</span>
+        <span class="product">FIELD CONNECT</span>
+    </div>
+</div>
+<div class="fc-status-bar">
+<span class="header-time" id="headerTime">20:47</span>
+<span class="status-pill status-online" id="connStatus">
+    <span class="status-dot"></span>
+    <span id="connLabel">Online</span>
+</span>
+<div class="header-stat d-none d-md-flex"><span class="num" id="statTasks">08</span><span class="lbl">Tarefas</span></div>
+<div class="header-stat d-none d-md-flex"><span class="num" id="statReports">05</span><span class="lbl">Relatórios</span></div>
+<div class="header-stat d-none d-lg-flex"><span class="num" id="statPending">02</span><span class="lbl">Pendentes</span></div>
+<span class="area-badge d-none d-sm-inline-flex"><i class="bi bi-geo-alt-fill"></i> <span id="headerAreaText">Malanje</span></span>
+<button class="btn-icon-header"><i class="bi bi-bell"></i><span class="notif-badge">3</span></button>
+</div>
+</header>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="fc-sidebar" id="sidebar">
+<div class="sidebar-section"><div class="sidebar-title">Operações</div>
+<button class="sidebar-link active" data-page="home"><i class="bi bi-house-door"></i> Início</button>
+<button class="sidebar-link" data-page="tasks"><i class="bi bi-list-check"></i> Task Center <span class="sidebar-badge" id="badgeTasks">8</span></button>
+<button class="sidebar-link" data-page="forms"><i class="bi bi-file-earmark-text"></i> Field Forms</button>
+<button class="sidebar-link" data-page="formbuilder"><i class="bi bi-ui-checks-grid"></i> Criar Formulário</button>
+<button class="sidebar-link" data-page="map"><i class="bi bi-map"></i> Field Map</button>
+<button class="sidebar-link" data-page="evidence"><i class="bi bi-camera"></i> Evidence Hub</button>
+</div>
+<div class="sidebar-section"><div class="sidebar-title">Equipa</div>
+<button class="sidebar-link" data-page="activity"><i class="bi bi-journal-text"></i> Activity Log</button>
+<button class="sidebar-link" data-page="messages"><i class="bi bi-chat-dots"></i> Mensagens <span class="sidebar-badge">4</span></button>
+<button class="sidebar-link" data-page="chat"><i class="bi bi-chat-heart-fill"></i> Chat</button>
+<button class="sidebar-link" data-page="sync"><i class="bi bi-arrow-repeat"></i> Sync Manager <span class="sidebar-badge" style="background:var(--yellow);color:#1a1a1a" id="badgeSync">2</span></button>
+<button class="sidebar-link" data-page="analytics"><i class="bi bi-bar-chart-line"></i> Analytics</button>
+</div>
+<div class="sidebar-section"><div class="sidebar-title">Sistema</div>
+<button class="sidebar-link" data-page="profile"><i class="bi bi-person"></i> Perfil</button>
+<button class="sidebar-link" id="btnToggleOffline"><i class="bi bi-wifi-off"></i> Simular Offline</button>
+<button class="sidebar-link" id="btnEmergency"><i class="bi bi-exclamation-triangle"></i> Modo Emergência</button>
+</div>
+<div class="sidebar-user">
+<div class="user-card"><div class="user-avatar" id="sidebarAvatar">JM</div><div class="user-info"><div class="name" id="sidebarName">João Mendes</div><div class="role" id="sidebarRole">Técnico de Campo · Equipa Alpha</div></div></div>
+<div style="margin-top:12px;font-size:11px;color:var(--text-muted)">Armazenamento local<div class="storage-bar"><div class="fill" style="width:38%"></div></div></div>
+</div>
+</aside>
+<main class="fc-main">
+<div class="offline-banner" id="offlineBanner"><i class="bi bi-wifi-off" style="font-size:20px;color:var(--red)"></i><div><strong>Modo Offline activo</strong><br><span style="font-size:12px;color:var(--text-secondary)">Dados sincronizados quando houver Internet.</span></div></div>
+<div class="emergency-banner" id="emergencyBanner"><div class="d-flex align-items-center gap-3 flex-wrap"><i class="bi bi-exclamation-triangle-fill" style="font-size:28px;color:var(--red)"></i><div><strong style="color:var(--red)">MODO DE EMERGÊNCIA ACTIVO</strong></div><button class="btn btn-fc btn-fc-sm btn-fc-danger ms-auto" id="btnExitEmergency">Desactivar</button></div></div>
+
+<section class="page-section active" id="page-home">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Central Operacional</h1><p class="page-subtitle mb-0" id="homeWelcome">Bem-vindo, João · Equipa Alpha · Malanje</p></div>
+    <button class="btn btn-fc btn-fc-sm" onclick="navigateTo('tasks')"><i class="bi bi-plus-lg"></i> Nova Tarefa</button></div>
+<div class="stat-grid">
+<div class="stat-card cyan"><div class="stat-icon"><i class="bi bi-list-task"></i></div><div class="stat-value" id="homeStatTasks">08</div><div class="stat-label">Tarefas</div></div>
+<div class="stat-card green"><div class="stat-icon"><i class="bi bi-check2-circle"></i></div><div class="stat-value" id="homeStatReports">05</div><div class="stat-label">Relatórios</div></div>
+<div class="stat-card yellow"><div class="stat-icon"><i class="bi bi-arrow-repeat"></i></div><div class="stat-value" id="homeStatPending">02</div><div class="stat-label">Pendentes</div></div>
+<div class="stat-card red"><div class="stat-icon"><i class="bi bi-exclamation-circle"></i></div><div class="stat-value">01</div><div class="stat-label">Ocorrências</div></div>
+<div class="stat-card blue"><div class="stat-icon"><i class="bi bi-geo-alt"></i></div><div class="stat-value">12</div><div class="stat-label">Pontos</div></div>
+</div>
+<h6 style="font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Módulos</h6>
+<div class="module-grid">
+<div class="module-card" onclick="navigateTo('tasks')"><span class="mod-badge" id="modBadgeTasks">8</span><div class="mod-icon tasks"><i class="bi bi-list-check"></i></div><div class="mod-name">Task Center</div><div class="mod-desc">Gestão de Tarefas</div></div>
+<div class="module-card" onclick="navigateTo('forms')"><div class="mod-icon forms"><i class="bi bi-file-earmark-text"></i></div><div class="mod-name">Field Forms</div><div class="mod-desc">Relatórios de Situação</div></div>
+<div class="module-card" onclick="navigateTo('formbuilder')"><div class="mod-icon builder"><i class="bi bi-ui-checks-grid"></i></div><div class="mod-name">Criar Formulário</div><div class="mod-desc">Formulários Personalizados</div></div>
+<div class="module-card" onclick="navigateTo('map')"><div class="mod-icon map"><i class="bi bi-map"></i></div><div class="mod-name">Field Map</div><div class="mod-desc">Mapa Operacional</div></div>
+<div class="module-card" onclick="navigateTo('evidence')"><div class="mod-icon evidence"><i class="bi bi-camera"></i></div><div class="mod-name">Evidence Hub</div><div class="mod-desc">Evidências</div></div>
+<div class="module-card" onclick="navigateTo('activity')"><div class="mod-icon activity"><i class="bi bi-journal-text"></i></div><div class="mod-name">Activity Log</div><div class="mod-desc">Diário</div></div>
+<div class="module-card" onclick="navigateTo('messages')"><span class="mod-badge">4</span><div class="mod-icon comm"><i class="bi bi-chat-dots"></i></div><div class="mod-name">Mensagens</div><div class="mod-desc">Canal</div></div>
+<div class="module-card" onclick="navigateTo('chat')"><div class="mod-icon chat"><i class="bi bi-chat-heart-fill"></i></div><div class="mod-name">Chat</div><div class="mod-desc">Conversas Interactivas</div></div>
+<div class="module-card" onclick="navigateTo('sync')"><span class="mod-badge" style="background:var(--yellow);color:#1a1a1a" id="modBadgeSync">2</span><div class="mod-icon sync"><i class="bi bi-arrow-repeat"></i></div><div class="mod-name">Sync Manager</div><div class="mod-desc">Sincronização</div></div>
+<div class="module-card" onclick="navigateTo('analytics')"><div class="mod-icon analytics"><i class="bi bi-bar-chart-line"></i></div><div class="mod-name">Analytics</div><div class="mod-desc">Indicadores</div></div>
+</div>
+<div class="fc-card"><div class="fc-card-header"><div class="fc-card-title"><i class="bi bi-clock-history"></i> Tarefas Recentes</div><button class="btn btn-fc-outline btn-fc-sm" onclick="navigateTo('tasks')">Ver todas</button></div><div id="homeTasks"></div></div>
+</section>
+
+<section class="page-section" id="page-tasks">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Task Center</h1><p class="page-subtitle mb-0">Gestão de tarefas</p></div><button class="btn btn-fc btn-fc-sm" data-bs-toggle="modal" data-bs-target="#modalNewTask"><i class="bi bi-plus-lg"></i> Nova</button></div>
+<div class="filter-tabs" id="taskFilters"><button class="filter-tab active" data-filter="all">Todas</button><button class="filter-tab" data-filter="pending">Pendentes</button><button class="filter-tab" data-filter="in-progress">Em Execução</button><button class="filter-tab" data-filter="completed">Concluídas</button><button class="filter-tab" data-filter="blocked">Bloqueadas</button></div>
+<div id="taskList"></div>
+</section>
+
+<section class="page-section" id="page-forms">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Field Forms — Relatórios de Situação</h1><p class="page-subtitle mb-0">Preencha formulários offline</p></div><button class="btn btn-fc btn-fc-sm" onclick="navigateTo('formbuilder')"><i class="bi bi-plus-lg"></i> Criar Novo Formulário</button></div>
+<div class="row g-3 mb-4" id="formTemplatesGrid"></div>
+<div id="formContainer" style="display:none"><div class="form-section"><div class="d-flex justify-content-between align-items-center mb-3"><h6 id="formTitle" class="mb-0"><i class="bi bi-file-earmark-text"></i> Relatório</h6><button class="btn btn-fc-outline btn-fc-sm" onclick="closeForm()"><i class="bi bi-x-lg"></i></button></div><div id="dynamicFormFields"></div><div class="d-flex gap-2 mt-4 flex-wrap"><button type="button" class="btn btn-fc" onclick="submitSituationReport()"><i class="bi bi-check-lg"></i> Guardar &amp; Sincronizar</button><button type="button" class="btn btn-fc-outline" onclick="saveDraftReport()"><i class="bi bi-save"></i> Rascunho</button><button type="button" class="btn btn-fc-outline" onclick="closeForm()">Cancelar</button></div></div></div>
+<div class="fc-card mt-3"><div class="fc-card-header"><div class="fc-card-title"><i class="bi bi-folder2-open"></i> Relatórios Guardados</div></div><div id="savedFormsList"><div class="text-center py-4" style="color:var(--text-muted);font-size:13px"><i class="bi bi-inbox" style="font-size:32px;display:block;margin-bottom:8px"></i>Nenhum relatório ainda.</div></div></div>
+</section>
+
+<section class="page-section" id="page-formbuilder">
+<div class="offline-banner show" style="background:rgba(0,212,255,0.12);border-color:rgba(0,212,255,0.3)">
+<i class="bi bi-ui-checks-grid" style="font-size:20px;color:var(--cyan)"></i>
+<div><strong style="color:var(--cyan)">Área de criação de formulários</strong><br>
+<span style="font-size:12px;color:var(--text-secondary)">Defina o nome, adicione campos (texto, data, GPS, foto, etc.), guarde e use em Field Forms. Tudo funciona offline.</span></div>
+</div>
+<div class="mb-3"><h1 class="page-title">Criar Formulário Personalizado</h1><p class="page-subtitle mb-0">Construa o seu formulário. Funciona offline.</p></div>
+<div class="form-section">
+<div class="row g-3 mb-4"><div class="col-md-6"><label class="form-label">Nome do Formulário *</label><input type="text" class="form-control" id="fbName" placeholder="Ex: Relatório de Situação"/></div><div class="col-md-6"><label class="form-label">Descrição</label><input type="text" class="form-control" id="fbDesc" placeholder="Propósito"/></div></div>
+<h6><i class="bi bi-plus-square"></i> Campos</h6>
+<div id="fbFieldsList"><p style="font-size:13px;color:var(--text-muted)">Adicione campos abaixo.</p></div>
+<div class="d-flex flex-wrap gap-2 mt-3 mb-4">
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('text')"><i class="bi bi-input-cursor-text"></i> Texto</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('textarea')"><i class="bi bi-textarea-t"></i> Texto Longo</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('number')"><i class="bi bi-123"></i> Número</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('date')"><i class="bi bi-calendar"></i> Data</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('select')"><i class="bi bi-menu-button-wide"></i> Selecção</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('checkbox')"><i class="bi bi-check2-square"></i> Checkbox</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('gps')"><i class="bi bi-geo-alt"></i> GPS</button>
+<button class="btn btn-fc-outline btn-fc-sm" onclick="addBuilderField('photo')"><i class="bi bi-camera"></i> Foto</button>
+</div>
+<div class="d-flex gap-2 flex-wrap"><button class="btn btn-fc" onclick="saveCustomForm()"><i class="bi bi-check-lg"></i> Guardar Formulário</button><button class="btn btn-fc-outline" onclick="previewCustomForm()"><i class="bi bi-eye"></i> Pré-visualizar</button><button class="btn btn-fc-outline" onclick="resetBuilder()"><i class="bi bi-arrow-counterclockwise"></i> Limpar</button></div>
+</div>
+<div class="fc-card mt-3"><div class="fc-card-header"><div class="fc-card-title"><i class="bi bi-collection"></i> Meus Formulários</div></div><div id="customFormsList"><div class="text-center py-4" style="color:var(--text-muted);font-size:13px"><i class="bi bi-ui-checks-grid" style="font-size:32px;display:block;margin-bottom:8px"></i>Ainda não criou formulários.</div></div></div>
+</section>
+
+<section class="page-section" id="page-map">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Field Map</h1><p class="page-subtitle mb-0">Mapa operacional</p></div><button class="btn btn-fc btn-fc-sm" onclick="centerMap()"><i class="bi bi-crosshair"></i> Centrar</button></div>
+<div id="mapContainer"></div>
+</section>
+
+<section class="page-section" id="page-evidence">
+<div class="mb-3"><h1 class="page-title">Evidence Hub</h1><p class="page-subtitle mb-0">Registo documental</p></div>
+<div class="evidence-grid">
+<div class="evidence-card"><div class="evidence-thumb"><i class="bi bi-image"></i></div><div class="evidence-info"><div class="ev-title">Avaliação #01</div><div class="ev-meta">Hoje 14:32</div></div></div>
+<div class="evidence-card"><div class="evidence-thumb"><i class="bi bi-file-earmark-pdf" style="color:var(--red)"></i></div><div class="evidence-info"><div class="ev-title">Relatório.pdf</div><div class="ev-meta">Ontem</div></div></div>
+</div>
+</section>
+
+<section class="page-section" id="page-activity">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Activity Log</h1><p class="page-subtitle mb-0">Diário operacional</p></div><button class="btn btn-fc btn-fc-sm" data-bs-toggle="modal" data-bs-target="#modalNewActivity"><i class="bi bi-plus-lg"></i> Nova</button></div>
+<div class="fc-card"><div id="activityTimeline">
+<div class="timeline-item"><div class="timeline-dot green"></div><div class="timeline-content"><div class="tl-title">Avaliação comunitária — Cangandala</div><div class="tl-desc">12 famílias contactadas.</div><div class="tl-time">Hoje 15:42</div></div></div>
+<div class="timeline-item"><div class="timeline-dot red"></div><div class="timeline-content"><div class="tl-title">Ocorrência — Falta de água</div><div class="tl-desc">Fonte seca. 80+ famílias.</div><div class="tl-time">24/12 09:45</div></div></div>
+</div></div>
+</section>
+
+<section class="page-section" id="page-messages">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Mensagens</h1><p class="page-subtitle mb-0">Canal interno</p></div><button class="btn btn-fc btn-fc-sm" data-bs-toggle="modal" data-bs-target="#modalNewMsg"><i class="bi bi-pencil-square"></i> Nova</button></div>
+<div class="msg-list" id="msgList">
+<div class="msg-item unread" onclick="openChat('Centro de Operações','CO')"><div class="msg-avatar">CO</div><div class="msg-body"><div class="msg-header"><span class="msg-name">Centro de Operações</span><span class="msg-time">10 min</span></div><div class="msg-preview">Nova tarefa atribuída...</div></div></div>
+<div class="msg-item unread" onclick="openChat('Maria Santos','MS')"><div class="msg-avatar" style="background:linear-gradient(135deg,#a855f7,#7c3aed)">MS</div><div class="msg-body"><div class="msg-header"><span class="msg-name">Maria Santos</span><span class="msg-time">45 min</span></div><div class="msg-preview">Reunião amanhã às 09h.</div></div></div>
+</div>
+</section>
+
+<section class="page-section" id="page-chat">
+<div id="chatListView">
+<div class="mb-3"><h1 class="page-title">Chat</h1><p class="page-subtitle mb-0">Conversas em tempo real · Responder · Reagir · Editar · Eliminar · Reencaminhar · Offline</p></div>
+<div class="msg-list" id="chatContactList">
+<!-- filled by JS -->
+</div></div>
+<div class="chat-window" id="chatWindow">
+<div class="chat-header">
+<button class="back-btn" onclick="closeChat()"><i class="bi bi-arrow-left"></i></button>
+<div class="msg-avatar" id="chatAvatar" style="width:36px;height:36px;font-size:12px">CO</div>
+<div style="flex:1"><div class="msg-name" id="chatName">Centro</div><div style="font-size:11px;color:var(--text-muted)" id="chatStatus">Online</div></div>
+</div>
+<div class="chat-messages" id="chatMessages"></div>
+<div class="chat-reply-bar" id="chatReplyBar"><div class="reply-preview" id="replyPreviewText"></div><button class="reply-cancel" onclick="cancelReply()"><i class="bi bi-x-lg"></i></button></div>
+<div class="chat-input-area">
+<textarea id="chatInput" rows="1" placeholder="Escreva uma mensagem..." onkeydown="handleChatKey(event)" oninput="autoResizeChat(this)"></textarea>
+<button class="chat-send-btn" onclick="sendChatMsg()" title="Enviar"><i class="bi bi-send-fill"></i></button>
+</div>
+</div>
+<!-- Forward modal -->
+<div class="fwd-modal-backdrop" id="fwdModal" onclick="if(event.target===this)closeForward()">
+<div class="fwd-modal">
+<h3><i class="bi bi-forward"></i> Reencaminhar para</h3>
+<div id="fwdContactList"></div>
+<button class="btn btn-fc-outline btn-fc-sm mt-2 w-100" onclick="closeForward()">Cancelar</button>
+</div>
+</div>
+</section>
+
+<section class="page-section" id="page-sync">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><div><h1 class="page-title">Sync Manager</h1><p class="page-subtitle mb-0">Dados offline</p></div><button class="btn btn-fc btn-fc-sm" id="btnForceSync" onclick="forceSync()"><i class="bi bi-arrow-repeat"></i> Sincronizar</button></div>
+<div class="stat-grid mb-4">
+<div class="stat-card yellow"><div class="stat-icon"><i class="bi bi-hourglass-split"></i></div><div class="stat-value" id="syncPendingCount">02</div><div class="stat-label">Na Fila</div></div>
+<div class="stat-card green"><div class="stat-icon"><i class="bi bi-check2-all"></i></div><div class="stat-value">47</div><div class="stat-label">Sincronizados</div></div>
+</div>
+<div class="fc-card"><div class="fc-card-header"><div class="fc-card-title"><i class="bi bi-list-ul"></i> Fila</div></div><div id="syncQueue"><div class="sync-item"><div class="sync-icon pending"><i class="bi bi-file-earmark-text"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:600">Avaliação — Cangandala</div><div style="font-size:11px;color:var(--text-muted)">Offline há 2h</div></div><span class="task-status pending">Pendente</span></div></div></div>
+</section>
+
+<section class="page-section" id="page-analytics">
+<div class="mb-3"><h1 class="page-title">Field Analytics</h1><p class="page-subtitle mb-0">Indicadores</p></div>
+<div class="stat-grid">
+<div class="stat-card green"><div class="stat-icon"><i class="bi bi-check2-circle"></i></div><div class="stat-value">23</div><div class="stat-label">Concluídas</div></div>
+<div class="stat-card cyan"><div class="stat-icon"><i class="bi bi-arrow-clockwise"></i></div><div class="stat-value">03</div><div class="stat-label">Em Andamento</div></div>
+<div class="stat-card blue"><div class="stat-icon"><i class="bi bi-file-earmark-check"></i></div><div class="stat-value">18</div><div class="stat-label">Relatórios</div></div>
+<div class="stat-card red"><div class="stat-icon"><i class="bi bi-exclamation-circle"></i></div><div class="stat-value">07</div><div class="stat-label">Ocorrências</div></div>
+</div>
+</section>
+
+<section class="page-section" id="page-profile">
+<div class="profile-header"><div class="profile-avatar-lg" id="profileAvatarLg">JM</div><h2 style="font-size:20px;font-weight:700;margin-bottom:4px" id="profileDisplayName">João Mendes</h2><p style="color:var(--text-muted);font-size:13px;margin-bottom:8px" id="profileDisplayRole">Técnico de Campo · Equipa Alpha</p><span class="area-badge"><i class="bi bi-geo-alt-fill"></i> <span id="profileDisplayArea">Malanje, Angola</span></span></div>
+<div class="fc-card mb-3"><div class="fc-card-header"><div class="fc-card-title"><i class="bi bi-pencil-square"></i> Editar Perfil</div><button class="btn btn-fc btn-fc-sm" onclick="saveProfile()"><i class="bi bi-check-lg"></i> Guardar</button></div>
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label">Nome</label><input type="text" class="form-control" id="pfName"/></div>
+<div class="col-md-6"><label class="form-label">Iniciais</label><input type="text" class="form-control" id="pfInitials" maxlength="3"/></div>
+<div class="col-md-6"><label class="form-label">Função</label><input type="text" class="form-control" id="pfRole"/></div>
+<div class="col-md-6"><label class="form-label">Equipa</label><input type="text" class="form-control" id="pfTeam"/></div>
+<div class="col-md-6"><label class="form-label">ID</label><input type="text" class="form-control" id="pfId"/></div>
+<div class="col-md-6"><label class="form-label">Supervisor</label><input type="text" class="form-control" id="pfSupervisor"/></div>
+<div class="col-md-6"><label class="form-label">Telefone</label><input type="text" class="form-control" id="pfPhone"/></div>
+<div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" id="pfEmail"/></div>
+<div class="col-md-6"><label class="form-label">Província</label><input type="text" class="form-control" id="pfArea"/></div>
+<div class="col-md-6"><label class="form-label">Município</label><input type="text" class="form-control" id="pfMunicipio"/></div>
+<div class="col-12"><label class="form-label">Notas</label><textarea class="form-control" id="pfNotes" rows="2"></textarea></div>
+</div></div>
+</section>
+</main>
+
+<nav class="fc-bottom-nav">
+<button class="bottom-nav-item active" data-page="home"><i class="bi bi-house-door"></i><span>Início</span></button>
+<button class="bottom-nav-item" data-page="tasks"><i class="bi bi-list-check"></i><span>Tarefas</span><span class="nav-badge" id="navBadgeTasks">8</span></button>
+<button class="bottom-nav-item" data-page="map"><i class="bi bi-map"></i><span>Mapa</span></button>
+<button class="bottom-nav-item" data-page="chat"><i class="bi bi-chat-dots"></i><span>Chat</span><span class="nav-badge">4</span></button>
+<button class="bottom-nav-item" data-page="profile"><i class="bi bi-person"></i><span>Perfil</span></button>
+</nav>
+<div class="fc-toast" id="toast"><i class="bi bi-check-circle-fill" style="color:var(--green)"></i><span id="toastMsg">OK</span></div>
+
+<div class="modal fade" id="modalNewTask" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="background:var(--navy-card);border:1px solid var(--border);border-radius:14px"><div class="modal-header border-0"><h5 class="modal-title" style="font-size:16px;font-weight:600">Nova Tarefa</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Título</label><input type="text" class="form-control" id="ntTitle"/></div><div class="mb-3"><label class="form-label">Prioridade</label><select class="form-select" id="ntPriority"><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option></select></div><div class="mb-3"><label class="form-label">Localização</label><input type="text" class="form-control" id="ntLocation"/></div></div><div class="modal-footer border-0"><button type="button" class="btn btn-fc-outline" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-fc" onclick="createTask()">Criar</button></div></div></div></div>
+<div class="modal fade" id="modalNewActivity" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="background:var(--navy-card);border:1px solid var(--border);border-radius:14px"><div class="modal-header border-0"><h5 class="modal-title" style="font-size:16px;font-weight:600">Nova Entrada</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Título</label><input type="text" class="form-control" id="naTitle"/></div><div class="mb-3"><label class="form-label">Descrição</label><textarea class="form-control" id="naDesc" rows="3"></textarea></div></div><div class="modal-footer border-0"><button type="button" class="btn btn-fc-outline" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-fc" onclick="addActivity()">Guardar</button></div></div></div></div>
+<div class="modal fade" id="modalNewMsg" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content" style="background:var(--navy-card);border:1px solid var(--border);border-radius:14px"><div class="modal-header border-0"><h5 class="modal-title" style="font-size:16px;font-weight:600">Nova Mensagem</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Destinatário</label><select class="form-select" id="nmTo"><option>Centro de Operações</option><option>Equipa Alpha</option><option>Maria Santos</option></select></div><div class="mb-3"><label class="form-label">Mensagem</label><textarea class="form-control" id="nmBody" rows="4"></textarea></div></div><div class="modal-footer border-0"><button type="button" class="btn btn-fc-outline" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-fc" onclick="sendMessage()">Enviar</button></div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+  <script src="../js/Documentation/form.js"></script>
+</body>
+</html>

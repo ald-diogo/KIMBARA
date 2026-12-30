@@ -1,0 +1,36 @@
+:root{
+    --deep:#12383A;
+    --gold:#D9A21B;
+    --red:#B23A2B;
+    --ink:#16282A;
+    --mist:#EEF2F1;
+    --bs-body-font-family:'Times New Roman', Times, serif !important;
+    --bs-body-color:#16282A
+    }
+body{
+ background:var(--mist);
+  background-image: 
+        linear-gradient(rgba(26, 26, 26, 0.75), rgba(92, 46, 0, 0.8)),
+        url('../../images/assets/services/invite.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+ }
+h1,h2,h3,h4,h5,.brand{font-family:'Times New Roman', Times, serif !important;letter-spacing:-.01em}
+.nav-k{background:var(--deep)}
+.btn-k{background:var(--deep);color:#fff;border:0}.btn-k:hover,.btn-k:focus{background:#0b2527;color:#fff}
+.btn-gold{background:var(--gold);color:#2a1d00;border:0;font-weight:600}.btn-gold:hover{background:#c4911a;color:#2a1d00}
+.panel{background:#fff;border:1px solid #d6dfde;border-radius:6px}
+.ticket{background:var(--deep);color:#fff;border-radius:10px;padding:1.5rem}
+.ticket .cut{border-top:2px dashed rgba(255,255,255,.3);margin:1.25rem -1.5rem;position:relative}
+.ticket .cut:before,.ticket .cut:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--mist)}
+.ticket .cut:before{left:-10px}.ticket .cut:after{right:-10px}
+.ticket .form-control{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;font-family:ui-monospace,monospace;font-size:.85rem}
+.sh{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .75rem;border-radius:4px;color:#fff;text-decoration:none;font-size:.85rem;background:rgba(255,255,255,.12);border:0}
+.sh:hover{background:rgba(255,255,255,.25);color:#fff}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--gold);color:var(--deep);display:grid;place-items:center;font:700 1.2rem 'Bricolage Grotesque'}
+.chip{border:1px solid #c5d1cf;background:#fff;border-radius:20px;padding:.2rem .8rem;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.stripe{height:5px;background:linear-gradient(90deg,var(--red) 0 33%,#000 33% 66%,var(--gold) 66%)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

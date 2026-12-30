@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KIMBARA — MODERADOR</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="../css/dashboards/dashboard-moderador.css" /> 
+  
+  
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <a href="../public/validator/login.html">
+            <img src="../images/assets/citizen/kimbara-logo-rbg.png"
+             class="logo-rbg"/>
+        </a>
+    <p data-i18n="logo_sub">Moderador de Conteúdos</p>
+  </div>
+  <!-- Avatar do utilizador logo abaixo do logótipo -->
+  <div class="sidebar-user">
+    <img id="sidebarAvatar" src="https://ui-avatars.com/api/?name=Moderador&background=2563eb&color=fff" alt="Avatar">
+    <div class="u-name" id="sidebarUserName">Moderador</div>
+    <div class="u-role" data-i18n="role_moderador">Moderador</div>
+  </div>
+    <div class="profile-box">
+        <button onclick="openProfileModal()">
+        <i class="fa-solid fa-user-gear">
+        </i><span data-i18n="menu_perfil">Perfil</span>
+        </button>
+  </div>
+  <nav class="nav flex-column" id="sideNav">
+    <a class="nav-link active" data-tab="painel"><i class="fa-solid fa-gauge-high"></i><span data-i18n="nav_painel">Painel de moderação</span></a>
+    <a class="nav-link" data-tab="fila"><i class="fa-solid fa-list-check"></i><span data-i18n="nav_fila">Fila de revisão</span><span class="badge bg-danger" id="badgeFila">6</span></a>
+    <a class="nav-link" data-tab="sinalizadas"><i class="fa-solid fa-flag"></i><span data-i18n="nav_sinalizadas">Comunicações sinalizadas</span></a>
+    <a class="nav-link" data-tab="suspeitos"><i class="fa-solid fa-triangle-exclamation"></i><span data-i18n="nav_suspeitos">Conteúdos suspeitos</span></a>
+    <a class="nav-link" data-tab="duplicados"><i class="fa-solid fa-clone"></i><span data-i18n="nav_duplicados">Duplicados</span></a>
+    <a class="nav-link" data-tab="denuncias"><i class="fa-solid fa-bullhorn"></i><span data-i18n="nav_denuncias">Denúncias</span></a>
+    <a class="nav-link" data-tab="historico"><i class="fa-solid fa-clock-rotate-left"></i><span data-i18n="nav_historico">Histórico de decisões</span></a>
+    <a class="nav-link" data-tab="relatorios"><i class="fa-solid fa-chart-pie"></i><span data-i18n="nav_relatorios">Relatórios</span></a>
+    <a class="nav-link" data-tab="regras"><i class="fa-solid fa-book"></i><span data-i18n="nav_regras">Regras de moderação</span></a>
+    <a class="nav-link" data-tab="provincias"><i class="fa-solid fa-map-location-dot"></i><span data-i18n="nav_provincias">Províncias e Municípios</span></a>
+  </nav>
+  
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<!-- MAIN -->
+<main class="main-content" id="mainContent">
+  <!-- TOPBAR -->
+  <div class="topbar glass-panel">
+    <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+    <button class="theme-toggle" id="collapseBtn" title="Compactar sidebar"><i class="fa-solid fa-angles-left"></i></button>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="globalSearch" placeholder="Pesquisar no módulo..." data-i18n-ph="search_ph">
+    </div>
+    <div class="top-actions">
+      <button class="theme-toggle" 
+              id="centralFaceBtn" 
+              title="Ir para Central Face" 
+              onclick="window.location.href='../public/citizen/central-face.html'">
+          <i class="fa-solid fa-user-shield"></i>
+        </button>
+      <span class="conn-status" id="connStatus"><span class="conn-dot" id="connDot"></span><span id="connText" data-i18n="conn_online">Ligado ao núcleo KIMBARA</span></span>
+      <select class="lang-selector" id="langSelect" title="Idioma">
+        <option value="pt">🇦🇴 Português</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="kmb">🇦🇴 Kimbundu</option>
+        <option value="umb">🇦🇴 Umbundu</option>
+        <option value="tch">🇦🇴 Tchokwe</option>
+      </select>
+      <button class="theme-toggle" id="themeBtn"><i class="fa-solid fa-moon"></i></button>
+      <button class="notification-icon" id="notifBtn"><i class="fa-solid fa-bell"></i><span class="notification-badge" id="notifBadge">3</span></button>
+      <img class="user-avatar" id="topAvatar" src="https://ui-avatars.com/api/?name=Moderador&background=2563eb&color=fff" onclick="openProfileModal()" alt="Avatar">
+    </div>
+  </div>
+  <!-- HERO -->
+  <div class="hero-text mb-3">
+    <h1 id="greeting">Boa tarde, Moderador.</h1>
+    <p data-i18n="hero_sub">Bem-vindo ao KIMBARA — valide, sinalize, corrija a qualidade e encaminhe casos que exigem análise.</p>
+  </div>
+  <!-- ================= PAINEL ================= -->
+  <section class="tab-pane active" id="tab-painel">
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-4 col-lg-2"><div class="stat-card blue"><i class="fa-solid fa-hourglass-half stat-icon"></i><div class="stat-info"><h4>6</h4><p data-i18n="card_pendentes">Pendentes de revisão</p></div></div></div>
+      <div class="col-6 col-md-4 col-lg-2"><div class="stat-card orange"><i class="fa-solid fa-magnifying-glass-chart stat-icon"></i><div class="stat-info"><h4>4</h4><p data-i18n="card_analise">Em análise</p></div></div></div>
+      <div class="col-6 col-md-4 col-lg-2"><div class="stat-card green"><i class="fa-solid fa-circle-check stat-icon"></i><div class="stat-info"><h4>12</h4><p data-i18n="card_validados">Validados</p></div></div></div>
+      <div class="col-6 col-md-4 col-lg-2"><div class="stat-card red"><i class="fa-solid fa-circle-xmark stat-icon"></i><div class="stat-info"><h4>3</h4><p data-i18n="card_rejeitados">Rejeitados</p></div></div></div>
+      <div class="col-6 col-md-4 col-lg-2"><div class="stat-card purple"><i class="fa-solid fa-share-nodes stat-icon"></i><div class="stat-info"><h4>5</h4><p data-i18n="card_encaminhados">Encaminhados</p></div></div></div>
+      <div class="col-6 col-md-4 col-lg-2"><div class="stat-card cyan"><i class="fa-solid fa-arrows-rotate stat-icon"></i><div class="stat-info"><h4>2</h4><p data-i18n="card_aguarda">Aguardam revisão adicional</p></div></div></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="glass-panel p-3">
+          <h5 class="mb-2"><i class="fa-solid fa-list-check me-2"></i><span data-i18n="fila_titulo">Fila de revisão</span></h5>
+          <div class="table-responsive">
+            <table class="review-table">
+              <thead><tr>
+                <th data-i18n="col_ref">Referência</th><th data-i18n="col_tipo">Tipo</th><th data-i18n="col_data">Data</th>
+                <th data-i18n="col_motivo">Motivo</th><th data-i18n="col_estado">Estado</th><th data-i18n="col_resp">Responsável</th><th></th>
+              </tr></thead>
+              <tbody id="filaBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="glass-panel nexa-panel mb-3">
+          <div class="nexa-header">
+            <img class="nexa-avatar" id="nexaAvatarSmall" src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA-NEXA&backgroundColor=3b82f6" alt="NEXA">
+            <div><strong>NEXA</strong><div class="nexa-status"><span class="nexa-dot" id="nexaDotSmall"></span><span id="nexaStatusSmall" data-i18n="nexa_disponivel">Disponível</span></div></div>
+          </div>
+          <p style="font-size:0.85rem;" data-i18n="nexa_intro">Assistente de moderação. Pode resumir motivos, identificar campos em falta, comparar duplicados e explicar regras.</p>
+          <div class="nexa-footer" data-i18n="nexa_note">A NEXA não rejeita automaticamente casos de assistência. Casos relevantes são revistos por uma pessoa.</div>
+        </div>
+        <div class="glass-panel tips-panel p-3">
+          <h6><i class="fa-solid fa-lightbulb me-1 text-warning"></i><span data-i18n="tips_titulo">Boas práticas</span></h6>
+          <ul>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="tip1">Valide apenas com fundamento registado.</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="tip2">Preserve a rastreabilidade do conteúdo original.</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="tip3">Encaminhe casos que exijam análise superior.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= FILA ================= -->
+  <section class="tab-pane" id="tab-fila">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-list-check me-2"></i><span data-i18n="fila_titulo">Fila de revisão</span></h5>
+      <div class="table-responsive">
+        <table class="review-table">
+          <thead><tr>
+            <th data-i18n="col_ref">Referência</th><th data-i18n="col_tipo">Tipo</th><th data-i18n="col_data">Data</th>
+            <th data-i18n="col_motivo">Motivo</th><th data-i18n="col_estado">Estado</th><th data-i18n="col_resp">Responsável</th><th></th>
+          </tr></thead>
+          <tbody id="filaBody2"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <!-- ================= SINALIZADAS ================= -->
+  <section class="tab-pane" id="tab-sinalizadas">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-flag me-2"></i><span data-i18n="nav_sinalizadas">Comunicações sinalizadas</span></h5>
+      <div id="sinalizadasList"></div>
+    </div>
+  </section>
+  <!-- ================= SUSPEITOS ================= -->
+  <section class="tab-pane" id="tab-suspeitos">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i><span data-i18n="nav_suspeitos">Conteúdos suspeitos</span></h5>
+      <div id="suspeitosList"></div>
+    </div>
+  </section>
+  <!-- ================= DUPLICADOS ================= -->
+  <section class="tab-pane" id="tab-duplicados">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-clone me-2"></i><span data-i18n="nav_duplicados">Duplicados</span></h5>
+      <div id="duplicadosList"></div>
+    </div>
+  </section>
+  <!-- ================= DENUNCIAS ================= -->
+  <section class="tab-pane" id="tab-denuncias">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-bullhorn me-2"></i><span data-i18n="nav_denuncias">Denúncias</span></h5>
+      <div id="denunciasList"></div>
+    </div>
+  </section>
+  <!-- ================= HISTORICO ================= -->
+  <section class="tab-pane" id="tab-historico">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-clock-rotate-left me-2"></i><span data-i18n="nav_historico">Histórico de decisões</span></h5>
+      <div id="historicoList"></div>
+    </div>
+  </section>
+  <!-- ================= RELATORIOS ================= -->
+  <section class="tab-pane" id="tab-relatorios">
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="glass-panel p-3">
+          <h6><i class="fa-solid fa-chart-pie me-2"></i><span data-i18n="rel_radar1">Distribuição por Estado</span></h6>
+          <div class="chart-box"><canvas id="radarEstado"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="glass-panel p-3">
+          <h6><i class="fa-solid fa-chart-pie me-2"></i><span data-i18n="rel_radar2">Qualidade da Moderação</span></h6>
+          <div class="chart-box"><canvas id="radarQualidade"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="glass-panel p-3">
+          <h6><i class="fa-solid fa-chart-pie me-2"></i><span data-i18n="rel_radar3">Distribuição por Província</span></h6>
+          <div class="chart-box"><canvas id="radarProvincia"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="glass-panel p-3">
+          <h6><i class="fa-solid fa-chart-pie me-2"></i><span data-i18n="rel_radar4">Tempo de Resolução</span></h6>
+          <div class="chart-box"><canvas id="radarTempo"></canvas></div>
+        </div>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary" onclick="resetCharts()"><i class="fa-solid fa-rotate me-1"></i><span data-i18n="reset_charts">Reinicializar Dados Simulados</span></button>
+      </div>
+    </div>
+  </section>
+  <!-- ================= REGRAS ================= -->
+  <section class="tab-pane" id="tab-regras">
+    <div class="glass-panel p-3">
+      <h5 class="mb-2"><i class="fa-solid fa-book me-2"></i><span data-i18n="nav_regras">Regras de moderação</span></h5>
+      <div id="regrasList"></div>
+    </div>
+  </section>
+  <!-- ================= PROVINCIAS ================= -->
+  <section class="tab-pane" id="tab-provincias">
+    <div class="row g-3">
+      <div class="col-lg-4">
+        <div class="glass-panel p-3">
+          <h6><i class="fa-solid fa-map-location-dot me-2"></i><span data-i18n="prov_titulo">Províncias de Angola</span></h6>
+          <div class="provincia-list" id="provinciaList"></div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="glass-panel p-3">
+          <div id="map"></div>
+          <div class="mt-2" id="mapInfo" style="font-size:0.85rem;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>
+      <i class="fa-solid fa-shield-halved me-1"></i> 
+        <a data-i18n="footer_privacy"
+           onclick="window.location.href='../public/citizen/privacy.html'">
+            Privacidade e Proteção de Dados
+        </a> |
+      <i class="fa-solid fa-file-contract me-1"></i> 
+        <a data-i18n="footer_terms" 
+           onclick="window.location.href='../public/citizen/term.html'">
+            Termos de Utilização
+        </a> |
+      <i class="fa-regular fa-comment-dots me-1"></i> 
+        <a data-i18n="footer_contact" 
+           onclick="window.location.href='../public/citizen/contact-us.html'">
+            Fale Connosco
+        </a>
+    </div>
+    <div>© 2025 KIMBARA</div>
+  </div>
+</main>
+<!-- FAB CHAT -->
+<button class="fab-chat" id="fabChat" data-bs-toggle="modal" data-bs-target="#chatModal"><i class="fa-solid fa-comment-dots"></i></button>
+<!-- CHAT MODAL -->
+<div class="modal fade" id="chatModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <img class="nexa-avatar" id="nexaAvatarModal" src="https://api.dicebear.com/7.x/bottts/svg?seed=KIMBARA-NEXA&backgroundColor=3b82f6" alt="NEXA">
+          <div><strong>NEXA</strong><div class="nexa-status"><span class="nexa-dot" id="nexaDotModal"></span><span id="nexaStatusModal" data-i18n="nexa_disponivel">Disponível</span></div></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex gap-2 mb-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-primary" onclick="toggleVoice()"><i class="fa-solid fa-volume-high"></i> <span data-i18n="voice_toggle">Voz</span></button>
+          <select class="form-select form-select-sm" style="width:auto" id="voiceRate"><option value="0.8">0.8x</option><option value="1" selected>1x</option><option value="1.2">1.2x</option></select>
+          <select class="form-select form-select-sm" style="width:auto" id="voiceVolume"><option value="0.5">50%</option><option value="1" selected>100%</option></select>
+          <select class="form-select form-select-sm" style="width:auto" id="responseMode"><option value="text" data-i18n="mode_text">Texto</option><option value="audio" data-i18n="mode_audio">Áudio</option></select>
+        </div>
+        <div id="chatBody"></div>
+        <div class="d-flex gap-2 mt-2">
+          <input type="text" class="form-control" id="chatInput" placeholder="Escreva..." data-i18n-ph="chat_ph">
+          <button class="btn btn-primary" id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+          <button class="btn btn-outline-danger" id="micBtn"><i class="fa-solid fa-microphone"></i></button>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between align-items-center">
+          <strong data-i18n="nexa_gallery">Galeria de Avatares da NEXA</strong>
+          <label class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-upload"></i> <span data-i18n="upload_avatar">Carregar</span><input type="file" accept="image/*" hidden id="nexaUpload"></label>
+        </div>
+        <div class="avatar-gallery mt-2" id="nexaGallery"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- PROFILE MODAL -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" data-i18n="profile_title">Perfil</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img id="profilePreview" src="https://ui-avatars.com/api/?name=Moderador&background=2563eb&color=fff" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #3b82f6;">
+        </div>
+        <div class="mb-2">
+          <label class="form-label" data-i18n="profile_name">Nome</label>
+          <input class="form-control" id="profileName" value="Moderador">
+        </div>
+        <div class="mb-2">
+          <strong data-i18n="profile_gallery">Galeria</strong>
+          <div class="avatar-gallery mt-1" id="userGallery"></div>
+        </div>
+        <div class="mb-2">
+          <label class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-upload"></i> <span data-i18n="upload_avatar">Carregar</span>
+              <input type="file" accept="image/*" hidden id="userUpload"></label>
+          <button class="btn btn-sm btn-outline-danger" onclick="removeAvatar()"><i class="fa-solid fa-trash"></i> <span data-i18n="remove_avatar">Remover</span></button>
+        </div>
+        <hr>
+        <div class="profile-submenu-item"
+             onclick="window.location.href='../public/validator/change-password.html'">
+            <i class="fa-solid fa-key"></i>
+            <span data-i18n="change_password">Alterar senha</span>
+          </div>
+        <div class="profile-submenu-item" 
+             onclick="window.location.href='../public/validator/logout.html'">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span data-i18n="logout">Terminar sessão</span>
+          </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger" 
+                data-bs-dismiss="modal" 
+                data-i18n="cancel">
+            Cancelar
+          </button>
+        <button class="btn btn-success" 
+                onclick="saveProfile()" 
+                data-i18n="save">
+            Guardar <i class="fa-solid fa-save"></i>
+          </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- NOTIF MODAL -->
+<div class="modal fade" id="notifModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" data-i18n="notifications">Notificações</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="notifList"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Botão para descarregar Word (podes clicar em qualquer altura) -->
+<!--
+<div style="position:fixed;bottom:90px;right:22px;z-index:1051;">
+  <button onclick="downloadWord()" class="btn btn-success btn-sm"><i class="fa-solid fa-file-word me-1"></i>Descarregar Word</button>
+</div>
+-->
+  
+  <script src="../js/dashboards/dashboard-moderador.js"></script>
+</body>
+</html>

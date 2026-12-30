@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMBARA | SECURITY INTELLIGENCE</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="../../css/services/security.css" /> 
+  
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="header">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <button class="icon-btn menu-toggle" id="menuToggle" title="Menu"><i class="fas fa-bars"></i></button>
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+      <div>
+        <div>KIMBARA</div>
+        <div style="font-size:.7rem;font-weight:400;color:var(--text-secondary);letter-spacing:1px;">
+          SECURITY INTELLIGENCE
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="search-box">
+      <i class="fas fa-search" style="color:var(--text-secondary);margin-right:8px;"></i>
+      <input type="text" id="globalSearch" data-i18n-placeholder="search_placeholder"
+             placeholder="Pesquisar ocorrências, postos..." />
+    </div>
+    <div style="position:relative;">
+      <button class="icon-btn" id="notifBtn" title="Notificações">
+        <i class="fas fa-bell"></i>
+        <span class="badge" id="notifBadge">3</span>
+      </button>
+      <div class="dropdown" id="notifDropdown">
+        <div class="notif-item unread" data-i18n-html="notif1">
+          <strong>Nova ocorrência</strong><br>
+          <small>Iluminação pública — Viana, Luanda · há 12 min</small>
+        </div>
+        <div class="notif-item unread" data-i18n-html="notif2">
+          <strong>Esquadra actualizada</strong><br>
+          <small>8.ª Esquadra Mapunda (Huíla) verificada · há 1h</small>
+        </div>
+        <div class="notif-item" data-i18n-html="notif3">
+          <strong>Relatório mensal</strong><br>
+          <small>Análise territorial de Novembro disponível</small>
+        </div>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="Configurações"><i class="fas fa-cog"></i></button>
+    <select class="lang-select" id="langSelect" title="Idioma">
+      <option value="pt">PT</option>
+      <option value="en">EN</option>
+    </select>
+    <button class="icon-btn theme-toggle" id="themeToggle" title="Tema">
+      <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+    <button class="icon-btn" title="Perfil"><i class="fas fa-user"></i></button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <h3 data-i18n="filters_title">Filtros Territoriais</h3>
+
+    <div class="filter-group">
+      <label data-i18n="country">País</label>
+      <select id="filterPais" disabled><option>Angola</option></select>
+    </div>
+
+    <div class="filter-group">
+      <label data-i18n="province">Província</label>
+      <select id="filterProvincia">
+        <option value="" data-i18n="all_provinces">Todas as províncias</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label data-i18n="municipality">Município</label>
+      <select id="filterMunicipio" disabled>
+        <option value="" data-i18n="select_municipality">Seleccionar município</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label data-i18n="category">Categoria de ocorrência</label>
+      <select id="filterCategoria">
+        <option value="" data-i18n="all_categories">Todas</option>
+        <option value="criminalidade" data-i18n="cat_criminalidade">Criminalidade e segurança pública</option>
+        <option value="violencia" data-i18n="cat_violencia">Violência e protecção</option>
+        <option value="rodoviaria" data-i18n="cat_rodoviaria">Segurança rodoviária</option>
+        <option value="urbana" data-i18n="cat_urbana">Segurança urbana</option>
+        <option value="social" data-i18n="cat_social">Protecção social</option>
+        <option value="civil" data-i18n="cat_civil">Protecção civil</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label data-i18n="period">Período</label>
+      <select id="filterPeriodo">
+        <option value="30" data-i18n="period_30">Últimos 30 dias</option>
+        <option value="90" data-i18n="period_90">Últimos 90 dias</option>
+        <option value="365" data-i18n="period_365">Último ano</option>
+        <option value="all" data-i18n="period_all">Todo o histórico</option>
+      </select>
+    </div>
+
+    <hr style="border-color:var(--border);margin:1.5rem 0;">
+    <h3 data-i18n="map_layers">Camadas do Mapa</h3>
+    <div class="layer-toggles">
+      <label class="layer-item"><input type="checkbox" id="layerPolice" checked> <span data-i18n="layer_police">Postos policiais</span></label>
+      <label class="layer-item"><input type="checkbox" id="layerFire" checked> <span data-i18n="layer_fire">Bombeiros</span></label>
+      <label class="layer-item"><input type="checkbox" id="layerHospital" checked> <span data-i18n="layer_hospital">Emergência médica</span></label>
+      <label class="layer-item"><input type="checkbox" id="layerIncidents" checked> <span data-i18n="layer_incidents">Ocorrências</span></label>
+      <label class="layer-item"><input type="checkbox" id="layerDensity"> <span data-i18n="layer_density">Incidência territorial</span></label>
+      <label class="layer-item"><input type="checkbox" id="layerLight"> <span data-i18n="layer_light">Iluminação pública</span></label>
+      <label class="layer-item"><input type="checkbox" id="layerCommunity"> <span data-i18n="layer_community">Protecção comunitária</span></label>
+    </div>
+
+    <hr style="border-color:var(--border);margin:1.5rem 0;">
+    <button class="btn btn-primary" style="width:100%;" id="btnReport">
+      <i class="fas fa-plus"></i> <span data-i18n="btn_report">Registar ocorrência</span>
+    </button>
+    <button class="btn btn-outline-secondary" 
+            style="width:100%;margin-top:10px;" 
+            id="btnReportTerritorial">
+      <i class="fas fa-file-alt"></i> 
+        <span data-i18n="btn_territorial">Relatório territorial</span>
+    </button>
+  </aside>
+
+  <!-- ================= CONTENT ================= -->
+  <main class="content">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-label" data-i18n="kpi_occurrences">Ocorrências registadas</div>
+        <div class="kpi-value" id="kpiOcorrencias">0</div>
+        <div class="kpi-trend trend-up"><i class="fas fa-arrow-up"></i> <span data-i18n="kpi_occ_trend">8% vs mês anterior</span></div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label" data-i18n="kpi_areas">Áreas com incidência</div>
+        <div class="kpi-value" id="kpiAreas">0</div>
+        <div class="kpi-trend trend-down"><i class="fas fa-arrow-down"></i> <span data-i18n="kpi_areas_trend">3 áreas menos</span></div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label" data-i18n="kpi_posts">Postos de protecção</div>
+        <div class="kpi-value" id="kpiPostos">0</div>
+        <div class="kpi-trend trend-up"><i class="fas fa-arrow-up"></i> <span data-i18n="kpi_posts_trend">+12 novas unidades</span></div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-label" data-i18n="kpi_emergency">Serviços de emergência</div>
+        <div class="kpi-value" id="kpiEmergencia">0</div>
+        <div class="kpi-trend" data-i18n="kpi_emergency_trend">Cobertura em 18 províncias</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label" data-i18n="kpi_lighting">Necessidades de iluminação</div>
+        <div class="kpi-value" id="kpiIluminacao">0</div>
+        <div class="kpi-trend trend-up"><i class="fas fa-arrow-up"></i> <span data-i18n="kpi_lighting_trend">14 novas comunicações</span></div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label" data-i18n="kpi_followed">Ocorrências acompanhadas</div>
+        <div class="kpi-value" id="kpiAcompanhadas">0</div>
+        <div class="kpi-trend" data-i18n="kpi_followed_trend">Taxa de resolução 68%</div>
+      </div>
+    </div>
+
+    <!-- MAPA + ANALYTICS -->
+    <div class="grid-2">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">
+            <i class="fas fa-map-marked-alt" style="color:var(--accent);"></i>
+            <span data-i18n="map_title">Security GIS — Inteligência Territorial</span>
+          </div>
+          <div>
+            <button class="btn btn-sm btn-outline-primary" id="btnResetMap">
+              <i class="fas fa-home"></i> <span data-i18n="btn_angola">Angola</span>
+            </button>
+          </div>
+        </div>
+        <div id="map"></div>
+        <p style="margin-top:10px;font-size:.85rem;color:var(--text-secondary);" data-i18n="map_note">
+          <i class="fas fa-info-circle"></i> Dados públicos agregados com atraso temporal. Posições exactas de vítimas e operações sensíveis não são exibidas.
+        </p>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title" data-i18n="analytics_title">Análise por categoria</div>
+        </div>
+        <div class="chart-container"><canvas id="chartCategoria"></canvas></div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO TEMPORAL + CARROSSEL -->
+    <div class="grid-2">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title" data-i18n="trend_title">Evolução temporal</div>
+        </div>
+        <div class="chart-container"><canvas id="chartTempo"></canvas></div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title" data-i18n="carousel_title">Destaques territoriais</div>
+        </div>
+        <div class="carousel" id="carousel">
+          <div class="carousel-track" id="carouselTrack">
+            <div class="carousel-slide">
+              <div style="text-align:center;padding:2rem;">
+                <i class="fas fa-shield-halved" style="font-size:3rem;color:var(--accent);"></i>
+                <h3 style="margin-top:1rem;" data-i18n="slide1_title">Operação Kimbara</h3>
+                <p data-i18n="slide1_text">Reforço do patrulhamento em zonas de maior incidência.</p>
+              </div>
+            </div>
+            <div class="carousel-slide">
+              <div style="text-align:center;padding:2rem;">
+                <i class="fas fa-lightbulb" style="font-size:3rem;color:var(--warning);"></i>
+                <h3 style="margin-top:1rem;" data-i18n="slide2_title">Iluminação pública</h3>
+                <p data-i18n="slide2_text">89 novas necessidades comunicadas nas últimas semanas.</p>
+              </div>
+            </div>
+            <div class="carousel-slide">
+              <div style="text-align:center;padding:2rem;">
+                <i class="fas fa-people-group" style="font-size:3rem;color:var(--success);"></i>
+                <h3 style="margin-top:1rem;" data-i18n="slide3_title">Protecção comunitária</h3>
+                <p data-i18n="slide3_text">Redes locais activas em 18 províncias.</p>
+              </div>
+            </div>
+          </div>
+          <button class="carousel-btn prev" id="carouselPrev"><i class="fas fa-chevron-left"></i></button>
+          <button class="carousel-btn next" id="carouselNext"><i class="fas fa-chevron-right"></i></button>
+          <div class="carousel-dots" id="carouselDots"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABELA DE OCORRÊNCIAS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title" data-i18n="table_title">Ocorrências recentes</div>
+        <span style="font-size:.85rem;color:var(--text-secondary);" id="tableCount"></span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_id">ID</th>
+              <th data-i18n="th_type">Tipo</th>
+              <th data-i18n="th_location">Localização</th>
+              <th data-i18n="th_date">Data</th>
+              <th data-i18n="th_status">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="occurrencesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SUGESTÕES -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title" data-i18n="suggestions_title">Sugestões de melhoria</div>
+      </div>
+      <div class="suggestion-card">
+        <h4><i class="fas fa-lightbulb" style="color:var(--warning);"></i> <span data-i18n="sug1_title">Reforçar iluminação em Viana</span></h4>
+        <p data-i18n="sug1_text">Foram comunicadas 14 novas necessidades de iluminação na província de Luanda, concentradas no município de Viana.</p>
+      </div>
+      <div class="suggestion-card">
+        <h4><i class="fas fa-shield-halved" style="color:var(--accent);"></i> <span data-i18n="sug2_title">Actualizar dados da 8.ª Esquadra</span></h4>
+        <p data-i18n="sug2_text">A esquadra de Mapunda (Huíla) foi verificada recentemente; recomenda-se sincronização dos efectivos.</p>
+      </div>
+      <div class="suggestion-card">
+        <h4><i class="fas fa-people-group" style="color:var(--success);"></i> <span data-i18n="sug3_title">Expandir protecção comunitária</span></h4>
+        <p data-i18n="sug3_text">As redes comunitárias têm reduzido ocorrências em zonas periurbanas; avaliar expansão para novos municípios.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ================= MODAL: REGISTAR OCORRÊNCIA ================= -->
+<div class="modal-overlay" id="modalReport">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 data-i18n="modal_report_title">Registar ocorrência</h3>
+      <button class="close-modal" data-close="modalReport">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label data-i18n="form_type">Tipo de ocorrência</label>
+        <select id="formTipo">
+          <option value="criminalidade" data-i18n="cat_criminalidade">Criminalidade e segurança pública</option>
+          <option value="violencia" data-i18n="cat_violencia">Violência e protecção</option>
+          <option value="rodoviaria" data-i18n="cat_rodoviaria">Segurança rodoviária</option>
+          <option value="urbana" data-i18n="cat_urbana">Segurança urbana</option>
+          <option value="social" data-i18n="cat_social">Protecção social</option>
+          <option value="civil" data-i18n="cat_civil">Protecção civil</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="form_province">Província</label>
+        <select id="formProvincia"></select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="form_municipality">Município</label>
+        <select id="formMunicipio"></select>
+      </div>
+      <div class="form-group">
+        <label data-i18n="form_description">Descrição</label>
+        <textarea id="formDescricao" data-i18n-placeholder="form_desc_placeholder"
+                  placeholder="Descreva a ocorrência..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalReport" data-i18n="btn_cancel">Cancelar</button>
+      <button class="btn btn-primary" id="btnSubmitReport" data-i18n="btn_save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: RELATÓRIO TERRITORIAL ================= -->
+<div class="modal-overlay" id="modalTerritorial">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h3 data-i18n="modal_territorial_title">Relatório territorial</h3>
+      <button class="close-modal" data-close="modalTerritorial">&times;</button>
+    </div>
+    <div class="modal-body" id="territorialBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" data-close="modalTerritorial" data-i18n="btn_close">Fechar</button>
+      <button class="btn btn-primary" id="btnPrintTerritorial"><i class="fas fa-print"></i> <span data-i18n="btn_print">Imprimir</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div class="toast" id="toast">
+  <i class="fas fa-circle-check" style="color:var(--success);"></i>
+  <span id="toastMsg"></span>
+</div>
+
+
+  <script src="../../js/services/security.js"></script>
+</body>
+</html>

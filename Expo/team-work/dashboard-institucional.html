@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KIMBARA — EQUIPA DE TRABALHO</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../css/dashboards/dashboard-institucional.css" /> 
+
+</head>
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+<aside class="sidebar" id="sidebar"> 
+    <div class="logo">
+        <a href="../public/validator/login.html">
+            <img src="../images/assets/citizen/kimbara-logo-rbg.png"
+             class="logo-rbg"/>
+        </a>
+        <p data-i18n="logo_subtitle">Gestor de Equipa</p>
+    </div>
+    
+    <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Compactar menu">
+        <i class="fa-solid fa-angles-left"></i>
+    </button>
+    <!-- AVATAR DO UTILIZADOR LOGO ABAIXO DO LOGÓTIPO -->
+    <div class="user-profile" id="userProfileSidebar">
+        <img src="https://ui-avatars.com/api/?name=Utilizador&background=3b82f6&color=fff&rounded=true" id="sidebarAvatar" alt="Avatar do Utilizador">
+        <div style="font-size:0.82rem;font-weight:600;" id="sidebarUserName">Utilizador</div>
+        <button class="btn btn-sm btn-link text-light" id="profileMenuBtn" title="Opções de perfil">
+            <i class="fa-solid fa-ellipsis"></i>
+        </button>
+        <div class="profile-submenu" id="profileSubmenu">
+            <div class="profile-submenu-item" id="submenuProfile"><i class="fa-solid fa-user"></i> <span data-i18n="profile_view">Ver Perfil</span></div>
+            <div class="profile-submenu-item" id="submenuAvatar"><i class="fa-solid fa-image-portrait"></i> <span data-i18n="profile_avatar">Alterar Avatar</span></div>
+            <div class="profile-submenu-item" id="submenuPassword"><i class="fa-solid fa-key"></i> <span data-i18n="profile_password">Alterar Senha</span></div>
+            <div class="profile-submenu-item" id="submenuPrefs"><i class="fa-solid fa-sliders"></i> <span data-i18n="profile_prefs">Preferências</span></div>
+            <div class="profile-submenu-item danger" id="submenuLogout"><i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="profile_logout">Terminar Sessão</span></div>
+        </div>
+    </div>
+
+    <nav class="nav flex-column" id="sidebarNav">
+        <a class="nav-link active" data-section="overview"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="nav_overview">Visão geral</span></a>
+        <a class="nav-link" data-section="teams"><i class="fa-solid fa-people-group"></i> <span data-i18n="nav_teams">Equipas</span></a>
+        <a class="nav-link" data-section="members"><i class="fa-solid fa-users"></i> <span data-i18n="nav_members">Membros</span></a>
+        <a class="nav-link" data-section="availability"><i class="fa-solid fa-calendar-check"></i> <span data-i18n="nav_availability">Disponibilidade</span></a>
+        <a class="nav-link" data-section="tasks"><i class="fa-solid fa-list-check"></i> <span data-i18n="nav_tasks">Tarefas</span></a>
+        <a class="nav-link" data-section="assignments"><i class="fa-solid fa-share-nodes"></i> <span data-i18n="nav_assignments">Atribuições</span></a>
+        <a class="nav-link" data-section="schedules"><i class="fa-solid fa-clock"></i> <span data-i18n="nav_schedules">Escalas</span></a>
+        <a class="nav-link" data-section="areas"><i class="fa-solid fa-location-dot"></i> <span data-i18n="nav_areas">Áreas de actuação</span></a>
+        <a class="nav-link" data-section="map"><i class="fa-solid fa-map"></i> <span data-i18n="nav_map">Mapa</span></a>
+        <a class="nav-link" data-section="performance"><i class="fa-solid fa-gauge-high"></i> <span data-i18n="nav_performance">Desempenho</span></a>
+        <a class="nav-link" data-section="reports"><i class="fa-solid fa-file-lines"></i> <span data-i18n="nav_reports">Relatórios</span></a>
+    </nav>
+</aside>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ================= MAIN ================= -->
+<main class="main-content" id="mainContent">
+    <!-- TOPBAR -->
+    <div class="topbar glass-panel">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Pesquisar..." data-i18n-placeholder="search_placeholder">
+        </div>
+        <div class="top-actions">
+            <button class="topbar-central-btn" id="centralFaceBtn" title="Central Face">
+                <i class="fa-solid fa-headset"></i>
+            </button>
+            <button class="theme-toggle" id="themeToggle" title="Tema"><i class="fa-solid fa-moon"></i></button>
+            <select class="lang-selector" id="langSelector" title="Idioma">
+                <option value="pt">🇦🇴 Português</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="es">🇪🇸 Español</option>
+                <option value="kmb">🇦🇴 Kimbundu</option>
+                <option value="umb">🇦🇴 Umbundu</option>
+                <option value="tch">🇦🇴 Tchokwe</option>
+            </select>
+            <button class="notification-icon" id="notificationBtn" title="Notificações">
+                <i class="fa-solid fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">3</span>
+            </button>
+            <img src="https://ui-avatars.com/api/?name=Utilizador&background=3b82f6&color=fff&rounded=true" class="user-avatar" id="topbarAvatar" alt="Avatar" title="Perfil">
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero-text mb-4" id="overview">
+        <div class="exec-badge"><i class="fa-solid fa-shield-halved"></i> KIMBARA · <span data-i18n="badge_center">Centro de Comando</span></div>
+        <h1 id="greetingText" data-i18n="greeting_default">Bom dia, Utilizador. Bem-vindo ao KIMBARA.</h1>
+        <p data-i18n="hero_subtitle">Dashboard de gestão de equipas responsáveis pela execução de tarefas atribuídas.</p>
+    </section>
+
+    <!-- CARDS -->
+    <section class="row g-3 mb-4" id="kpiSection">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="glass-panel kpi-card blue">
+                <div class="kpi-label" data-i18n="card_teams_registered">Equipas registadas</div>
+                <div class="kpi-value" id="kpiTeamsRegistered">12</div>
+                <div class="kpi-variation"><span class="trend-up"><i class="fa-solid fa-arrow-up"></i> +2</span></div>
+                <i class="fa-solid fa-people-group kpi-icon-bg"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="glass-panel kpi-card green">
+                <div class="kpi-label" data-i18n="card_teams_available">Equipas disponíveis</div>
+                <div class="kpi-value" id="kpiTeamsAvailable">7</div>
+                <div class="kpi-variation"><span class="trend-stable" data-i18n="status_stable">Estável</span></div>
+                <i class="fa-solid fa-circle-check kpi-icon-bg"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="glass-panel kpi-card orange">
+                <div class="kpi-label" data-i18n="card_tasks_pending">Tarefas pendentes</div>
+                <div class="kpi-value" id="kpiTasksPending">15</div>
+                <div class="kpi-variation"><span class="trend-up"><i class="fa-solid fa-arrow-up"></i> +4</span></div>
+                <i class="fa-solid fa-hourglass-half kpi-icon-bg"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="glass-panel kpi-card purple">
+                <div class="kpi-label" data-i18n="card_tasks_assigned">Tarefas atribuídas</div>
+                <div class="kpi-value" id="kpiTasksAssigned">9</div>
+                <div class="kpi-variation"><span class="trend-up"><i class="fa-solid fa-arrow-up"></i> +1</span></div>
+                <i class="fa-solid fa-share-nodes kpi-icon-bg"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="glass-panel kpi-card teal">
+                <div class="kpi-label" data-i18n="card_interventions_ongoing">Intervenções em curso</div>
+                <div class="kpi-value" id="kpiInterventions">5</div>
+                <div class="kpi-variation"><span class="trend-stable" data-i18n="status_stable">Estável</span></div>
+                <i class="fa-solid fa-person-digging kpi-icon-bg"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="glass-panel kpi-card red">
+                <div class="kpi-label" data-i18n="card_tasks_completed">Tarefas concluídas</div>
+                <div class="kpi-value" id="kpiTasksCompleted">23</div>
+                <div class="kpi-variation"><span class="trend-up"><i class="fa-solid fa-arrow-up"></i> +5</span></div>
+                <i class="fa-solid fa-check-double kpi-icon-bg"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTEÚDO DINÂMICO DAS SECÇÕES -->
+    <section id="dynamicSection" class="mb-4"></section>
+
+    <!-- MAPA OPERACIONAL -->
+    <section class="glass-panel p-3 mb-4" id="mapSection">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h5 class="mb-0"><i class="fa-solid fa-map-location-dot me-2"></i><span data-i18n="map_operational">Mapa Operacional</span></h5>
+            <select id="provinceSelect" class="form-select form-select-sm" style="max-width:220px;">
+                <option value="" data-i18n="map_all_provinces">Todas as províncias</option>
+            </select>
+        </div>
+        <div class="map-wrapper-exec">
+            <div id="execMap"></div>
+        </div>
+        <div class="heatmap-legend">
+            <span data-i18n="map_legend_low">Baixa</span>
+            <div class="gradient-bar"></div>
+            <span data-i18n="map_legend_high">Alta</span>
+        </div>
+        <p class="mt-2 mb-0" style="font-size:0.75rem;color:#64748b;" data-i18n="map_privacy_note">
+            A localização operacional respeita autorização, finalidade e política de privacidade. Não existe rastreamento oculto dos membros.
+        </p>
+    </section>
+
+    <!-- RELATÓRIOS COM RADAR CHART -->
+    <section class="glass-panel p-3 mb-4" id="reportsSection">
+        <h5 class="mb-3"><i class="fa-solid fa-chart-simple me-2"></i><span data-i18n="reports_title">Relatórios — Desempenho por Especialidade</span></h5>
+        <div class="chart-container">
+            <canvas id="radarChart"></canvas>
+        </div>
+        <div class="d-flex justify-content-end mt-2">
+            <button class="btn btn-sm btn-outline-primary" id="resetRadarBtn" data-i18n="reports_reset">Reinicializar dados</button>
+        </div>
+    </section>
+
+    <!-- RODAPÉ -->
+    <footer class="glass-panel footer" id="footer">
+        <div>
+            <i class="fa-solid fa-shield-halved me-1"></i> <span data-i18n="footer_privacy">Privacidade e Proteção de Dados</span> |
+            <i class="fa-solid fa-file-contract me-1"></i> <span data-i18n="footer_terms">Termos de Utilização</span> |
+            <i class="fa-regular fa-comment-dots me-1"></i> <span data-i18n="footer_contact">Fale Connosco</span>
+        </div>
+        <div style="font-size:0.75rem;">
+            <span data-i18n="footer_connection">Ligação ao núcleo KIMBARA</span>:
+            <span id="connectionState" class="badge bg-success">Online</span>
+        </div>
+    </footer>
+</main>
+
+<!-- ================= FAB NEXA ================= -->
+<button class="fab-chat" id="fabChat" title="NEXA">
+    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=NEXA" alt="NEXA" style="width:38px;height:38px;border-radius:50%;object-fit:cover;background:#fff;">
+</button>
+
+<!-- ================= MODAL CHAT NEXA ================= -->
+<div class="modal fade" id="chatModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=NEXA" class="chat-avatar" id="nexaChatAvatar" alt="NEXA">
+                    <div>
+                        <h6 class="mb-0">NEXA</h6>
+                        <span class="nexa-state">
+                            <span class="dot available" id="nexaStateDot"></span>
+                            <span id="nexaStateText" data-i18n="nexa_available">Disponível</span>
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body position-relative">
+                <div id="chatBody"></div>
+
+                <!-- CONTROLES NEXA -->
+                <div class="nexa-controls">
+                    <label><input type="checkbox" id="nexaVoiceEnabled" checked> <span data-i18n="nexa_voice_enabled">Voz activada</span></label>
+                    <label><span data-i18n="nexa_volume">Volume</span> <input type="range" id="nexaVolume" min="0" max="1" step="0.1" value="0.9"></label>
+                    <label><span data-i18n="nexa_speed">Velocidade</span> <input type="range" id="nexaSpeed" min="0.5" max="1.5" step="0.1" value="1"></label>
+                    <label><span data-i18n="nexa_response_mode">Resposta</span>
+                        <select id="nexaResponseMode" class="form-select form-select-sm" style="width:auto;">
+                            <option value="text" data-i18n="nexa_mode_text">Texto</option>
+                            <option value="audio" data-i18n="nexa_mode_audio">Áudio</option>
+                        </select>
+                    </label>
+                </div>
+
+                <!-- HISTÓRICO -->
+                <div class="chat-history-panel" id="chatHistoryPanel">
+                    <div class="chat-history-header">
+                        <h6 class="mb-0" data-i18n="nexa_history">Histórico</h6>
+                        <button class="btn btn-sm btn-outline-secondary" id="closeHistoryBtn" data-i18n="close">Fechar</button>
+                    </div>
+                    <ul class="chat-history-list" id="chatHistoryList"></ul>
+                </div>
+
+                <!-- INPUT -->
+                <div class="d-flex gap-2 mt-3 flex-wrap">
+                    <input type="text" class="form-control" id="chatInput" placeholder="Escreva uma mensagem..." data-i18n-placeholder="nexa_placeholder">
+                    <button class="btn btn-primary" id="sendBtn" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+                    <button class="btn btn-outline-danger" id="micBtn" title="Microfone"><i class="fa-solid fa-microphone"></i></button>
+                    <button class="btn btn-outline-secondary" id="historyBtn" title="Histórico"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                    <button class="btn btn-outline-info" id="avatarGalleryBtn" title="Avatares"><i class="fa-solid fa-images"></i></button>
+                    <label class="btn btn-outline-success mb-0" title="Anexar">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <input type="file" id="attachInput" hidden accept="image/*,.pdf,.doc,.docx">
+                    </label>
+                </div>
+                <div class="attach-warning" id="attachWarning"></div>
+
+                <!-- GALERIA DE AVATARES NEXA (só no chatbot) -->
+                <div id="nexaAvatarGallery" class="mt-3 d-none">
+                    <h6 data-i18n="nexa_avatar_gallery">Galeria de avatares da NEXA</h6>
+                    <div class="avatar-gallery" id="nexaAvatarOptions"></div>
+                    <div class="mt-2">
+                        <label class="btn btn-sm btn-outline-primary mb-0">
+                            <i class="fa-solid fa-upload"></i> <span data-i18n="nexa_upload_avatar">Carregar avatar próprio</span>
+                            <input type="file" id="nexaUploadInput" hidden accept="image/*">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL PERFIL / AVATAR ================= -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h6 class="modal-title" data-i18n="profile_settings">Perfil e Personalização</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <img src="" id="profilePreview" class="chat-avatar" style="width:86px;height:86px;" alt="Pré-visualização">
+                </div>
+                <div class="avatar-gallery" id="userAvatarOptions"></div>
+                <div class="mt-3 d-flex flex-wrap gap-2">
+                    <label class="btn btn-sm btn-outline-primary mb-0">
+                        <i class="fa-solid fa-upload"></i> <span data-i18n="profile_upload">Carregar fotografia</span>
+                        <input type="file" id="userUploadInput" hidden accept="image/*">
+                    </label>
+                    <button class="btn btn-sm btn-outline-danger" id="removeAvatarBtn"><i class="fa-solid fa-trash"></i> <span data-i18n="profile_remove">Remover avatar</span></button>
+                    <button class="btn btn-sm btn-success" id="saveAvatarBtn"><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="save">Guardar</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL ALTERAR SENHA ================= -->
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h6 class="modal-title" data-i18n="profile_password">Alterar Senha</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted" data-i18n="password_redirect_note">Será redirecionado para a página de alteração de senha do KIMBARA.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-danger" 
+                        data-bs-dismiss="modal" 
+                        data-i18n="cancel">
+                    Cancelar
+                </button>
+                <button class="btn btn-outline-primary" 
+                        id="confirmPasswordRedirect" 
+                        data-i18n="continue">
+                    Continuar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL NOTIFICAÇÕES ================= -->
+<div class="modal fade" id="notificationsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h6 class="modal-title" data-i18n="notifications_title">Notificações</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body" id="notificationsBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    
+    <script src="../js/dashboards/dashboard-institucional.js"></script>
+</body>
+</html>

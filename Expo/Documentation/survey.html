@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMBARA — SMART SURVEY</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="../css/Documentation/survey.css" />
+  
+</head>
+<body>
+
+<div class="offline-badge" id="offlineBadge">● Offline Ready</div>
+
+<!-- ========== 1. WELCOME ========== -->
+<section id="screen-welcome" class="screen active">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7 col-md-9">
+        <div class="question-card text-center">
+          <div class="avatar-circle">
+            <img src="../images/assets/documentation/survey.jpg" class="survey"/>
+          </div>
+          <h2 class="mb-2">KIMBARA — SMART SURVEY</h2>
+          <p class="lead text-muted mb-3">Inteligência Comunitária · Recolha de Dados · Análise Territorial · Apoio à Decisão</p>
+          
+          <div class="privacy-box text-start mb-4">
+            <strong>O que é este inquérito?</strong><br>
+            Faz parte do ecossistema <strong>KIMBARA</strong> — uma plataforma de inteligência humanitária, monitorização territorial e assistência comunitária. 
+            As suas respostas ajudam a identificar necessidades, alimentar indicadores de risco e apoiar decisões de campo. 
+            Não é um inquérito de satisfação genérico: é um instrumento de <em>inteligência comunitária</em>.
+          </div>
+
+          <div id="welcome-msg" class="mb-4 text-start">
+            <p>Olá! Seja muito bem-vindo(a) ao <strong>KIMBARA SMART SURVEY</strong>.</p>
+            <p>Sou o assistente virtual. Através da sua participação, ajudará a compreender melhor as necessidades e condições da sua comunidade.</p>
+            <p>Para começarmos de forma personalizada, como gostaria de ser chamado(a)?</p>
+          </div>
+
+          <div class="mb-3">
+            <input type="text" id="userName" class="form-control form-control-lg text-center"
+                   placeholder="Nome completo ou primeiro nome" maxlength="60" autocomplete="name">
+          </div>
+          <button class="btn btn-primary btn-lg w-100" onclick="startSurvey()">
+            Começar experiência
+          </button>
+          <hr class="my-4">
+          <button class="btn btn-outline-secondary btn-sm" onclick="showScreen('screen-dev-login')">
+            🔒 Developer Brain
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. QUESTIONNAIRE ========== -->
+<section id="screen-questionnaire" class="screen">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <small id="progress-text">Etapa 1 de …</small>
+            <small id="progress-pct">0%</small>
+          </div>
+          <div class="progress-bar-custom">
+            <div class="fill" id="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-primary badge-dim" id="q-dimension">Educação</span>
+            <span class="text-muted" id="q-counter">1 / …</span>
+          </div>
+          <div id="conditional-note" class="conditional-note" style="display:none;"></div>
+          <h4 id="q-title" class="mb-4">Pergunta</h4>
+          <div id="q-options"></div>
+          <div class="d-flex justify-content-between mt-4">
+            <button class="btn btn-outline-secondary" id="btn-prev" onclick="prevQuestion()" disabled>← Anterior</button>
+            <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Seguinte →</button>
+          </div>
+        </div>
+
+        <div class="question-card mt-4">
+          <h5 class="text-center mb-3">Radar em Tempo Real</h5>
+          <div class="radar-container">
+            <canvas id="radarChartLive"></canvas>
+          </div>
+          <p class="text-muted text-center small mt-2">Indicadores calculados a partir das respostas (não representam automaticamente emergência).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. LOCATION ========== -->
+<section id="screen-location" class="screen">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="question-card">
+          <h3 class="mb-3">📍 Localização Geográfica</h3>
+          <p class="text-muted mb-4" id="loc-greeting">Indique a sua localização, <span class="name-highlight"></span>.</p>
+          
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Província (21)</label>
+              <select id="sel-province" class="form-select form-select-lg" onchange="updateMunicipalities()">
+                <option value="">— Seleccione —</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Município</label>
+              <select id="sel-municipality" class="form-select form-select-lg" disabled>
+                <option value="">— Seleccione a província primeiro —</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Comunidade / Bairro (opcional)</label>
+              <input type="text" id="input-community" class="form-control" placeholder="Ex.: Bairro Central">
+            </div>
+          </div>
+
+          <div class="map-placeholder mb-4" id="map-area">
+            <div class="marker-dot"></div>
+            <p class="mb-0 fw-bold">Mapa Territorial KIMBARA</p>
+            <small id="map-coords">Seleccione província e município</small>
+            <small class="text-muted mt-1">Simulação offline · Integração Google Maps em produção</small>
+          </div>
+
+          <button class="btn btn-primary btn-lg w-100" onclick="saveLocation()">
+            Confirmar localização e continuar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. RESULTS ========== -->
+<section id="screen-results" class="screen">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="question-card text-center">
+          <h3 class="mb-3">O seu perfil estatístico</h3>
+          <p class="text-muted mb-4" id="results-greeting">Aqui está o resumo das suas respostas.</p>
+          <div class="radar-container mb-4">
+            <canvas id="radarChartFinal"></canvas>
+          </div>
+          <div id="results-summary" class="text-start mb-4"></div>
+          <button class="btn btn-success btn-lg" onclick="goToCongrats()">
+            Continuar para a celebração →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. CONGRATULATIONS ========== -->
+<section id="screen-congrats" class="screen">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="question-card text-center">
+          <h2 class="mb-3" id="congrats-title">Parabéns!</h2>
+          <p class="lead mb-4" id="congrats-msg">
+            Chegaste ao fim do nosso inquérito!<br>
+            A tua participação é muito importante. Obrigado por disponibilizares o teu tempo e contribuíres para esta iniciativa.
+          </p>
+          <div class="gift-box" id="giftBox" onclick="openGift()">
+            <div class="lid"></div>
+            <div class="body"></div>
+            <div class="ribbon-v"></div>
+            <div class="ribbon-h"></div>
+          </div>
+          <p class="text-muted mt-3" id="gift-hint">Clique no presente para abrir</p>
+          <div id="gift-content" style="display:none;" class="mt-4">
+            <div class="alert alert-success">
+              <strong>🎉 Obrigado!</strong><br>
+              A sua contribuição foi registada com sucesso e irá alimentar os módulos de inteligência do KIMBARA.
+            </div>
+            <a id="whatsapp-btn" href="https://wa.me/244921151685?text=Ol%C3%A1%21+Conclui+o+inquerito+KIMBARA."
+               class="btn btn-success btn-lg w-100 mb-3" target="_blank" rel="noopener">
+              💬 Abrir conversa no WhatsApp
+            </a>
+            <button class="btn btn-outline-primary w-100" onclick="restartSurvey()">
+              Novo inquérito
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. DEVELOPER LOGIN ========== -->
+<section id="screen-dev-login" class="screen">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="question-card text-center">
+          <h3 class="mb-3">🔒 Developer Brain</h3>
+          <p class="text-muted mb-4">Acesso exclusivo do desenvolvedor / administrador</p>
+          <input type="password" id="dev-key" class="form-control form-control-lg mb-3"
+                 placeholder="Chave secreta" autocomplete="off">
+          <button class="btn btn-dark btn-lg w-100 mb-3" onclick="devLogin()">Entrar</button>
+          <button class="btn btn-link" onclick="showScreen('screen-welcome')">← Voltar</button>
+          <p class="small text-muted mt-3">Demo: chave = <code>kimbara2026</code><br>
+          <em>Em produção: autenticação no servidor (Argon2id + sessão segura).</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. DEVELOPER BRAIN ========== -->
+<section id="screen-dev-brain" class="screen">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-3 col-lg-2 dev-sidebar">
+        <h5 class="mb-4">🧠 Developer Brain</h5>
+        <nav class="nav flex-column">
+          <a class="nav-link active" href="#" onclick="showDevTab('dash')">Dashboard</a>
+          <a class="nav-link" href="#" onclick="showDevTab('radar')">Radar Analytics</a>
+          <a class="nav-link" href="#" onclick="showDevTab('responses')">Respostas</a>
+          <a class="nav-link" href="#" onclick="showDevTab('community')">Community Insights</a>
+          <a class="nav-link" href="#" onclick="showDevTab('export')">Relatórios</a>
+          <a class="nav-link" href="#" onclick="showDevTab('settings')">Segurança & Settings</a>
+        </nav>
+        <hr class="border-secondary">
+        <button class="btn btn-outline-light btn-sm w-100" onclick="devLogout()">Sair</button>
+      </div>
+      <div class="col-md-9 col-lg-10 p-4">
+        <!-- Dashboard -->
+        <div id="dev-tab-dash">
+          <h3 class="mb-4">Dashboard de Administração</h3>
+          <div class="row g-3 mb-4" id="dev-stats"></div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="question-card">
+                <h5>Distribuição geográfica</h5>
+                <div id="geo-stats"></div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="question-card">
+                <h5>Radar colectivo</h5>
+                <canvas id="radarChartAdmin"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Radar Admin -->
+        <div id="dev-tab-radar" style="display:none;">
+          <h3 class="mb-4">Radar Chart Administrativo</h3>
+          <div class="question-card">
+            <canvas id="radarChartAdminBig" height="320"></canvas>
+          </div>
+        </div>
+        <!-- Responses -->
+        <div id="dev-tab-responses" style="display:none;">
+          <h3 class="mb-4">Respostas Submetidas</h3>
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered" id="responses-table">
+              <thead class="table-dark">
+                <tr>
+                  <th>#</th>
+                  <th>Nome</th>
+                  <th>Província</th>
+                  <th>Município</th>
+                  <th>Data</th>
+                  <th>Média</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Community -->
+        <div id="dev-tab-community" style="display:none;">
+          <h3 class="mb-4">Community Insights</h3>
+          <div class="question-card">
+            <p>Necessidades mais frequentemente reportadas e dimensões que exigem verificação adicional.</p>
+            <div id="community-insights"></div>
+          </div>
+        </div>
+        <!-- Export -->
+        <div id="dev-tab-export" style="display:none;">
+          <h3 class="mb-4">Relatórios e Exportação</h3>
+          <div class="question-card">
+            <p>Os dados estão armazenados localmente (localStorage). Em produção: PostgreSQL + exportação PDF/Excel territorial.</p>
+            <button class="btn btn-primary me-2" onclick="exportJSON()">Exportar JSON</button>
+            <button class="btn btn-success me-2" onclick="exportCSV()">Exportar CSV</button>
+            <button class="btn btn-danger" onclick="clearAllData()">Limpar todos os dados</button>
+          </div>
+        </div>
+        <!-- Settings -->
+        <div id="dev-tab-settings" style="display:none;">
+          <h3 class="mb-4">Segurança & Configurações</h3>
+          <div class="question-card">
+            <p><strong>Modo actual:</strong> Offline (localStorage)</p>
+            <p><strong>Chave demo:</strong> kimbara2026 (apenas frontend)</p>
+            <p class="text-muted">Em produção a chave deve residir apenas no servidor (Argon2id + sessão segura + rate limiting). Nunca colocar credenciais no JavaScript.</p>
+            <hr>
+            <p><strong>Integração KIMBARA:</strong> Os dados deste módulo alimentam GEO INTELLIGENCE, EARLY WARNING, FIELD OPERATIONS, ASSISTANCE e CRYTEX 2.0 após validação.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script src="../js/Documentation/survey.js"></script>
+</body>
+</html>

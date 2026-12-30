@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="theme-color" content="#1f8a5b">
+    <title>Human Nexus | Verificação de Segurança</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Times New Roman', Times, serif !important;}
+
+        html, body { min-height: 100%; width: 100%; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* ===== VARIÁVEIS TEMA CLARO ===== */
+        :root {
+            --bg-overlay: rgba(4, 20, 14, 0.45);
+            --glass-bg: rgba(255, 255, 255, 0.93);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            --text-primary: #0f2419;
+            --text-secondary: #4a6a5e;
+            --text-light: #ffffff;
+            --input-bg: #f7faf9;
+            --input-border: #dce5e2;
+            --input-focus: #1f8a5b;
+            --accent-green: #1f8a5b;
+            --accent-hover: #146b45;
+            --accent-gradient: linear-gradient(135deg, #1f8a5b 0%, #146b45 100%);
+            --error-bg: #fee2e2;
+            --error-text: #b91c1c;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --card-radius: 22px;
+            --input-radius: 12px;
+            --map-panel-bg: rgba(255, 255, 255, 0.96);
+        }
+
+        /* ===== TEMA ESCURO ===== */
+        body.dark {
+            --bg-overlay: rgba(0, 0, 0, 0.65);
+            --glass-bg: rgba(16, 28, 23, 0.94);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+            --text-primary: #eef4f0;
+            --text-secondary: #b8d0c2;
+            --text-light: #ffffff;
+            --input-bg: #22332c;
+            --input-border: #35493f;
+            --input-focus: #4c9f70;
+            --accent-green: #4c9f70;
+            --accent-hover: #6bb886;
+            --accent-gradient: linear-gradient(135deg, #4c9f70 0%, #1f8a5b 100%);
+            --error-bg: #3b1e1e;
+            --error-text: #fca5a5;
+            --success-bg: #163b2a;
+            --success-text: #6ee7b7;
+            --map-panel-bg: rgba(16, 28, 23, 0.96);
+        }
+
+        /* ===== BACKGROUND IMAGE (visível em ambos os temas) ===== */
+        .verify-wrapper {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?q=80&w=1920&auto=format&fit=crop');
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .verify-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--bg-overlay);
+            z-index: 0;
+            backdrop-filter: blur(2px);
+        }
+
+        /* ===== GRID LAYOUT ===== */
+        .verify-layout {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        /* ===== PAINEL DE MAPA (ESQUERDO) ===== */
+        .map-panel {
+            background: var(--map-panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--card-radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+            animation: fadeSlideUp 0.6s ease forwards;
+            overflow: hidden;
+        }
+
+        .map-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .map-search-box {
+            position: relative;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .map-search-box input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 10px;
+            padding: 0.5rem 0.75rem 0.5rem 2.2rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .map-search-box input:focus { border-color: var(--input-focus); }
+
+        .map-search-box .search-icon {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .map-search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--map-panel-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            margin-top: 4px;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .map-search-results.active { display: block; }
+
+        .map-search-results .result-item {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--input-border);
+        }
+
+        .map-search-results .result-item:hover { background: rgba(31,138,91,0.08); }
+
+        .map-filters {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.6rem;
+        }
+
+        .map-filter-chip {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .map-filter-chip.active,
+        .map-filter-chip:hover {
+            background: var(--accent-green);
+            color: #fff;
+            border-color: var(--accent-green);
+        }
+
+        #map {
+            flex: 1;
+            min-height: 340px;
+            border-radius: 14px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .map-toolbar {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .map-tool-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 0.4rem 0.7rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .map-tool-btn:hover {
+            background: var(--accent-green);
+            color: #fff;
+            border-color: var(--accent-green);
+        }
+
+        .map-tool-btn.active {
+            background: var(--accent-green);
+            color: #fff;
+            border-color: var(--accent-green);
+        }
+
+        .map-info-panel {
+            margin-top: 0.6rem;
+            padding: 0.6rem 0.75rem;
+            background: var(--input-bg);
+            border-radius: 10px;
+            border-left: 3px solid var(--accent-green);
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            display: none;
+        }
+
+        .map-info-panel.active { display: block; }
+
+        .map-info-panel strong { color: var(--accent-green); }
+
+        /* ===== PAINEL DE FORMULÁRIO (DIREITO) ===== */
+        .form-panel {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .verify-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border-radius: var(--card-radius);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 2rem 2.2rem 1.8rem;
+            width: 100%;
+            max-width: 480px;
+            animation: fadeSlideUp 0.6s ease forwards;
+        }
+
+        /* ===== TOP ACTIONS ===== */
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .action-btn {
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            padding: 0.3rem 0.45rem;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        body.dark .action-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-light);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.08);
+            background: rgba(31, 138, 91, 0.15);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        /* ===== PERFIL DO UTILIZADOR (avatar + submenu) ===== */
+        .user-avatar-menu {
+            position: relative;
+        }
+
+        .user-avatar-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-green);
+            background: var(--accent-gradient);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            overflow: hidden;
+        }
+
+        .user-avatar-btn:hover { transform: scale(1.08); }
+
+        .user-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+        .user-submenu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 180px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            padding: 0.4rem;
+            z-index: 1050;
+            display: none;
+        }
+
+        .user-submenu.active { display: block; }
+
+        .user-submenu .submenu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .user-submenu .submenu-item:hover {
+            background: rgba(31,138,91,0.1);
+            color: var(--accent-green);
+        }
+
+        .user-submenu .submenu-item.danger:hover {
+            background: rgba(229,62,62,0.1);
+            color: #e53e3e;
+        }
+
+        /* ===== HEADER ===== */
+        .card-header-custom {
+            text-align: center;
+            margin-bottom: 1.4rem;
+        }
+
+        .card-header-custom .brand-icon {
+            font-size: 2.4rem;
+            color: var(--accent-green);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(31, 138, 91, 0.12);
+            padding: 0.55rem;
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            margin-bottom: 0.6rem;
+        }
+
+        body.dark .card-header-custom .brand-icon {
+            background: rgba(76, 159, 112, 0.15);
+        }
+
+        .card-header-custom h2 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .card-header-custom p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        /* ===== WELCOME ===== */
+        .welcome-message {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            margin-bottom: 1.2rem;
+            padding: 0.7rem 0.9rem;
+            background: rgba(31, 138, 91, 0.08);
+            border-radius: var(--input-radius);
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .welcome-message strong { color: var(--accent-green); }
+
+        /* ===== FORM ===== */
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .input-group-custom {
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: var(--input-radius);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .input-group-custom:focus-within {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.12);
+        }
+
+        body.dark .input-group-custom:focus-within {
+            box-shadow: 0 0 0 4px rgba(76, 159, 112, 0.15);
+        }
+
+        .form-control {
+            background: transparent;
+            border: none;
+            padding: 0.7rem 0.9rem;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            border-radius: var(--input-radius);
+            flex: 1;
+            outline: none;
+        }
+
+        .form-control::placeholder { color: #a0b8b0; }
+        body.dark .form-control::placeholder { color: #6a8a7e; }
+        .form-control:focus { background: transparent; box-shadow: none; color: var(--text-primary); }
+
+        .input-group-text {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0 0 0 0.9rem;
+            font-size: 0.95rem;
+        }
+
+        .pin-toggle-icon {
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0 0.9rem;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+
+        .pin-toggle-icon:hover { color: var(--accent-green); }
+
+        /* ===== BOTÕES ===== */
+        .btn-validate {
+            background: var(--accent-gradient);
+            border: none;
+            padding: 0.8rem;
+            font-weight: 700;
+            border-radius: var(--input-radius);
+            font-size: 0.95rem;
+            transition: 0.3s ease;
+            color: #ffffff;
+            box-shadow: 0 6px 24px rgba(31, 138, 91, 0.28);
+            width: 100%;
+        }
+
+        .btn-validate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(31, 138, 91, 0.38);
+        }
+
+        .btn-validate:disabled { opacity: 0.75; cursor: not-allowed; }
+
+        .btn-cancel {
+            border-radius: var(--input-radius);
+            padding: 0.8rem;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border: 2px solid var(--input-border);
+            background: transparent;
+            color: var(--text-secondary);
+            transition: 0.25s ease;
+            width: 100%;
+        }
+
+        .btn-cancel:hover:not(:disabled) {
+            border-color: #e53e3e;
+            color: #e53e3e;
+            background: rgba(229, 62, 62, 0.05);
+        }
+
+        /* ===== ERROS / HINTS ===== */
+        .invalid-feedback-custom {
+            font-size: 0.7rem;
+            color: var(--error-text);
+            margin-top: 4px;
+            font-weight: 500;
+            min-height: 14px;
+        }
+
+        .key-hint {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+
+        .key-hint code {
+            background: var(--input-bg);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
+        }
+
+        .global-error, .global-success {
+            border-radius: var(--input-radius);
+            padding: 0.6rem 0.9rem;
+            font-size: 0.82rem;
+            margin-top: 0.9rem;
+            text-align: center;
+            display: none;
+        }
+
+        .global-error {
+            background: var(--error-bg);
+            color: var(--error-text);
+            border-left: 4px solid var(--error-text);
+        }
+
+        .global-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-left: 4px solid var(--accent-green);
+        }
+
+        /* ===== PROFILE BADGE ===== */
+        .profile-badge {
+            background: rgba(31, 138, 91, 0.12);
+            border-radius: var(--input-radius);
+            padding: 0.7rem 0.9rem;
+            margin: 0.4rem 0 1.2rem;
+            text-align: center;
+            border: 1px solid var(--accent-green);
+            display: none;
+            animation: fadeSlideUp 0.4s ease forwards;
+        }
+
+        .profile-badge .profile-icon { font-size: 1.3rem; color: var(--accent-green); }
+        .profile-badge .profile-name { font-weight: 700; color: var(--text-primary); font-size: 0.9rem; }
+        .profile-badge .profile-role { font-weight: 600; color: var(--accent-green); font-size: 0.78rem; }
+
+        /* ===== TOAST NOTIFICATIONS ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 320px;
+        }
+
+        .nexus-toast {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.7rem 0.9rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.82rem;
+            color: var(--text-primary);
+            animation: toastIn 0.3s ease;
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .nexus-toast.error { border-left-color: #e53e3e; }
+        .nexus-toast.info { border-left-color: #3b82f6; }
+        .nexus-toast.success { border-left-color: var(--accent-green); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ===== GPS STATUS ===== */
+        .gps-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.7rem;
+            padding: 0.25rem 0.55rem;
+            border-radius: 20px;
+            background: var(--input-bg);
+            color: var(--text-secondary);
+            margin-top: 0.4rem;
+        }
+
+        .gps-status .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f59e0b;
+            display: inline-block;
+        }
+
+        .gps-status.ok .dot { background: #22c55e; }
+        .gps-status.error .dot { background: #ef4444; }
+        .gps-status.loading .dot { animation: pulse 1s infinite; }
+
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* ===== SHARE / LOCATION ACTIONS ===== */
+        .location-actions {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-mini {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .btn-mini:hover {
+            background: var(--accent-green);
+            color: #fff;
+            border-color: var(--accent-green);
+        }
+
+        /* ===== MODAL PARTILHA ===== */
+        .share-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .share-modal.active { display: flex; }
+
+        .share-modal-content {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            border: 1px solid var(--glass-border);
+        }
+
+        .share-modal-content h5 {
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .share-modal-content label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        .share-modal-content select,
+        .share-modal-content input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 10px;
+            padding: 0.5rem 0.75rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            margin-bottom: 0.8rem;
+            outline: none;
+        }
+
+        /* ===== RESPONSIVIDADE ===== */
+        @media (max-width: 992px) {
+            .verify-layout { grid-template-columns: 1fr; }
+            .map-panel { min-height: 450px; order: 2; }
+            .form-panel { order: 1; }
+        }
+
+        @media (max-width: 576px) {
+            .verify-wrapper { padding: 0.75rem; gap: 0.75rem; }
+            .verify-card { padding: 1.4rem 1.1rem 1.2rem; border-radius: 18px; }
+            .card-header-custom h2 { font-size: 1.25rem; }
+            .card-header-custom .brand-icon { font-size: 2rem; width: 56px; height: 56px; }
+            .map-panel { padding: 0.7rem; min-height: 380px; }
+            #map { min-height: 260px; }
+            .action-btn { width: 32px; height: 32px; font-size: 0.95rem; }
+            .user-avatar-btn { width: 32px; height: 32px; font-size: 0.78rem; }
+            .toast-container { right: 10px; left: 10px; max-width: none; }
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="verify-wrapper">
+
+    <!-- ===== GRID LAYOUT ===== -->
+    <div class="verify-layout">
+
+        <!-- ===== PAINEL DE MAPA (ESQUERDO) ===== -->
+        <div class="map-panel">
+
+            <div class="map-panel-header">
+                <div class="map-search-box">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" id="mapSearchInput" placeholder="Pesquisar local em Angola..." autocomplete="off">
+                    <div class="map-search-results" id="mapSearchResults"></div>
+                </div>
+            </div>
+
+            <div class="map-filters" id="mapFilters">
+                <span class="map-filter-chip active" data-filter="all">Tudo</span>
+                <span class="map-filter-chip" data-filter="hospital">Hospitais</span>
+                <span class="map-filter-chip" data-filter="school">Escolas</span>
+                <span class="map-filter-chip" data-filter="gov">Governo</span>
+                <span class="map-filter-chip" data-filter="market">Mercados</span>
+            </div>
+
+            <div id="map"></div>
+
+            <div class="map-info-panel" id="mapInfoPanel"></div>
+
+            <div class="map-toolbar">
+                <button class="map-tool-btn" id="locateBtn" title="Minha localização">
+                    <i class="bi bi-crosshair"></i> Minha localização
+                </button>
+                <button class="map-tool-btn" id="toggleViewBtn" title="Alternar mapa/lista">
+                    <i class="bi bi-list-ul"></i> Lista
+                </button>
+                <button class="map-tool-btn" id="globeBtn" title="Globo terrestre">
+                    <i class="bi bi-globe2"></i> Globo
+                </button>
+                <button class="map-tool-btn" id="shareLocationBtn" title="Partilhar localização">
+                    <i class="bi bi-share"></i> Partilhar
+                </button>
+            </div>
+
+            <div class="gps-status" id="gpsStatus">
+                <span class="dot"></span>
+                <span id="gpsStatusText">GPS inativo</span>
+            </div>
+
+            <div class="location-actions" id="locationActions" style="display:none;">
+                <button class="btn-mini" id="copyCoordsBtn"><i class="bi bi-clipboard"></i> Copiar coordenadas</button>
+                <button class="btn-mini" id="copyPlaceBtn"><i class="bi bi-geo-alt"></i> Copiar local</button>
+                <button class="btn-mini" id="revokeShareBtn" style="display:none;"><i class="bi bi-x-circle"></i> Revogar partilha</button>
+            </div>
+
+        </div>
+
+        <!-- ===== PAINEL DE FORMULÁRIO (DIREITO) ===== -->
+        <div class="form-panel">
+
+            <div class="verify-card">
+
+                <!-- TOP ACTIONS -->
+                <div class="top-actions">
+
+                    <!-- TEMA -->
+                    <button type="button" id="themeToggleBtn" class="action-btn" aria-label="Alternar tema" title="Alternar tema">
+                        <i class="bi bi-moon-stars"></i>
+                    </button>
+
+                    <!-- IDIOMA (7 idiomas) -->
+                    <div class="dropdown">
+                        <button class="action-btn dropdown-toggle" type="button" id="langDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Selecionar idioma" title="Selecionar idioma">
+                            <i class="bi bi-globe2"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom" aria-labelledby="langDropdown" style="background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:12px; padding:0.4rem; min-width:170px;">
+                            <li><a class="dropdown-item lang-option" data-lang="pt" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇵🇹 Português</a></li>
+                            <li><a class="dropdown-item lang-option" data-lang="en" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇬🇧 English</a></li>
+                            <li><a class="dropdown-item lang-option" data-lang="fr" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇫🇷 Français</a></li>
+                            <li><a class="dropdown-item lang-option" data-lang="es" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇪🇸 Español</a></li>
+                            <li><a class="dropdown-item lang-option" data-lang="kmb" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇦🇴 Kimbundu</a></li>
+                            <li><a class="dropdown-item lang-option" data-lang="umb" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇦🇴 Umbundu</a></li>
+                            <li><a class="dropdown-item lang-option" data-lang="tch" href="#" style="color:var(--text-primary); border-radius:8px; font-size:0.85rem;">🇦🇴 Tchokwe</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- PERFIL (avatar + submenu) -->
+                    <div class="user-avatar-menu">
+                        <button class="user-avatar-btn" id="userAvatarBtn" aria-label="Menu do utilizador" title="Menu do utilizador">
+                            <span id="avatarInitials">HN</span>
+                        </button>
+                        <div class="user-submenu" id="userSubmenu">
+                            <div class="submenu-item" data-action="perfil"><i class="bi bi-person"></i> Perfil</div>
+                            <div class="submenu-item" data-action="config"><i class="bi bi-gear"></i> Configurações</div>
+                            <div class="submenu-item" data-action="privacidade"><i class="bi bi-shield-lock"></i> Privacidade</div>
+                            <div class="submenu-item danger" data-action="sair"><i class="bi bi-box-arrow-right"></i> Sair</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- HEADER -->
+                <div class="card-header-custom">
+                    <div class="brand-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <h2 id="verifyTitle">Verificação de Segurança</h2>
+                    <p id="verifySubtitle">Confirme a sua identidade para aceder ao sistema</p>
+                </div>
+
+                <!-- WELCOME -->
+                <div class="welcome-message" id="welcomeMessage" role="note">
+                    <i class="bi bi-person-check me-2"></i>
+                    <span id="welcomeText">Bem-vindo(a). Para concluir o acesso ao sistema Human Nexus, introduza a sua Chave Institucional e PIN de Segurança.</span>
+                </div>
+
+                <!-- FORM -->
+                <form id="verifyForm" novalidate>
+
+                    <!-- CHAVE -->
+                    <div class="mb-3">
+                        <label class="form-label" id="keyLabel" for="institutionalKeyInput">Chave Institucional</label>
+                        <div class="input-group-custom">
+                            <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+                            <input type="text" class="form-control" id="institutionalKeyInput" placeholder="HNX-ADM-000001" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="16" required>
+                        </div>
+                        <div class="key-hint" id="keyHint">Formato: <code>HNX-PERFIL-NÚMERO</code> (ex: HNX-ADM-000001)</div>
+                        <div class="invalid-feedback-custom" id="keyError" aria-live="polite"></div>
+                    </div>
+
+                    <!-- PIN -->
+                    <div class="mb-4">
+                        <label class="form-label" id="pinLabel" for="pinInput">PIN de Segurança</label>
+                        <div class="input-group-custom">
+                            <span class="input-group-text"><i class="bi bi-shield-shaded"></i></span>
+                            <input type="password" class="form-control" id="pinInput" placeholder="••••••" maxlength="6" inputmode="numeric" autocomplete="current-password" required>
+                            <button type="button" class="pin-toggle-icon" id="togglePinBtn" aria-label="Mostrar PIN" title="Mostrar PIN">
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
+                        </div>
+                        <div class="key-hint" id="pinHint">PIN de 4 a 6 dígitos (atribuído pela administração)</div>
+                        <div class="invalid-feedback-custom" id="pinError" aria-live="polite"></div>
+                    </div>
+
+                    <!-- PROFILE BADGE -->
+                    <div id="profileBadge" class="profile-badge" aria-live="polite">
+                        <div class="profile-icon"><i id="detectedProfileIcon" class="bi bi-person-badge"></i></div>
+                        <div>
+                            <span class="profile-name" id="detectedProfileName">Utilizador</span><br>
+                            <span class="profile-role" id="detectedProfileRole">Perfil</span>
+                        </div>
+                    </div>
+
+                    <!-- BOTÕES -->
+                    <button type="submit" class="btn-validate mb-3" id="validateBtn">
+                        <span id="validateBtnText">Validar Acesso</span>
+                        <span id="validateSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" class="btn-cancel" id="cancelBtn">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span id="cancelBtnText">Cancelar Sessão</span>
+                    </button>
+
+                    <!-- MENSAGENS -->
+                    <div id="globalErrorMessage" class="global-error" role="alert" aria-live="assertive"></div>
+                    <div id="globalSuccessMessage" class="global-success" role="status" aria-live="polite"></div>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted-custom" id="demoNote">🔐 A Chave Institucional e PIN são atribuídos exclusivamente ao funcionário.</small>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ===== MODAL PARTILHA ===== -->
+<div class="share-modal" id="shareModal">
+    <div class="share-modal-content">
+        <h5><i class="bi bi-share"></i> Partilhar localização</h5>
+        <label for="shareValidity">Período de validade</label>
+        <select id="shareValidity">
+            <option value="15">15 minutos</option>
+            <option value="60">1 hora</option>
+            <option value="1440">24 horas</option>
+            <option value="0">Sem expiração</option>
+        </select>
+        <label for="shareLinkInput">Link gerado</label>
+        <input type="text" id="shareLinkInput" readonly>
+        <div style="display:flex; gap:0.5rem;">
+            <button class="btn-mini" id="copyShareLinkBtn" style="flex:1;"><i class="bi bi-clipboard"></i> Copiar</button>
+            <button class="btn-mini" id="shareNativeBtn" style="flex:1;"><i class="bi bi-share"></i> Partilhar</button>
+            <button class="btn-mini" id="closeShareModalBtn" style="flex:1;"><i class="bi bi-x"></i> Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+'use strict';
+
+/* ================================================================
+   BASE DE DADOS — PERFIS (Cidadão EXCLUÍDO)
+   PINs armazenados como hash SHA-256 (simulação)
+   ================================================================ */
+
+const institutionalKeys = {
+    'HNX-ADM-000001': {
+        name: 'Administrador(a) do Sistema',
+        profile: 'Administrador(a) do Sistema',
+        profileIcon: 'bi bi-shield-fill-check',
+        pinHash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4',
+        redirect: 'perfil.html',
+        hierarchy: 1
+    },
+    'HNX-GES-000001': {
+        name: 'Gestor(a) de Equipa',
+        profile: 'Gestor(a) de Equipa',
+        profileIcon: 'bi bi-briefcase-fill',
+        pinHash: '8b1a9953c4611296a827abf8c47804d7e6f93ab5f5c74f5b8b0e5e8e4f4b1e3a',
+        redirect: 'perfil.html',
+        hierarchy: 5
+    },
+    'HNX-GIN-000001': {
+        name: 'Gestor(a) Institucional',
+        profile: 'Gestor(a) Institucional',
+        profileIcon: 'bi bi-building-fill',
+        pinHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        redirect: 'perfil.html',
+        hierarchy: 2
+    },
+    'HNX-TEC-000001': {
+        name: 'Técnico(a)/Operacional',
+        profile: 'Técnico(a)/Operacional',
+        profileIcon: 'bi bi-tools',
+        pinHash: 'a4e624d686e03ed2767c0abd85c14426b0b1157d2ce81d27bb4fe4f6f01d3c0a',
+        redirect: 'perfil.html',
+        hierarchy: 6
+    },
+    'HNX-MOD-000001': {
+        name: 'Moderador(a)',
+        profile: 'Moderador(a)',
+        profileIcon: 'bi bi-person-check-fill',
+        pinHash: 'b7c3f0e8a2d4c6e1f8a0b2d4c6e8f0a2b4d6c8e0f2a4b6d8c0e2f4a6b8d0c2e',
+        redirect: 'perfil.html',
+        hierarchy: 4
+    },
+    'HNX-ANA-000001': {
+        name: 'Analista',
+        profile: 'Analista',
+        profileIcon: 'bi bi-graph-up',
+        pinHash: 'c8d4f1a9b3e5d7f2a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d1e3f',
+        redirect: 'perfil.html',
+        hierarchy: 3
+    },
+    'HNX-ONG-000001': {
+        name: 'Organização / ONG',
+        profile: 'Organização / ONG',
+        profileIcon: 'bi bi-heart-fill',
+        pinHash: 'd9e5a2b0c4f6e8a3b0c2d4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6',
+        redirect: 'perfil.html',
+        hierarchy: 7
+    },
+    'HNX-DEV-000001': {
+        name: 'Desenvolvedor(a) Web',
+        profile: 'Desenvolvedor(a) Web',
+        profileIcon: 'bi bi-code-slash',
+        pinHash: 'e0f6b3c1d5a7f9b4c1d3e5a7b9c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7',
+        redirect: 'perfil.html',
+        hierarchy: 8
+    }
+    // ⚠️ CIDADÃO INTENCIONALMENTE EXCLUÍDO
+};
+
+/* ================================================================
+   HASH SHA-256 (para verificação de PIN)
+   ================================================================ */
+
+async function sha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* ================================================================
+   TRADUÇÕES (7 idiomas)
+   ================================================================ */
+
+const translations = {
+    pt: {
+        verifyTitle: 'Verificação de Segurança',
+        verifySubtitle: 'Confirme a sua identidade para aceder ao sistema',
+        keyLabel: 'Chave Institucional',
+        pinLabel: 'PIN de Segurança',
+        validateBtnText: 'Validar Acesso',
+        cancelBtnText: 'Cancelar Sessão',
+        demoNote: '🔐 A Chave Institucional e PIN são atribuídos exclusivamente ao funcionário.',
+        keyHint: 'Formato: <code>HNX-PERFIL-NÚMERO</code> (ex: HNX-ADM-000001)',
+        pinHint: 'PIN de 4 a 6 dígitos (atribuído pela administração)',
+        welcomeText: 'Bem-vindo(a). Para concluir o acesso ao sistema Human Nexus, introduza a sua Chave Institucional e PIN de Segurança.',
+        keyRequired: 'A Chave Institucional é obrigatória.',
+        keyInvalid: 'Chave Institucional inválida. Use o formato HNX-ADM-000001.',
+        keyNotFound: 'Chave Institucional não encontrada.',
+        pinRequired: 'O PIN de Segurança é obrigatório.',
+        pinInvalid: 'PIN inválido. Deve ter 4 a 6 dígitos.',
+        pinNotFound: 'PIN incorreto. Verifique e tente novamente.',
+        accessGranted: '✅ Acesso concedido. Redirecionando para o dashboard...',
+        accessDenied: '❌ Acesso negado. Redirecionando para a página de erro...',
+        sessionCancelled: 'Sessão cancelada. A ser redirecionado para o login...',
+        gpsInactive: 'GPS inativo',
+        gpsActive: 'GPS ativo',
+        gpsDenied: 'Permissão de GPS negada',
+        gpsUnavailable: 'GPS indisponível',
+        gpsTimeout: 'Tempo de GPS esgotado',
+        gpsError: 'Erro ao obter localização',
+        shareCreated: 'Link de partilha criado com sucesso!',
+        shareCopied: 'Link copiado para a área de transferência!',
+        coordsCopied: 'Coordenadas copiadas!',
+        placeCopied: 'Nome do local copiado!',
+        shareRevoked: 'Partilha revogada.',
+        searchPlaceholder: 'Pesquisar local em Angola...',
+        mapInfoTitle: 'Local selecionado',
+        youAreHere: 'Você está aqui'
+    },
+    en: {
+        verifyTitle: 'Security Verification',
+        verifySubtitle: 'Confirm your identity to access the system',
+        keyLabel: 'Institutional Key',
+        pinLabel: 'Security PIN',
+        validateBtnText: 'Validate Access',
+        cancelBtnText: 'Cancel Session',
+        demoNote: '🔐 The Institutional Key and PIN are assigned exclusively to the employee.',
+        keyHint: 'Format: <code>HNX-PROFILE-NUMBER</code> (e.g.: HNX-ADM-000001)',
+        pinHint: '4 to 6 digit PIN (assigned by administration)',
+        welcomeText: 'Welcome. To complete Human Nexus system access, enter your Institutional Key and Security PIN.',
+        keyRequired: 'Institutional Key is required.',
+        keyInvalid: 'Invalid Institutional Key. Use the format HNX-ADM-000001.',
+        keyNotFound: 'Institutional Key not found.',
+        pinRequired: 'Security PIN is required.',
+        pinInvalid: 'Invalid PIN. It must contain 4 to 6 digits.',
+        pinNotFound: 'Incorrect PIN. Check and try again.',
+        accessGranted: '✅ Access granted. Redirecting to dashboard...',
+        accessDenied: '❌ Access denied. Redirecting to error page...',
+        sessionCancelled: 'Session cancelled. Redirecting to login...',
+        gpsInactive: 'GPS inactive',
+        gpsActive: 'GPS active',
+        gpsDenied: 'GPS permission denied',
+        gpsUnavailable: 'GPS unavailable',
+        gpsTimeout: 'GPS timeout',
+        gpsError: 'Error getting location',
+        shareCreated: 'Share link created successfully!',
+        shareCopied: 'Link copied to clipboard!',
+        coordsCopied: 'Coordinates copied!',
+        placeCopied: 'Place name copied!',
+        shareRevoked: 'Sharing revoked.',
+        searchPlaceholder: 'Search place in Angola...',
+        mapInfoTitle: 'Selected location',
+        youAreHere: 'You are here'
+    },
+    fr: {
+        verifyTitle: 'Vérification de Sécurité',
+        verifySubtitle: 'Confirmez votre identité pour accéder au système',
+        keyLabel: 'Clé Institutionnelle',
+        pinLabel: 'PIN de Sécurité',
+        validateBtnText: 'Valider l\'Accès',
+        cancelBtnText: 'Annuler la Session',
+        demoNote: '🔐 La Clé Institutionnelle et le PIN sont attribués exclusivement à l\'employé.',
+        keyHint: 'Format: <code>HNX-PROFIL-NUMÉRO</code> (ex: HNX-ADM-000001)',
+        pinHint: 'PIN de 4 à 6 chiffres (attribué par l\'administration)',
+        welcomeText: 'Bienvenue. Pour accéder au système Human Nexus, entrez votre Clé Institutionnelle et PIN de Sécurité.',
+        keyRequired: 'La Clé Institutionnelle est obligatoire.',
+        keyInvalid: 'Clé Institutionnelle invalide. Utilisez le format HNX-ADM-000001.',
+        keyNotFound: 'Clé Institutionnelle non trouvée.',
+        pinRequired: 'Le PIN de Sécurité est obligatoire.',
+        pinInvalid: 'PIN invalide. Il doit contenir 4 à 6 chiffres.',
+        pinNotFound: 'PIN incorrect. Vérifiez et réessayez.',
+        accessGranted: '✅ Accès accordé. Redirection vers le tableau de bord...',
+        accessDenied: '❌ Accès refusé. Redirection vers la page d\'erreur...',
+        sessionCancelled: 'Session annulée. Redirection vers la connexion...',
+        gpsInactive: 'GPS inactif',
+        gpsActive: 'GPS actif',
+        gpsDenied: 'Permission GPS refusée',
+        gpsUnavailable: 'GPS indisponible',
+        gpsTimeout: 'Délai GPS dépassé',
+        gpsError: 'Erreur de localisation',
+        shareCreated: 'Lien de partage créé avec succès!',
+        shareCopied: 'Lien copié dans le presse-papiers!',
+        coordsCopied: 'Coordonnées copiées!',
+        placeCopied: 'Nom du lieu copié!',
+        shareRevoked: 'Partage révoqué.',
+        searchPlaceholder: 'Rechercher un lieu en Angola...',
+        mapInfoTitle: 'Lieu sélectionné',
+        youAreHere: 'Vous êtes ici'
+    },
+    es: {
+        verifyTitle: 'Verificación de Seguridad',
+        verifySubtitle: 'Confirme su identidad para acceder al sistema',
+        keyLabel: 'Clave Institucional',
+        pinLabel: 'PIN de Seguridad',
+        validateBtnText: 'Validar Acceso',
+        cancelBtnText: 'Cancelar Sesión',
+        demoNote: '🔐 La Clave Institucional y PIN se asignan exclusivamente al empleado.',
+        keyHint: 'Formato: <code>HNX-PERFIL-NÚMERO</code> (ej.: HNX-ADM-000001)',
+        pinHint: 'PIN de 4 a 6 dígitos (asignado por la administración)',
+        welcomeText: 'Bienvenido(a). Para completar el acceso al sistema Human Nexus, introduzca su Clave Institucional y PIN de Seguridad.',
+        keyRequired: 'La Clave Institucional es obligatoria.',
+        keyInvalid: 'Clave Institucional inválida. Use el formato HNX-ADM-000001.',
+        keyNotFound: 'Clave Institucional no encontrada.',
+        pinRequired: 'El PIN de Seguridad es obligatorio.',
+        pinInvalid: 'PIN inválido. Debe tener de 4 a 6 dígitos.',
+        pinNotFound: 'PIN incorrecto. Verifique e intente de nuevo.',
+        accessGranted: '✅ Acceso concedido. Redirigiendo al dashboard...',
+        accessDenied: '❌ Acceso denegado. Redirigiendo a la página de error...',
+        sessionCancelled: 'Sesión cancelada. Redirigiendo al login...',
+        gpsInactive: 'GPS inactivo',
+        gpsActive: 'GPS activo',
+        gpsDenied: 'Permiso de GPS denegado',
+        gpsUnavailable: 'GPS no disponible',
+        gpsTimeout: 'Tiempo de GPS agotado',
+        gpsError: 'Error al obtener ubicación',
+        shareCreated: '¡Enlace de compartir creado con éxito!',
+        shareCopied: '¡Enlace copiado al portapapeles!',
+        coordsCopied: '¡Coordenadas copiadas!',
+        placeCopied: '¡Nombre del lugar copiado!',
+        shareRevoked: 'Compartir revocado.',
+        searchPlaceholder: 'Buscar lugar en Angola...',
+        mapInfoTitle: 'Lugar seleccionado',
+        youAreHere: 'Estás aquí'
+    },
+    kmb: {
+        verifyTitle: 'Kukakula kwa Kitadi',
+        verifySubtitle: 'Kukakula kwa muxima mwene ku jimbote',
+        keyLabel: 'Kya Institusional',
+        pinLabel: 'PIN ya Kitadi',
+        validateBtnText: 'Kukakula Kufuma',
+        cancelBtnText: 'Kukatula Sessão',
+        demoNote: '🔐 Kya Institusional ni PIN i kala ni muntu wakusala.',
+        keyHint: 'Formatu: <code>HNX-PERFIL-NUMERU</code> (ex: HNX-ADM-000001)',
+        pinHint: 'PIN ya 4 to 6 digitos (i kala ni administrasaun)',
+        welcomeText: 'Muxima. Ku jimbote Human Nexus, twala Kya Institusional ni PIN ya Kitadi.',
+        keyRequired: 'Kya Institusional i kwakusala.',
+        keyInvalid: 'Kya Institusional ka kyabwila. Twala formatu HNX-ADM-000001.',
+        keyNotFound: 'Kya Institusional ka kyamukane.',
+        pinRequired: 'PIN ya Kitadi i kwakusala.',
+        pinInvalid: 'PIN ka yabwila. I kala ni 4 to 6 digitos.',
+        pinNotFound: 'PIN ka yabwila. Talanga ni kukatula.',
+        accessGranted: '✅ Kufuma kwatambula. Kukatula ku dashboard...',
+        accessDenied: '❌ Kufuma kukanwa. Kukatula ku página de erro...',
+        sessionCancelled: 'Sessão yakatulwa. Kukatula ku login...',
+        gpsInactive: 'GPS kayabuka',
+        gpsActive: 'GPS yabuka',
+        gpsDenied: 'GPS kya kukanwa',
+        gpsUnavailable: 'GPS ka kyabwila',
+        gpsTimeout: 'GPS yapwa',
+        gpsError: 'Erro ku kusanga local',
+        shareCreated: 'Link ya kusangula yabwila!',
+        shareCopied: 'Link yakatulwa!',
+        coordsCopied: 'Coordenadas yakatulwa!',
+        placeCopied: 'Kya local kakatulwa!',
+        shareRevoked: 'Kusangula kwakatulwa.',
+        searchPlaceholder: 'Sanga local mu Angola...',
+        mapInfoTitle: 'Local yakasala',
+        youAreHere: 'Wi mu kiki'
+    },
+    umb: {
+        verifyTitle: 'Ocisimpo ca Ekolelo',
+        verifySubtitle: 'Pangiya ukuti wa yakula ku system',
+        keyLabel: 'Ocikolo ca Institusional',
+        pinLabel: 'PIN ya Ekolelo',
+        validateBtnText: 'Pangiya Okuyula',
+        cancelBtnText: 'Pangiya Okuyula Sessão',
+        demoNote: '🔐 Ocikolo ca Institusional ni PIN ya kutiwa ni ombuto.',
+        keyHint: 'Oformat: <code>HNX-PERFIL-NUMERO</code> (ex: HNX-ADM-000001)',
+        pinHint: 'PIN ya 4 to 6 digitos (ya kutiwa ni administrasaun)',
+        welcomeText: 'Ondaka. Ku yakula Human Nexus, twala Ocikolo ca Institusional ni PIN ya Ekolelo.',
+        keyRequired: 'Ocikolo ca Institusional ca kutiwa.',
+        keyInvalid: 'Ocikolo ca Institusional ka ca bwa. Twala oformat HNX-ADM-000001.',
+        keyNotFound: 'Ocikolo ca Institusional ka ca mukana.',
+        pinRequired: 'PIN ya Ekolelo ya kutiwa.',
+        pinInvalid: 'PIN ka ya bwa. I kala ni 4 to 6 digitos.',
+        pinNotFound: 'PIN ka ya bwa. Talanga ni kutiwa vali.',
+        accessGranted: '✅ Okuyula kwa tumbwa. Kukatula ku dashboard...',
+        accessDenied: '❌ Okuyula kwa kanwa. Kukatula ku página de erro...',
+        sessionCancelled: 'Sessão ya katulwa. Kukatula ku login...',
+        gpsInactive: 'GPS ka ya buka',
+        gpsActive: 'GPS ya buka',
+        gpsDenied: 'GPS ya kukanwa',
+        gpsUnavailable: 'GPS ka ya bwila',
+        gpsTimeout: 'GPS ya pwa',
+        gpsError: 'Erro ku sanga local',
+        shareCreated: 'Link ya kusangula ya bwila!',
+        shareCopied: 'Link ya katulwa!',
+        coordsCopied: 'Coordenadas ya katulwa!',
+        placeCopied: 'Ocikolo ca local ca katulwa!',
+        shareRevoked: 'Kusangula kwa katulwa.',
+        searchPlaceholder: 'Sanga local mu Angola...',
+        mapInfoTitle: 'Local ya sala',
+        youAreHere: 'Wi mu kiki'
+    },
+    tch: {
+        verifyTitle: 'Kulondola kwa Kitadi',
+        verifySubtitle: 'Londola muntu wove ku jimbote',
+        keyLabel: 'Kya Institusional',
+        pinLabel: 'PIN ya Kitadi',
+        validateBtnText: 'Londola Kufuma',
+        cancelBtnText: 'Kulonda Sessão',
+        demoNote: '🔐 Kya Institusional ni PIN i kala ni muntu wakusala.',
+        keyHint: 'Formatu: <code>HNX-PERFIL-NUMERO</code> (ex: HNX-ADM-000001)',
+        pinHint: 'PIN ya 4 to 6 digitos (i kala ni administrasaun)',
+        welcomeText: 'Muxima. Ku jimbote Human Nexus, twala Kya Institusional ni PIN ya Kitadi.',
+        keyRequired: 'Kya Institusional i kwakusala.',
+        keyInvalid: 'Kya Institusional ka kyabwila. Twala formatu HNX-ADM-000001.',
+        keyNotFound: 'Kya Institusional ka kyamukane.',
+        pinRequired: 'PIN ya Kitadi i kwakusala.',
+        pinInvalid: 'PIN ka yabwila. I kala ni 4 to 6 digitos.',
+        pinNotFound: 'PIN ka yabwila. Talanga ni kukatula vali.',
+        accessGranted: '✅ Kufuma kwatambula. Kukatula ku dashboard...',
+        accessDenied: '❌ Kufuma kukanwa. Kukatula ku página de erro...',
+        sessionCancelled: 'Sessão yakatulwa. Kukatula ku login...',
+        gpsInactive: 'GPS kayabuka',
+        gpsActive: 'GPS yabuka',
+        gpsDenied: 'GPS kya kukanwa',
+        gpsUnavailable: 'GPS ka kyabwila',
+        gpsTimeout: 'GPS yapwa',
+        gpsError: 'Erro ku kusanga local',
+        shareCreated: 'Link ya kusangula yabwila!',
+        shareCopied: 'Link yakatulwa!',
+        coordsCopied: 'Coordenadas yakatulwa!',
+        placeCopied: 'Kya local kakatulwa!',
+        shareRevoked: 'Kusangula kwakatulwa.',
+        searchPlaceholder: 'Sanga local mu Angola...',
+        mapInfoTitle: 'Local yakasala',
+        youAreHere: 'Wi mu kiki'
+    }
+};
+
+/* ================================================================
+   ESTADO GLOBAL
+   ================================================================ */
+
+const savedLang = localStorage.getItem('nexusLang');
+const savedTheme = localStorage.getItem('nexusTheme');
+
+let currentLang = translations[savedLang] ? savedLang : 'pt';
+let isDark = savedTheme === 'dark';
+let isProcessing = false;
+let redirecting = false;
+let map = null;
+let userMarker = null;
+let shareLinkActive = false;
+let shareTimer = null;
+
+/* ================================================================
+   REFERÊNCIAS DOM
+   ================================================================ */
+
+const themeBtn = document.getElementById('themeToggleBtn');
+const institutionalKeyInput = document.getElementById('institutionalKeyInput');
+const pinInput = document.getElementById('pinInput');
+const validateBtn = document.getElementById('validateBtn');
+const cancelBtn = document.getElementById('cancelBtn');
+const verifyForm = document.getElementById('verifyForm');
+const globalError = document.getElementById('globalErrorMessage');
+const globalSuccess = document.getElementById('globalSuccessMessage');
+const profileBadge = document.getElementById('profileBadge');
+const detectedProfileName = document.getElementById('detectedProfileName');
+const detectedProfileRole = document.getElementById('detectedProfileRole');
+const detectedProfileIcon = document.getElementById('detectedProfileIcon');
+const keyError = document.getElementById('keyError');
+const pinError = document.getElementById('pinError');
+const validateBtnText = document.getElementById('validateBtnText');
+const validateSpinner = document.getElementById('validateSpinner');
+const welcomeText = document.getElementById('welcomeText');
+const togglePinBtn = document.getElementById('togglePinBtn');
+const gpsStatus = document.getElementById('gpsStatus');
+const gpsStatusText = document.getElementById('gpsStatusText');
+const locationActions = document.getElementById('locationActions');
+const shareModal = document.getElementById('shareModal');
+
+/* ================================================================
+   TOAST NOTIFICATIONS
+   ================================================================ */
+
+function showToast(message, type = 'success', duration = 3500) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `nexus-toast ${type}`;
+    const icon = type === 'error' ? 'bi-x-circle-fill' : type === 'info' ? 'bi-info-circle-fill' : 'bi-check-circle-fill';
+    toast.innerHTML = `<i class="bi ${icon}"></i><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+/* ================================================================
+   APLICAR IDIOMA
+   ================================================================ */
+
+function applyLanguage() {
+    const t = translations[currentLang] || translations.pt;
+
+    document.getElementById('verifyTitle').innerText = t.verifyTitle;
+    document.getElementById('verifySubtitle').innerText = t.verifySubtitle;
+    document.getElementById('keyLabel').innerText = t.keyLabel;
+    document.getElementById('pinLabel').innerText = t.pinLabel;
+    document.getElementById('demoNote').innerText = t.demoNote;
+    document.getElementById('keyHint').innerHTML = t.keyHint;
+    document.getElementById('pinHint').innerHTML = t.pinHint;
+    document.getElementById('cancelBtnText').innerText = t.cancelBtnText;
+    document.getElementById('validateBtnText').innerText = t.validateBtnText;
+    document.getElementById('welcomeText').innerText = t.welcomeText;
+    document.getElementById('mapSearchInput').placeholder = t.searchPlaceholder;
+
+    clearValidationMessages();
+}
+
+/* ================================================================
+   LIMPAR MENSAGENS
+   ================================================================ */
+
+function clearValidationMessages() {
+    keyError.innerText = '';
+    pinError.innerText = '';
+    globalError.style.display = 'none';
+    globalSuccess.style.display = 'none';
+}
+
+/* ================================================================
+   VALIDAR CHAVE
+   ================================================================ */
+
+function validateKey() {
+    const key = institutionalKeyInput.value.trim().toUpperCase();
+    if (!key) {
+        keyError.innerText = translations[currentLang].keyRequired;
+        return false;
+    }
+    if (!/^HNX-[A-Z]{3}-\d{6}$/.test(key)) {
+        keyError.innerText = translations[currentLang].keyInvalid;
+        return false;
+    }
+    keyError.innerText = '';
+    return true;
+}
+
+/* ================================================================
+   VALIDAR PIN
+   ================================================================ */
+
+function validatePin() {
+    const pin = pinInput.value.trim();
+    if (!pin) {
+        pinError.innerText = translations[currentLang].pinRequired;
+        return false;
+    }
+    if (!/^\d{4,6}$/.test(pin)) {
+        pinError.innerText = translations[currentLang].pinInvalid;
+        return false;
+    }
+    pinError.innerText = '';
+    return true;
+}
+
+/* ================================================================
+   SHOW/HIDE PROFILE
+   ================================================================ */
+
+function showProfile(data) {
+    detectedProfileName.innerText = data.name;
+    detectedProfileRole.innerText = data.profile;
+    detectedProfileIcon.className = data.profileIcon || 'bi bi-person-badge';
+    profileBadge.style.display = 'block';
+}
+
+function hideProfile() {
+    profileBadge.style.display = 'none';
+}
+
+/* ================================================================
+   REDIRECIONAMENTO
+   ================================================================ */
+
+function redirectTo(url) {
+    if (redirecting) return;
+    redirecting = true;
+    window.location.replace(url);
+}
+
+function redirectTo403() {
+    redirectTo('403.html');
+}
+
+/* ================================================================
+   LOADING STATE
+   ================================================================ */
+
+function setLoading(loading) {
+    validateBtn.disabled = loading;
+    cancelBtn.disabled = loading;
+    institutionalKeyInput.disabled = loading;
+    pinInput.disabled = loading;
+    togglePinBtn.disabled = loading;
+
+    if (loading) {
+        validateBtnText.classList.add('d-none');
+        validateSpinner.classList.remove('d-none');
+    } else {
+        validateBtnText.classList.remove('d-none');
+        validateSpinner.classList.add('d-none');
+    }
+}
+
+/* ================================================================
+   SUBMISSÃO DO FORMULÁRIO
+   ================================================================ */
+
+verifyForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (isProcessing || redirecting) return;
+
+    clearValidationMessages();
+    hideProfile();
+
+    isProcessing = true;
+
+    const keyValid = validateKey();
+    const pinValid = validatePin();
+
+    if (!keyValid || !pinValid) {
+        isProcessing = false;
+        setTimeout(() => redirectTo403(), 250);
+        return;
+    }
+
+    setLoading(true);
+
+    await new Promise(resolve => setTimeout(resolve, 600));
+
+    const key = institutionalKeyInput.value.trim().toUpperCase();
+    const pin = pinInput.value.trim();
+
+    // Verificar chave
+    const keyData = institutionalKeys[key];
+
+    if (!keyData) {
+        // Chave não encontrada OU Cidadão (excluído) → 403
+        setLoading(false);
+        isProcessing = false;
+        showToast(translations[currentLang].keyNotFound, 'error');
+        redirectTo403();
+        return;
+    }
+
+    // Verificar PIN com hash SHA-256
+    const pinHash = await sha256(pin);
+
+    if (pinHash !== keyData.pinHash) {
+        setLoading(false);
+        isProcessing = false;
+        showToast(translations[currentLang].pinNotFound, 'error');
+        redirectTo403();
+        return;
+    }
+
+    // ✅ CREDENCIAL CORRETA
+    showProfile(keyData);
+    setLoading(false);
+    isProcessing = false;
+
+    showToast(translations[currentLang].accessGranted, 'success');
+    showSuccess(translations[currentLang].accessGranted, 2500);
+
+    setTimeout(() => {
+        redirectTo(keyData.redirect);
+    }, 1800);
+});
+
+/* ================================================================
+   CANCELAR SESSÃO
+   ================================================================ */
+
+cancelBtn.addEventListener('click', function () {
+    if (isProcessing || redirecting) return;
+    showToast(translations[currentLang].sessionCancelled, 'info');
+    showSuccess(translations[currentLang].sessionCancelled, 1600);
+    setTimeout(() => redirectTo('login.html'), 1200);
+});
+
+/* ================================================================
+   INPUTS
+   ================================================================ */
+
+institutionalKeyInput.addEventListener('input', function () {
+    this.value = this.value.toUpperCase().replace(/\s/g, '');
+    keyError.innerText = '';
+    hideProfile();
+});
+
+pinInput.addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 6);
+    pinError.innerText = '';
+    hideProfile();
+});
+
+/* ================================================================
+   TOGGLE PIN
+   ================================================================ */
+
+togglePinBtn.addEventListener('click', function () {
+    const isPassword = pinInput.type === 'password';
+    pinInput.type = isPassword ? 'text' : 'password';
+    const icon = togglePinBtn.querySelector('i');
+    icon.className = isPassword ? 'bi bi-eye' : 'bi bi-eye-slash';
+    togglePinBtn.setAttribute('aria-label', isPassword ? 'Ocultar PIN' : 'Mostrar PIN');
+    togglePinBtn.setAttribute('title', isPassword ? 'Ocultar PIN' : 'Mostrar PIN');
+});
+
+/* ================================================================
+   TEMA
+   ================================================================ */
+
+function setTheme(enableDark) {
+    isDark = Boolean(enableDark);
+    const icon = themeBtn.querySelector('i');
+    if (isDark) {
+        document.body.classList.add('dark');
+        localStorage.setItem('nexusTheme', 'dark');
+        icon.className = 'bi bi-sun-fill';
+        themeBtn.setAttribute('aria-label', 'Ativar tema claro');
+        themeBtn.setAttribute('title', 'Ativar tema claro');
+    } else {
+        document.body.classList.remove('dark');
+        localStorage.setItem('nexusTheme', 'light');
+        icon.className = 'bi bi-moon-stars';
+        themeBtn.setAttribute('aria-label', 'Ativar tema escuro');
+        themeBtn.setAttribute('title', 'Ativar tema escuro');
+    }
+}
+
+themeBtn.addEventListener('click', () => setTheme(!isDark));
+
+/* ================================================================
+   IDIOMA
+   ================================================================ */
+
+document.querySelectorAll('.lang-option').forEach(option => {
+    option.addEventListener('click', function (event) {
+        event.preventDefault();
+        const selectedLang = option.getAttribute('data-lang');
+        if (!translations[selectedLang]) return;
+        currentLang = selectedLang;
+        localStorage.setItem('nexusLang', currentLang);
+        applyLanguage();
+        showToast('Idioma alterado: ' + option.innerText.trim(), 'info', 2000);
+    });
+});
+
+/* ================================================================
+   USER SUBMENU
+   ================================================================ */
+
+const userAvatarBtn = document.getElementById('userAvatarBtn');
+const userSubmenu = document.getElementById('userSubmenu');
+
+userAvatarBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    userSubmenu.classList.toggle('active');
+});
+
+document.addEventListener('click', function () {
+    userSubmenu.classList.remove('active');
+});
+
+document.querySelectorAll('.submenu-item').forEach(item => {
+    item.addEventListener('click', function () {
+        const action = this.getAttribute('data-action');
+        if (action === 'sair') {
+            showToast(translations[currentLang].sessionCancelled, 'info');
+            setTimeout(() => redirectTo('login.html'), 800);
+        } else {
+            showToast('Funcionalidade: ' + this.innerText.trim(), 'info', 2000);
+        }
+        userSubmenu.classList.remove('active');
+    });
+});
+
+/* ================================================================
+   LEAFLET MAP — ANGOLA
+   ================================================================ */
+
+function initMap() {
+    map = L.map('map', {
+        center: [-11.2027, 17.8739],
+        zoom: 6,
+        zoomControl: false
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18
+    }).addTo(map);
+
+    // Custom SVG markers
+    const markerIcon = L.divIcon({
+        className: 'custom-marker',
+        html: `<svg width="28" height="36" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.268 21.732 0 14 0z" fill="#1f8a5b"/>
+            <circle cx="14" cy="14" r="5" fill="#fff"/>
+        </svg>`,
+        iconSize: [28, 36],
+        iconAnchor: [14, 36],
+        popupAnchor: [0, -36]
+    });
+
+    // Add some example markers in Angola
+    const points = [
+        { lat: -8.8390, lng: 13.2894, name: 'Luanda - Hospital Josina Machel', type: 'hospital' },
+        { lat: -12.5763, lng: 13.4055, name: 'Benguela - Escola Primária', type: 'school' },
+        { lat: -14.9177, lng: 13.4925, name: 'Huambo - Governo Provincial', type: 'gov' },
+        { lat: -9.5402, lng: 16.3410, name: 'Malanje - Mercado Central', type: 'market' },
+        { lat: -11.2027, lng: 17.8739, name: 'Centro de Angola', type: 'all' }
+    ];
+
+    points.forEach(p => {
+        L.marker([p.lat, p.lng], { icon: markerIcon })
+            .addTo(map)
+            .bindPopup(`<strong>${p.name}</strong><br><small>Lat: ${p.lat.toFixed(4)}, Lng: ${p.lng.toFixed(4)}</small>`)
+            .on('click', () => showMapInfo(p));
+    });
+
+    // Map controls (zoom)
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    // Layer control
+    const baseLayers = {
+        'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'OpenTopoMap': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png')
+    };
+    L.control.layers(baseLayers).addTo(map);
+}
+
+/* ================================================================
+   SHOW MAP INFO PANEL
+   ================================================================ */
+
+function showMapInfo(p) {
+    const panel = document.getElementById('mapInfoPanel');
+    const t = translations[currentLang];
+    panel.innerHTML = `
+        <strong>${t.mapInfoTitle}:</strong> ${p.name}<br>
+        <small>Lat: ${p.lat.toFixed(5)}, Lng: ${p.lng.toFixed(5)}</small>
+    `;
+    panel.classList.add('active');
+}
+
+/* ================================================================
+   GPS — GEOLOCATION API
+   ================================================================ */
+
+function updateGpsStatus(state, text) {
+    gpsStatus.className = 'gps-status ' + state;
+    gpsStatusText.innerText = text;
+}
+
+function locateUser() {
+    if (!navigator.geolocation) {
+        updateGpsStatus('error', translations[currentLang].gpsUnavailable);
+        showToast(translations[currentLang].gpsUnavailable, 'error');
+        return;
+    }
+
+    updateGpsStatus('loading', 'A obter localização...');
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const { latitude, longitude, accuracy } = position.coords;
+            updateGpsStatus('ok', translations[currentLang].gpsActive);
+
+            if (userMarker) map.removeLayer(userMarker);
+
+            const youAreHere = translations[currentLang].youAreHere;
+            userMarker = L.marker([latitude, longitude])
+                .addTo(map)
+                .bindPopup(`<strong>${youAreHere}</strong><br>Precisão: ${accuracy.toFixed(0)}m`)
+                .openPopup();
+
+            map.setView([latitude, longitude], 13);
+
+            locationActions.style.display = 'flex';
+            showToast(translations[currentLang].gpsActive, 'success');
+        },
+        error => {
+            let msg = translations[currentLang].gpsError;
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    msg = translations[currentLang].gpsDenied;
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    msg = translations[currentLang].gpsUnavailable;
+                    break;
+                case error.TIMEOUT:
+                    msg = translations[currentLang].gpsTimeout;
+                    break;
+            }
+            updateGpsStatus('error', msg);
+            showToast(msg, 'error');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+}
+
+document.getElementById('locateBtn').addEventListener('click', locateUser);
+
+/* ================================================================
+   MAP SEARCH (Nominatim geocoding)
+   ================================================================ */
+
+const searchInput = document.getElementById('mapSearchInput');
+const searchResults = document.getElementById('mapSearchResults');
+let searchTimeout = null;
+
+searchInput.addEventListener('input', function () {
+    clearTimeout(searchTimeout);
+    const query = this.value.trim();
+    if (query.length < 3) {
+        searchResults.classList.remove('active');
+        return;
+    }
+    searchTimeout = setTimeout(async () => {
+        try {
+            const resp = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=ao&limit=5`,
+                { headers: { 'Accept-Language': currentLang } }
+            );
+            const data = await resp.json();
+            searchResults.innerHTML = '';
+            if (data.length === 0) {
+                searchResults.innerHTML = '<div class="result-item">Nenhum resultado encontrado.</div>';
+            } else {
+                data.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'result-item';
+                    div.innerText = item.display_name;
+                    div.addEventListener('click', () => {
+                        const lat = parseFloat(item.lat);
+                        const lng = parseFloat(item.lon);
+                        map.setView([lat, lng], 14);
+                        L.marker([lat, lng])
+                            .addTo(map)
+                            .bindPopup(`<strong>${item.display_name}</strong>`)
+                            .openPopup();
+                        showMapInfo({ lat, lng, name: item.display_name });
+                        searchResults.classList.remove('active');
+                        searchInput.value = item.display_name;
+                    });
+                    searchResults.appendChild(div);
+                });
+            }
+            searchResults.classList.add('active');
+        } catch (err) {
+            console.error(err);
+        }
+    }, 400);
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.map-search-box')) {
+        searchResults.classList.remove('active');
+    }
+});
+
+/* ================================================================
+   MAP FILTERS
+   ================================================================ */
+
+document.querySelectorAll('.map-filter-chip').forEach(chip => {
+    chip.addEventListener('click', function () {
+        document.querySelectorAll('.map-filter-chip').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        showToast('Filtro: ' + this.innerText, 'info', 1500);
+    });
+});
+
+/* ================================================================
+   TOGGLE VIEW (mapa/lista) & GLOBO
+   ================================================================ */
+
+let isListView = false;
+document.getElementById('toggleViewBtn').addEventListener('click', function () {
+    isListView = !isListView;
+    this.classList.toggle('active');
+    if (isListView) {
+        this.innerHTML = '<i class="bi bi-map"></i> Mapa';
+        document.getElementById('map').style.display = 'none';
+        showToast('Modo lista ativado', 'info', 1500);
+    } else {
+        this.innerHTML = '<i class="bi bi-list-ul"></i> Lista';
+        document.getElementById('map').style.display = 'block';
+        showToast('Modo mapa ativado', 'info', 1500);
+    }
+});
+
+document.getElementById('globeBtn').addEventListener('click', function () {
+    showToast('🌍 Globo terrestre — integração Google Earth disponível em produção', 'info', 3000);
+});
+
+/* ================================================================
+   SHARE LOCATION
+   ================================================================ */
+
+document.getElementById('shareLocationBtn').addEventListener('click', function () {
+    const t = translations[currentLang];
+    const linkInput = document.getElementById('shareLinkInput');
+    const modal = document.getElementById('shareModal');
+
+    if (!navigator.geolocation) {
+        showToast(t.gpsUnavailable, 'error');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const { latitude, longitude } = position.coords;
+            const fakeToken = btoa(`${latitude},${longitude},${Date.now()}`).slice(0, 16);
+            const link = `${window.location.origin}/share?token=${fakeToken}&lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}`;
+            linkInput.value = link;
+            modal.classList.add('active');
+            shareLinkActive = true;
+            document.getElementById('revokeShareBtn').style.display = 'inline-flex';
+            showToast(t.shareCreated, 'success');
+        },
+        error => {
+            showToast(t.gpsError, 'error');
+        }
+    );
+});
+
+document.getElementById('copyShareLinkBtn').addEventListener('click', function () {
+    const input = document.getElementById('shareLinkInput');
+    input.select();
+    document.execCommand('copy');
+    showToast(translations[currentLang].shareCopied, 'success');
+});
+
+document.getElementById('shareNativeBtn').addEventListener('click', async function () {
+    const link = document.getElementById('shareLinkInput').value;
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: 'Human Nexus — Localização', text: 'Veja a minha localização:', url: link });
+        } catch (err) {
+            console.log('Share cancelled', err);
+        }
+    } else {
+        showToast('Partilha nativa não suportada neste navegador', 'info');
+    }
+});
+
+document.getElementById('closeShareModalBtn').addEventListener('click', function () {
+    document.getElementById('shareModal').classList.remove('active');
+});
+
+document.getElementById('revokeShareBtn').addEventListener('click', function () {
+    shareLinkActive = false;
+    document.getElementById('shareLinkInput').value = '';
+    document.getElementById('shareModal').classList.remove('active');
+    this.style.display = 'none';
+    showToast(translations[currentLang].shareRevoked, 'info');
+});
+
+/* ================================================================
+   COPY COORDS / PLACE
+   ================================================================ */
+
+document.getElementById('copyCoordsBtn').addEventListener('click', function () {
+    const t = translations[currentLang];
+    navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        navigator.clipboard.writeText(`${latitude},${longitude}`);
+        showToast(t.coordsCopied, 'success');
+    }, () => showToast(t.gpsError, 'error'));
+});
+
+document.getElementById('copyPlaceBtn').addEventListener('click', function () {
+    const t = translations[currentLang];
+    const panel = document.getElementById('mapInfoPanel');
+    const text = panel.innerText || 'Local não selecionado';
+    navigator.clipboard.writeText(text);
+    showToast(t.placeCopied, 'success');
+});
+
+/* ================================================================
+   INICIALIZAÇÃO
+   ================================================================ */
+
+function init() {
+    setTheme(isDark);
+    applyLanguage();
+    initMap();
+    updateGpsStatus('', translations[currentLang].gpsInactive);
+}
+
+init();
+
+</script>
+
+</body>
+</html>

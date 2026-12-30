@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>422 Unprocessable Entity | BG 422</title>
+    <meta name="description" content="Página de erro 422 Unprocessable Entity com tema claro-escuro, multilíngue e design inspirado em BG 422">
+    <meta name="theme-color" content="#0a0a0a">
+    
+    <!-- Google Fonts & Font Awesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="stylesheet" href="../../css/error/422.css" />
+    
+    
+</head>
+<body>
+
+<!-- CONTROLES FLUTUANTES: TEMA + IDIOMA -->
+<div class="floating-controls">
+    <div class="theme-switch-wrapper">
+        <label class="toggle-switch">
+            <input type="checkbox" id="themeToggleCheckbox">
+            <span class="slider">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </span>
+        </label>
+    </div>
+    <div class="lang-dropdown">
+        <i class="fas fa-globe"></i>
+        <select id="langSelect" aria-label="Select language">
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+        </select>
+    </div>
+</div>
+
+<!-- CARTÃO PRINCIPAL - ERRO 422 UNPROCESSABLE ENTITY -->
+<div class="glass-card">
+    <!-- Imagem mantida (503.png) - não alterada conforme solicitado -->
+    <img src="../../images/assets/error/422.png" style="width: 100%;" class="error-code"/>
+    
+    <!-- Título principal: Unprocessable Entity (i18n) -->
+    <h1 data-i18n="error_title">Unprocessable Entity</h1>
+    
+    <!-- Subtítulo: 422 Unprocessable Entity – Verifique os dados -->
+    <div class="error-subtitle" data-i18n="error_subtitle">422 Unprocessable Entity – Check your data</div>
+    
+    <!-- Descrição detalhada do erro 422 -->
+    <p class="description" data-i18n="error_description">
+        The request was well-formed but was unable to be processed due to semantic errors.
+        Please review the submitted data and try again.
+    </p>
+    
+    <!-- Grupo de ações: Try Again + Logout -->
+    <div class="actions-group">
+        <a href="422.html"> 
+        <button id="retryButton" class="action-btn">
+            <i class="fas fa-sync-alt"></i> 
+            <span data-i18n="retry_button">Try Again</span>
+        </button>
+        </a>
+        <a href="../validator/logout.html" id="logoutLink" class="action-btn logout-btn">
+            <i class="fas fa-sign-out-alt"></i> 
+            <span data-i18n="logout_button">Logout</span>
+        </a>
+    </div>
+</div>
+
+    <script src="../../js/error/422.js"></script>
+
+</body>
+</html>

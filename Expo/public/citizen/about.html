@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIMBARA | Conectar · Proteger · Transformar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../css/citizen/about.css" />
+  
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="campus-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <a href="index.html">
+          <img src="../../images/assets/citizen/kimbara-logo-rbg.png" 
+             class="about-box"/>
+        </a>
+      </div>
+      <div>
+        <h1>KIMBARA</h1>
+        <div class="tagline">A força da união · A inteligência da proteção</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header" onclick="openModal('modalCriar')"><i class="bi bi-plus-lg"></i> Criar</button>
+      <button class="btn-header" onclick="showNotifications()"><i class="bi bi-bell"></i> <span id="notifCount" style="background:#FFC107;color:#1a1a1a;border-radius:50%;padding:0 5px;font-size:0.7rem;">3</span></button>
+      <img class="user-avatar" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=80&h=80&fit=crop&crop=faces" alt="User" onclick="showUserProfile()">
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero-banner">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h2>KIMBARA — TECNOLOGIA PARA A HUMANIDADE</h2>
+        <p>A finalidade do KIMBARA é utilizar a tecnologia para identificar, comunicar, conectar e contribuir para a resolução dos principais problemas humanos e comunitários, aproximando pessoas em situação de vulnerabilidade de cidadãos, voluntários, organizações e instituições capazes de prestar apoio.</p>
+        <div class="flow-steps">
+          <div class="flow-step" onclick="navigateTo('aprender')"><i class="bi bi-heart"></i> CONECTAR</div>
+          <div class="flow-step" onclick="navigateTo('participar')"><i class="bi bi-shield-check"></i> PROTEGER</div>
+          <div class="flow-step" onclick="navigateTo('perguntar')"><i class="bi bi-people"></i> COOPERAR</div>
+          <div class="flow-step" onclick="navigateTo('discutir')"><i class="bi bi-lightning"></i> AGIR</div>
+          <div class="flow-step" onclick="navigateTo('evoluir')"><i class="bi bi-globe"></i> TRANSFORMAR</div>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <div class="hero-nurse">
+          <img src="../../images/assets/citizen/welcome-kimb.png" 
+               style="width:100%; height:100%; object-fit:cover;" 
+               alt="Comunidade"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+
+    <!-- Community Flow -->
+    <div class="community-flow">
+      <div class="flow-item">
+        <div class="flow-icon"><i class="bi bi-exclamation-triangle"></i></div>
+        <span>Necessidade</span>
+      </div>
+      <div class="flow-arrow"><i class="bi bi-chevron-right"></i></div>
+      <div class="flow-item">
+        <div class="flow-icon"><i class="bi bi-people-fill"></i></div>
+        <span>Comunidade</span>
+      </div>
+      <div class="flow-arrow"><i class="bi bi-chevron-right"></i></div>
+      <div class="flow-item">
+        <div class="flow-icon"><i class="bi bi-building"></i></div>
+        <span>Organizações</span>
+      </div>
+      <div class="flow-arrow"><i class="bi bi-chevron-right"></i></div>
+      <div class="flow-item">
+        <div class="flow-icon"><i class="bi bi-hand-thumbs-up"></i></div>
+        <span>Acção</span>
+      </div>
+      <div class="flow-arrow"><i class="bi bi-chevron-right"></i></div>
+      <div class="flow-item">
+        <div class="flow-icon"><i class="bi bi-heart-fill"></i></div>
+        <span>Impacto</span>
+      </div>
+    </div>
+
+    <div class="layout-grid">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="col-left">
+        <div class="sidebar">
+          <div class="sidebar-header">
+            <i class="bi bi-grid-1x2"></i> KIMBARA
+          </div>
+          <ul class="sidebar-menu">
+            <li><a href="#" class="active" onclick="navigateTo('destaques')"><i class="bi bi-star"></i> Destaques</a></li>
+            <li><a href="#" onclick="navigateTo('artigos')"><i class="bi bi-file-text"></i> Artigos</a></li>
+            <li><a href="#" onclick="navigateTo('materiais')"><i class="bi bi-folder2-open"></i> Materiais</a></li>
+            <li><a href="#" onclick="navigateTo('multimedia')"><i class="bi bi-play-btn"></i> Multimédia</a></li>
+            <li><a href="#" onclick="navigateTo('cursos')"><i class="bi bi-journal-bookmark"></i> Formação <span class="sidebar-badge">12</span></a></li>
+            <li><a href="#" onclick="navigateTo('comunidade')"><i class="bi bi-people"></i> Comunidade</a></li>
+            <li><a href="#" onclick="navigateTo('biblioteca')"><i class="bi bi-book"></i> Biblioteca</a></li>
+            <li><a href="#" onclick="navigateTo('eventos')"><i class="bi bi-calendar-event"></i> Eventos</a></li>
+            <li><a href="#" onclick="navigateTo('estagios')"><i class="bi bi-heart"></i> Apoio Comunitário</a></li>
+            <li><a href="#" onclick="navigateTo('kimbaedu')"><i class="bi bi-robot"></i> KIMBA EDU</a></li>
+            <li><a href="#" onclick="navigateTo('certificados')"><i class="bi bi-award"></i> Certificados</a></li>
+            <li><a href="#" onclick="openModal('modalAcerca')"><i class="bi bi-info-circle"></i> Acerca de Nós</a></li>
+          </ul>
+        </div>
+
+        <div class="card-box mt-3">
+          <div class="card-head">KIMBA EDU</div>
+          <div class="card-body-inner">
+            <div class="vita-box" style="flex-direction:column; text-align:center; padding:12px;">
+              <div class="vita-robot" style="margin:0 auto 8px;">
+                <i class="bi bi-robot"></i>
+              </div>
+              <h6 style="font-size:0.85rem;">Assistente Inteligente</h6>
+              <p style="font-size:0.72rem;">Ajuda a identificar necessidades, sugere caminhos de apoio e conecta pessoas a soluções e voluntários.</p>
+              <button class="btn-entrar mt-2" style="width:100%;" onclick="askVita()">Perguntar à KIMBA</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER -->
+      <main class="col-center">
+
+        <!-- SALAS DE ACÇÃO -->
+        <div class="card-box">
+          <div class="card-head">
+            <span><i class="bi bi-door-open me-1"></i> SALAS DE ACÇÃO E APRENDIZAGEM</span>
+            <button class="btn-entrar" style="font-size:0.7rem;" onclick="openModal('modalCriarSala')">+ Criar Sala</button>
+          </div>
+          <div class="card-body-inner">
+            <div class="salas-grid" id="salasGrid">
+              <div class="sala-card" onclick="entrarSala('Combate à Fome e Miséria')">
+                <span class="sala-count">245</span>
+                <div class="sala-icon"><i class="bi bi-basket"></i></div>
+                <h6>Combate à Fome</h6>
+                <div class="sala-meta">32 acções</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Pessoas Desaparecidas')">
+                <span class="sala-count">189</span>
+                <div class="sala-icon"><i class="bi bi-person-x"></i></div>
+                <h6>Pessoas Desaparecidas</h6>
+                <div class="sala-meta">48 alertas</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Protecção dos Vulneráveis')">
+                <span class="sala-count">312</span>
+                <div class="sala-icon"><i class="bi bi-shield-heart"></i></div>
+                <h6>Protecção Vulneráveis</h6>
+                <div class="sala-meta">56 apoios</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Infraestruturas e Iluminação')">
+                <span class="sala-count">97</span>
+                <div class="sala-icon"><i class="bi bi-lightbulb"></i></div>
+                <h6>Iluminação & Infra</h6>
+                <div class="sala-meta">21 pedidos</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Acesso a Serviços Essenciais')">
+                <span class="sala-count">134</span>
+                <div class="sala-icon"><i class="bi bi-hospital"></i></div>
+                <h6>Serviços Essenciais</h6>
+                <div class="sala-meta">28 localizações</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Saúde Comunitária')">
+                <span class="sala-count">156</span>
+                <div class="sala-icon"><i class="bi bi-heart-pulse"></i></div>
+                <h6>Saúde Comunitária</h6>
+                <div class="sala-meta">19 conteúdos</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Educação e Formação')">
+                <span class="sala-count">178</span>
+                <div class="sala-icon"><i class="bi bi-mortarboard"></i></div>
+                <h6>Educação & Formação</h6>
+                <div class="sala-meta">24 cursos</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Prevenção e Segurança')">
+                <span class="sala-count">203</span>
+                <div class="sala-icon"><i class="bi bi-shield-check"></i></div>
+                <h6>Prevenção & Segurança</h6>
+                <div class="sala-meta">35 acções</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Solidariedade e Voluntariado')">
+                <span class="sala-count">88</span>
+                <div class="sala-icon"><i class="bi bi-hands"></i></div>
+                <h6>Solidariedade</h6>
+                <div class="sala-meta">15 iniciativas</div>
+              </div>
+              <div class="sala-card" onclick="entrarSala('Investigação e Dados')">
+                <span class="sala-count">67</span>
+                <div class="sala-icon"><i class="bi bi-search"></i></div>
+                <h6>Investigação & Dados</h6>
+                <div class="sala-meta">12 estudos</div>
+              </div>
+              <div class="sala-card create-sala" onclick="openModal('modalCriarSala')">
+                <div class="sala-icon"><i class="bi bi-plus-lg"></i></div>
+                <h6>Criar Sala de Acção</h6>
+                <div class="sala-meta">Novo tema</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FEED DA COMUNIDADE -->
+        <div class="card-box">
+          <div class="card-head">
+            <span><i class="bi bi-rss me-1"></i> FEED DA COMUNIDADE</span>
+            <small style="opacity:0.85; font-weight:500;">Mais recentes</small>
+          </div>
+          <div class="card-body-inner" id="feedComunidade">
+            <div class="feed-item">
+              <div class="feed-avatar">JS</div>
+              <div class="feed-content">
+                <div>
+                  <span class="feed-author">Voluntário João Santos</span>
+                  <span class="feed-time">· Sala Combate à Fome · há 2h</span>
+                </div>
+                <div class="feed-text">Nova iniciativa de distribuição de alimentos em Malanje. Famílias identificadas e apoio em curso. Quem puder contribuir, contacte a sala.</div>
+                <div class="feed-attach" onclick="downloadFile('Lista de Necessidades.pdf')"><i class="bi bi-file-earmark-pdf"></i> Lista de Necessidades.pdf</div>
+                <div class="feed-actions">
+                  <span onclick="likePost(this)"><i class="bi bi-hand-thumbs-up text-success"></i> Útil (24)</span>
+                  <span onclick="commentPost(this)"><i class="bi bi-chat text-primary"></i> Comentar (8)</span>
+                  <span onclick="savePost(this)"><i class="bi bi-bookmark text-warning"></i> Guardar</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-avatar">MC</div>
+              <div class="feed-content">
+                <div>
+                  <span class="feed-author">Voluntária Maria Costa</span>
+                  <span class="feed-time">· Sala Protecção Vulneráveis · há 5h</span>
+                </div>
+                <div class="feed-text">Áudio educativo sobre cuidados a idosos isolados. Duração: 12 minutos. Ideal para voluntários e familiares.</div>
+                <div class="feed-attach" onclick="downloadFile('Podcast: Cuidar dos Mais Vulneráveis')"><i class="bi bi-headphones"></i> Podcast: Cuidar dos Mais Vulneráveis</div>
+                <div class="feed-actions">
+                  <span onclick="likePost(this)"><i class="bi bi-hand-thumbs-up text-success"></i> Útil (41)</span>
+                  <span onclick="commentPost(this)"><i class="bi bi-chat text-primary"></i> Comentar (12)</span>
+                  <span onclick="savePost(this)"><i class="bi bi-bookmark text-warning"></i> Guardar</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-avatar">AP</div>
+              <div class="feed-content">
+                <div>
+                  <span class="feed-author">Cidadão António Pedro</span>
+                  <span class="feed-time">· Sala Pessoas Desaparecidas · ontem</span>
+                </div>
+                <div class="feed-text">Discussão aberta: Como podemos melhorar a articulação entre comunidades, voluntários e autoridades quando alguém desaparece? Partilhem experiências.</div>
+                <div class="feed-actions">
+                  <span onclick="likePost(this)"><i class="bi bi-hand-thumbs-up text-success"></i> Útil (67)</span>
+                  <span onclick="commentPost(this)"><i class="bi bi-chat text-primary"></i> Comentar (23)</span>
+                  <span onclick="savePost(this)"><i class="bi bi-bookmark text-warning"></i> Guardar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRECISA DE AJUDA -->
+        <div class="card-box">
+          <div class="card-head"><i class="bi bi-question-circle me-1"></i> PRECISA DE AJUDA OU TEM UMA NECESSIDADE?</div>
+          <div class="card-body-inner">
+            <div class="ask-box">
+              <label class="form-label" style="font-weight:700; color:#CE1126; font-size:0.85rem;">Descreva a situação ou a sua dúvida</label>
+              <textarea id="perguntaTexto" placeholder="Ex: Família em situação de vulnerabilidade, pessoa desaparecida, falta de iluminação, necessidade de serviço essencial..."></textarea>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <select class="form-select form-select-sm" style="max-width:200px; font-size:0.8rem;" id="perguntaCategoria">
+                  <option>Combate à Fome</option>
+                  <option>Pessoas Desaparecidas</option>
+                  <option>Protecção Vulneráveis</option>
+                  <option>Infraestruturas</option>
+                  <option>Serviços Essenciais</option>
+                  <option>Geral</option>
+                </select>
+                <button class="btn-primary-vita" onclick="enviarPergunta()">
+                   Enviar <i class="bi bi-send me-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMO FUNCIONA -->
+        <div class="card-box">
+          <div class="card-head"><i class="bi bi-info-circle me-1"></i> COMO FUNCIONA?</div>
+          <div class="card-body-inner">
+            <div class="como-funciona">
+              <div class="passo" onclick="navigateTo('escolher-sala')">
+                <div class="passo-num">1</div>
+                <h6>Identifique a necessidade</h6>
+                <p>Escolha a sala ou reporte a situação</p>
+              </div>
+              <div class="passo" onclick="navigateTo('explorar-conteudos')">
+                <div class="passo-num">2</div>
+                <h6>Explore recursos</h6>
+                <p>Materiais, contactos e orientações</p>
+              </div>
+              <div class="passo" onclick="navigateTo('participar-discussoes')">
+                <div class="passo-num">3</div>
+                <h6>Conecte-se</h6>
+                <p>Comunidade, voluntários e instituições</p>
+              </div>
+              <div class="passo" onclick="navigateTo('responder-actividades')">
+                <div class="passo-num">4</div>
+                <h6>Mobilize apoio</h6>
+                <p>Participe, ajude e acompanhe</p>
+              </div>
+              <div class="passo" onclick="navigateTo('aprender-evoluir')">
+                <div class="passo-num">5</div>
+                <h6>Transforme vidas</h6>
+                <p>Impacto real e contínuo</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- RIGHT COLUMN -->
+      <aside class="col-right">
+
+        <!-- AO VIVO -->
+        <div class="card-box">
+          <div class="card-head">
+            <span><i class="bi bi-broadcast me-1"></i> AO VIVO AGORA</span>
+            <span class="badge-live">● AO VIVO</span>
+          </div>
+          <div class="card-body-inner">
+            <div class="live-card">
+              <div class="live-thumb"><i class="bi bi-camera-video"></i></div>
+              <div class="live-info">
+                <h6>Solidariedade e Acção Comunitária</h6>
+                <p><i class="bi bi-people"></i> 128 participantes · Coord. Ana Costa</p>
+                <button class="btn-entrar" onclick="startVideoCall('Solidariedade e Acção Comunitária')">ENTRAR NA SALA</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GOOGLE MAPS -->
+        <div class="card-box">
+          <div class="card-head">
+            <span><i class="bi bi-geo-alt me-1"></i> LOCALIZAÇÃO</span>
+          </div>
+          <div class="card-body-inner">
+            <p style="font-size:0.8rem; margin-bottom:8px; color:#CE1126; font-weight:600;">
+              Centro de Apoio Comunitário · Malanje, Angola
+            </p>
+            <div class="map-container">
+              <iframe 
+                src="https://maps.google.com/maps?q=-9.54478,16.35744&hl=pt&z=15&output=embed" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="no-referrer-when-downgrade">
+              </iframe>
+            </div>
+            <button class="btn-primary-vita mt-2 w-100" style="font-size:0.78rem;" onclick="window.open('https://www.google.com/maps?q=-9.54478,16.35744','_blank')">
+              <i class="bi bi-map me-1"></i> Abrir no Google Maps
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVIDADE RECENTE -->
+        <div class="card-box">
+          <div class="card-head"><i class="bi bi-activity me-1"></i> ACTIVIDADE RECENTE</div>
+          <div class="card-body-inner">
+            <div class="activity-item">
+              <div class="activity-dot"></div>
+              <div><strong>Nova iniciativa</strong> de apoio alimentar registada</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:#198754;"></div>
+              <div><strong>Alerta respondido</strong> por equipa de voluntários</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:#fd7e14;"></div>
+              <div><strong>Pedido de iluminação</strong> encaminhado</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:#6f42c1;"></div>
+              <div><strong>Discussão aberta</strong> sobre protecção de idosos</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot"></div>
+              <div><strong>12 novos membros</strong> entraram na comunidade</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHONE MOCKUP -->
+        <div class="card-box1">
+          <div class="card-head"><i class="bi bi-phone me-1"></i> APP KIMBARA</div>
+          <div class="card-body-inner" style="padding:12px;">
+            <div class="phone-mock">
+              <div class="phone-screen">
+                <div class="phone-header">
+                  <div style="font-size:0.65rem; opacity:0.9;">KIMBARA · Localização</div>
+                  <div>Centro de Apoio · Malanje</div>
+                </div>
+                <div class="phone-chat" id="phoneChat" style="padding:0; background:#FFF8E1;">
+                  <div style="height:160px; width:100%;">
+                    <iframe 
+                      src="https://maps.google.com/maps?q=-9.54478,16.35744&hl=pt&z=14&output=embed" 
+                      style="width:100%; height:100%; border:0;"
+                      loading="lazy">
+                    </iframe>
+                  </div>
+                  <div style="padding:10px;">
+                    <div class="chat-bubble">
+                      <div class="chat-user">KIMBA EDU</div>
+                      Localização do Centro de Apoio Comunitário de Malanje carregada. Pode usar o mapa para orientações.
+                    </div>
+                    <div class="chat-bubble">
+                      <div class="chat-user">Cidadã Marta</div>
+                      Obrigada! Já sei como chegar ao local de apoio.
+                    </div>
+                  </div>
+                </div>
+                <div class="phone-input">
+                  <input type="text" placeholder="Escrever mensagem..." id="phoneMessageInput" onkeypress="if(event.key==='Enter')sendPhoneMessage()">
+                  <button onclick="sendPhoneMessage()"><i class="bi bi-send-fill"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CRIAR -->
+        <div class="criar-panel">
+          <div class="section-label">Criar</div>
+          <div class="criar-grid">
+            <div class="criar-btn" onclick="openCreateModal('artigo')"><i class="bi bi-file-text"></i>Artigo</div>
+            <div class="criar-btn" onclick="openCreateModal('material')"><i class="bi bi-folder"></i>Material</div>
+            <div class="criar-btn" onclick="openCreateModal('video')"><i class="bi bi-camera-video"></i>Vídeo</div>
+            <div class="criar-btn" onclick="openCreateModal('audio')"><i class="bi bi-headphones"></i>Áudio</div>
+            <div class="criar-btn" onclick="openCreateModal('curso')"><i class="bi bi-journal-bookmark"></i>Curso</div>
+            <div class="criar-btn" onclick="openModal('modalCriarSala')"><i class="bi bi-door-open"></i>Sala</div>
+            <div class="criar-btn" onclick="openCreateModal('live')"><i class="bi bi-broadcast"></i>Ao Vivo</div>
+            <div class="criar-btn" onclick="openCreateModal('actividade')"><i class="bi bi-pencil-square"></i>Acção</div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <div class="campus-footer">
+    <strong>KIMBARA</strong> · Sistema Integrado de Monitorização, Assistência, Resposta e Aliança Comunitária<br>
+    Conectar · Proteger · Transformar · Feito em África, para África e para o mundo<br>
+    <small>A força da união. A inteligência da proteção. · Juntos, podemos fazer a diferença.</small>
+  </div>
+
+  <!-- VIDEO CALL CONTAINER -->
+  <div class="video-call-container" id="videoCallContainer">
+    <div style="text-align:center; margin-bottom:20px;">
+      <h3 id="videoCallTitle">Sala Virtual</h3>
+      <p style="opacity:0.8;" id="videoCallParticipants">Conectando...</p>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+    <div class="video-controls">
+      <button class="video-control-btn" onclick="toggleMic()" id="micBtn"><i class="bi bi-mic"></i></button>
+      <button class="video-control-btn" onclick="toggleCamera()" id="camBtn"><i class="bi bi-camera-video"></i></button>
+      <button class="video-control-btn" onclick="toggleScreenShare()" id="screenBtn"><i class="bi bi-display"></i></button>
+      <button class="video-control-btn" onclick="toggleChat()"><i class="bi bi-chat-dots"></i></button>
+      <button class="video-control-btn end" onclick="endVideoCall()"><i class="bi bi-telephone"></i></button>
+    </div>
+  </div>
+
+  <!-- MODAL CRIAR SALA -->
+  <div class="modal-overlay" id="modalCriarSala">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span><i class="bi bi-door-open me-2"></i>Criar Sala de Acção</span>
+        <button class="modal-close" onclick="closeModal('modalCriarSala')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Nome da Sala</label>
+          <input type="text" class="form-control" id="salaNome" placeholder="Ex: Combate à Fome em Malanje">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Descrição</label>
+          <textarea class="form-control" rows="3" id="salaDesc" placeholder="Descreva o objectivo da sala..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Categoria</label>
+          <select class="form-select" id="salaCat">
+            <option>Combate à Fome e Miséria</option>
+            <option>Pessoas Desaparecidas</option>
+            <option>Protecção dos Vulneráveis</option>
+            <option>Infraestruturas e Iluminação</option>
+            <option>Acesso a Serviços Essenciais</option>
+            <option>Saúde Comunitária</option>
+            <option>Educação e Formação</option>
+            <option>Prevenção e Segurança</option>
+            <option>Solidariedade e Voluntariado</option>
+            <option>Investigação e Dados</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Tipo de Acesso</label>
+          <div class="form-check"><input class="form-check-input" type="radio" name="acesso" id="ac1" checked> <label class="form-check-label" for="ac1">Pública</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="acesso" id="ac2"> <label class="form-check-label" for="ac2">Apenas utilizadores registados</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="acesso" id="ac3"> <label class="form-check-label" for="ac3">Apenas voluntários</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="acesso" id="ac4"> <label class="form-check-label" for="ac4">Apenas instituições</label></div>
+          <div class="form-check"><input class="form-check-input" type="radio" name="acesso" id="ac5"> <label class="form-check-label" for="ac5">Privada (convidados)</label></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Permissões</label>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="p1" checked> <label class="form-check-label" for="p1">Permitir comentários</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="p2" checked> <label class="form-check-label" for="p2">Permitir pedidos de ajuda</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="p3"> <label class="form-check-label" for="p3">Permitir materiais dos participantes</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="p4" checked> <label class="form-check-label" for="p4">Permitir videochamadas</label></div>
+        </div>
+        <div class="d-flex gap-2 justify-content-end">
+          <button class="btn-outline-vita" onclick="closeModal('modalCriarSala')">Cancelar</button>
+          <button class="btn-primary-vita" onclick="criarSala()">Criar Sala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CRIAR GERAL -->
+  <div class="modal-overlay" id="modalCriar">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span><i class="bi bi-plus-circle me-2"></i>O que deseja criar?</span>
+        <button class="modal-close" onclick="closeModal('modalCriar')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="criar-grid" style="grid-template-columns: repeat(2, 1fr); gap:12px;">
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('artigo')"><i class="bi bi-file-text" style="font-size:1.5rem;"></i>Artigo</div>
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('material')"><i class="bi bi-folder" style="font-size:1.5rem;"></i>Material de apoio</div>
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('video')"><i class="bi bi-camera-video" style="font-size:1.5rem;"></i>Vídeo</div>
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('audio')"><i class="bi bi-headphones" style="font-size:1.5rem;"></i>Áudio / Podcast</div>
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('curso')"><i class="bi bi-journal-bookmark" style="font-size:1.5rem;"></i>Formação</div>
+          <div class="criar-btn" style="padding:16px;" onclick="closeModal('modalCriar'); openModal('modalCriarSala')"><i class="bi bi-door-open" style="font-size:1.5rem;"></i>Sala de acção</div>
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('live')"><i class="bi bi-broadcast" style="font-size:1.5rem;"></i>Evento ao vivo</div>
+          <div class="criar-btn" style="padding:16px;" onclick="openCreateModal('actividade')"><i class="bi bi-pencil-square" style="font-size:1.5rem;"></i>Acção / Pedido</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SALA -->
+  <div class="modal-overlay" id="modalSala">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-head">
+        <span id="modalSalaTitulo"><i class="bi bi-door-open me-2"></i>Sala de Acção</span>
+        <button class="modal-close" onclick="closeModal('modalSala')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem; color:#445;">Sala de aprendizagem, discussão e acção comunitária</p>
+        <div class="d-flex gap-3 mb-3" style="font-size:0.82rem; color:#CE1126;">
+          <span><i class="bi bi-people-fill"></i> <strong id="modalSalaMembros">245</strong> participantes</span>
+          <span><i class="bi bi-person-workspace"></i> Equipa / Coordenação</span>
+        </div>
+        <div class="d-flex gap-2 mb-3">
+          <button class="btn-primary-vita" onclick="startVideoCall(document.getElementById('modalSalaTitulo').textContent.trim())">
+            <i class="bi bi-camera-video me-1"></i> Iniciar Videochamada
+          </button>
+          <button class="btn-outline-vita" onclick="openChatForSala()">
+            <i class="bi bi-chat-dots me-1"></i> Chat
+          </button>
+        </div>
+        <ul class="nav nav-pills mb-3" style="font-size:0.8rem;">
+          <li class="nav-item"><a class="nav-link active" href="#" onclick="switchSalaTab('conteudos', this)">Conteúdos</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="switchSalaTab('discussoes', this)">Discussões</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="switchSalaTab('materiais', this)">Materiais</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="switchSalaTab('eventos', this)">Eventos</a></li>
+        </ul>
+        <div id="salaTabContent">
+          <div class="feed-item">
+            <div class="feed-avatar">JS</div>
+            <div class="feed-content">
+              <div class="feed-author">Voluntário João Santos</div>
+              <div class="feed-text">Novo material de apoio disponível...</div>
+              <div class="feed-attach" onclick="downloadFile('Documento anexado.pdf')"><i class="bi bi-file-earmark-pdf"></i> Documento anexado.pdf</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <textarea class="form-control" rows="2" placeholder="Escrever uma publicação ou pedido de ajuda..." id="salaNovaPublicacao"></textarea>
+          <button class="btn-primary-vita mt-2 w-100" onclick="publicarNaSala()">Publicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHAT -->
+  <div class="modal-overlay" id="modalChat">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <span><i class="bi bi-chat-dots me-2"></i>Chat da Sala</span>
+        <button class="modal-close" onclick="closeModal('modalChat')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="chatMessages" style="max-height:300px; overflow-y:auto; margin-bottom:12px; background:#FFF8E1; padding:10px; border-radius:8px;">
+          <div class="chat-bubble"><div class="chat-user">Sistema</div>Bem-vindo ao chat da sala KIMBARA!</div>
+        </div>
+        <div class="d-flex gap-2">
+          <input type="text" class="form-control" id="chatInput" placeholder="Escrever mensagem..." onkeypress="if(event.key==='Enter')sendChatMessage()">
+          <button class="btn-primary-vita" onclick="sendChatMessage()">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CRIAÇÃO CONTEÚDO -->
+  <div class="modal-overlay" id="modalCriarConteudo">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modalCriarConteudoTitulo">Criar Artigo</span>
+        <button class="modal-close" onclick="closeModal('modalCriarConteudo')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-bold">Título</label>
+          <input type="text" class="form-control" id="conteudoTitulo" placeholder="Título do conteúdo">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Conteúdo</label>
+          <textarea class="form-control" rows="5" id="conteudoTexto" placeholder="Escreva aqui o conteúdo..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Anexar ficheiro</label>
+          <input type="file" class="form-control" id="conteudoFicheiro">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Sala de destino</label>
+          <select class="form-select" id="conteudoSala">
+            <option>Combate à Fome</option>
+            <option>Pessoas Desaparecidas</option>
+            <option>Protecção Vulneráveis</option>
+            <option>Geral</option>
+          </select>
+        </div>
+        <div class="d-flex gap-2 justify-content-end">
+          <button class="btn-outline-vita" onclick="closeModal('modalCriarConteudo')">Cancelar</button>
+          <button class="btn-primary-vita" onclick="publicarConteudo()">Publicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ACERCA DE NÓS -->
+  <div class="modal-overlay" id="modalAcerca">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <span><i class="bi bi-info-circle me-2"></i>Acerca de Nós — KIMBARA</span>
+        <button class="modal-close" onclick="closeModal('modalAcerca')">&times;</button>
+      </div>
+      <div class="modal-body about-section">
+        <p style="font-size:1rem; font-weight:600; color:#CE1126;">Uma tecnologia criada para responder aos desafios da humanidade.</p>
+
+        <h5>Quem somos?</h5>
+        <p>O KIMBARA surge da necessidade de encontrar respostas inteligentes, humanas e sustentáveis para alguns dos maiores desafios enfrentados pela sociedade. Nasce da convicção de que a tecnologia deve ir muito além da comunicação e da automatização de tarefas: deve servir as pessoas, proteger vidas, aproximar comunidades e contribuir para a construção de um mundo melhor.</p>
+        <p>Perante realidades como a fome, a miséria, o desaparecimento de crianças e adultos, a vulnerabilidade de idosos, a falta de iluminação pública, a ausência de serviços essenciais, as dificuldades de acesso à assistência e tantas outras situações que afetam diariamente a dignidade humana, o KIMBARA propõe uma nova forma de conectar necessidades a soluções.</p>
+        <p>Não queremos apenas identificar problemas. Queremos criar pontes entre quem precisa de ajuda, quem está disposto a ajudar (cidadãos, voluntários, organizações e instituições) e quem possui capacidade para intervir.</p>
+
+        <h5>A finalidade do KIMBARA</h5>
+        <p>Utilizar a tecnologia para identificar, comunicar, conectar e contribuir para a resolução dos principais problemas humanos e comunitários, aproximando pessoas em situação de vulnerabilidade de cidadãos, voluntários, organizações e instituições capazes de prestar apoio.</p>
+        <p>A plataforma pretende atuar em áreas como fome, miséria, desaparecimento de pessoas, abandono, proteção de crianças e idosos, acesso à saúde, falta de iluminação pública, saneamento, infraestruturas e outras necessidades sociais.</p>
+        <p>O seu propósito é transformar a tecnologia num instrumento de proteção, solidariedade, cooperação e desenvolvimento humano, começando por Angola e com ambição de alcançar uma dimensão global.</p>
+
+        <h5>O significado da sigla KIMBARA</h5>
+        <p>KIMBARA é um acrónimo construído a partir de conceitos em inglês que representam a essência da plataforma:</p>
+        <table class="acronym-table">
+          <thead>
+            <tr>
+              <th>Letra</th>
+              <th>Inglês</th>
+              <th>Português</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>KI</strong></td><td>Kinetic</td><td>Cinético / Dinâmico</td></tr>
+            <tr><td><strong>M</strong></td><td>Monitoring</td><td>Monitorização</td></tr>
+            <tr><td><strong>B</strong></td><td>Belonging</td><td>Pertença / Comunidade</td></tr>
+            <tr><td><strong>A</strong></td><td>Assistance</td><td>Assistência</td></tr>
+            <tr><td><strong>R</strong></td><td>Response</td><td>Resposta</td></tr>
+            <tr><td><strong>A</strong></td><td>Alliance</td><td>Aliança</td></tr>
+          </tbody>
+        </table>
+        <p><strong>KIMBARA</strong> — Sistema Integrado de Monitorização, Assistência, Resposta e Aliança Comunitária.</p>
+        <p style="font-size:0.85rem; color:#666;"><em>Nota: Como palavra em Kimbundu, não existe confirmação linguística fiável de um significado tradicional. A identidade da marca é construída em torno dos valores de união, proteção e solidariedade.</em></p>
+
+        <h5>A nossa missão</h5>
+        <p>Desenvolver um ecossistema tecnológico integrado que conecte cidadãos, voluntários, organizações, instituições públicas e entidades privadas, promovendo a comunicação, a prevenção, a assistência e a resolução colaborativa dos problemas que afetam a humanidade.</p>
+
+        <h5>A nossa visão</h5>
+        <p>Começar em Angola e evoluir progressivamente para uma rede global de cooperação humanitária, onde a tecnologia permita identificar necessidades, mobilizar recursos e aproximar soluções, independentemente da localização geográfica.</p>
+
+        <h5>Os nossos valores</h5>
+        <div class="about-values">
+          <div class="about-value"><strong>Humanidade:</strong> Cada vida importa.</div>
+          <div class="about-value"><strong>Solidariedade:</strong> Ajudar é uma responsabilidade colectiva.</div>
+          <div class="about-value"><strong>Inovação:</strong> Utilizar a tecnologia para resolver problemas reais.</div>
+          <div class="about-value"><strong>Cooperação:</strong> Conectar pessoas e instituições.</div>
+          <div class="about-value"><strong>Transparência:</strong> Promover confiança e responsabilidade.</div>
+          <div class="about-value"><strong>Inclusão:</strong> Ninguém deve ficar para trás.</div>
+        </div>
+
+        <h5>O nosso compromisso</h5>
+        <p>Não prometemos resolver todos os problemas do mundo através de uma aplicação. Comprometemo-nos a construir ferramentas que tornem mais fácil identificar problemas, comunicar necessidades, mobilizar ajuda e acompanhar respostas.</p>
+        <p>Porque, por trás de cada ocorrência, existe uma pessoa. Por trás de cada pedido, existe uma necessidade. E por trás de cada solução, pode existir uma vida transformada.</p>
+
+        <p style="text-align:center; margin-top:1.5rem; font-weight:700; color:#CE1126; font-size:1.05rem;">
+          KIMBARA<br>
+          A força da união. A inteligência da proteção.<br>
+          Identidade africana · Tecnologia · Proteção comunitária<br>
+          <span style="color:#1a1a1a;">Conectar. Proteger. Transformar.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-notification" id="toastNotification">
+    <div class="toast-icon"><i class="bi bi-check-lg"></i></div>
+    <div class="toast-text" id="toastText">Operação concluída com sucesso!</div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-vita"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  
+  <script src="../../js/citizen/about.js"></script>
+</body>
+</html>

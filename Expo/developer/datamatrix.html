@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataMatrix Studio — KIMBARA CRYPTEX</title>
+  <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --bg-card: #ffffff;
+      --bg-sidebar: #1a2332;
+      --text: #1a1a1a;
+      --text-muted: #5a5a5a;
+      --accent: #0d6e6e;
+      --accent-hover: #0a5555;
+      --border: #d4cfc4;
+      --success: #1a7a4c;
+      --warning: #b36b00;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --radius: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1419;
+      --bg-card: #1a2332;
+      --bg-sidebar: #0a0e14;
+      --text: #e8e4d9;
+      --text-muted: #a0a0a0;
+      --accent: #2aa8a8;
+      --accent-hover: #3bc0c0;
+      --border: #2a3544;
+      --success: #3dd68c;
+      --warning: #e6a23c;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ========== LAYOUT ========== */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      background: var(--bg-sidebar);
+      color: #e8e4d9;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.75rem 0 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 1rem;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #0d6e6e, #1a9e9e);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: white;
+      letter-spacing: -1px;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      opacity: 0.7;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: rgba(42, 168, 168, 0.25);
+      color: #fff;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.75rem;
+      text-align: center;
+      opacity: 0.6;
+    }
+
+    /* ========== MAIN ========== */
+    .main {
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.75rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-title h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .topbar-title p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .theme-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.25s;
+      font-size: 1.25rem;
+    }
+
+    .theme-toggle:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      transform: rotate(15deg);
+    }
+
+    .content {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ========== CARDS ========== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(13, 110, 110, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    /* ========== FORM ========== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, select, textarea {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 110, 110, 0.18);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ========== PREVIEW ========== */
+    .preview-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      position: relative;
+    }
+
+    .preview-area.has-code {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    #dmCanvas {
+      max-width: 100%;
+      image-rendering: pixelated;
+      background: white;
+      padding: 8px;
+      border-radius: 6px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .preview-placeholder svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 0.6rem;
+      opacity: 0.45;
+    }
+
+    .status {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--success);
+      font-weight: 600;
+      display: none;
+    }
+
+    .status.show { display: block; }
+    .status.error { color: #c0392b; }
+
+    /* ========== TABLE ========== */
+    .features-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .features-table th,
+    .features-table td {
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .features-table th {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .features-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ========== INTEGRATION LIST ========== */
+    .use-cases {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .use-case {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+    }
+
+    .use-case strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--accent);
+    }
+
+    /* ========== ARCHITECTURE ========== */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 0.6rem 1.2rem;
+      font-size: 0.93rem;
+    }
+
+    .arch-grid dt {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .arch-grid dd {
+      margin: 0;
+    }
+
+    /* ========== SECURITY LIST ========== */
+    .security-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .security-list li {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      font-size: 0.94rem;
+    }
+
+    .security-list li::before {
+      content: "◆";
+      color: var(--accent);
+      font-size: 0.7rem;
+      margin-top: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    /* ========== FOOTER NOTE ========== */
+    .footer-note {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 1rem 0 0.5rem;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        display: none;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .arch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========== SECTION TOGGLE ========== */
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">KC</div>
+        <h1>KIMBARA CRYPTEX</h1>
+        <span>Data Intelligence Center</span>
+      </div>
+
+      <a class="nav-item active" data-section="gerar" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Gerar código
+      </a>
+      <a class="nav-item" data-section="ler" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Ler código
+      </a>
+      <a class="nav-item" data-section="biblioteca" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Biblioteca
+      </a>
+      <a class="nav-item" data-section="seguranca" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Segurança
+      </a>
+      <a class="nav-item" data-section="integracao" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        Integração
+      </a>
+      <a class="nav-item" data-section="arquitectura" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Arquitectura
+      </a>
+
+      <div class="sidebar-footer">
+        DataMatrix ECC200<br>
+        Módulo oficial CRYPTEX
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2>DataMatrix Studio — Gerador Inteligente de Códigos</h2>
+          <p>Crie, personalize, valide e exporte códigos DataMatrix com segurança.</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="Alternar tema" aria-label="Alternar tema">
+          ☾
+        </button>
+      </header>
+
+      <div class="content">
+
+        <!-- ========== GERAR ========== -->
+        <section class="section active" id="sec-gerar">
+          <div class="card">
+            <div class="card-header">
+              <h3>GERAR NOVO DATAMATRIX</h3>
+              <span class="badge">Sistema activo</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="tipo">Tipo de informação</label>
+                <select id="tipo">
+                  <option value="texto">Texto simples</option>
+                  <option value="identificador">Identificador interno</option>
+                  <option value="ocorrencia">Ocorrência</option>
+                  <option value="equipamento">Equipamento</option>
+                  <option value="documento">Documento</option>
+                  <option value="alerta">Alerta</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="dimensao">Dimensão</label>
+                <select id="dimensao">
+                  <option value="auto">Automática</option>
+                  <option value="12">12×12</option>
+                  <option value="16">16×16</option>
+                  <option value="18">18×18</option>
+                  <option value="20">20×20</option>
+                  <option value="22">22×22</option>
+                  <option value="24">24×24</option>
+                  <option value="26">26×26</option>
+                  <option value="32">32×32</option>
+                  <option value="36">36×36</option>
+                  <option value="48">48×48</option>
+                </select>
+              </div>
+
+              <div class="form-group full">
+                <label for="conteudo">Conteúdo a codificar</label>
+                <textarea id="conteudo" placeholder="Introduza o texto, identificador ou referência a codificar…">KIMBARA-CRYPTEX-DM-001</textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="formato">Formato de exportação</label>
+                <select id="formato">
+                  <option value="png">PNG</option>
+                  <option value="svg">SVG</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="escala">Escala (px por módulo)</label>
+                <select id="escala">
+                  <option value="3">3×</option>
+                  <option value="4" selected>4×</option>
+                  <option value="5">5×</option>
+                  <option value="6">6×</option>
+                  <option value="8">8×</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:1.25rem;">
+              <button class="btn btn-primary" id="btnGerar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                Gerar DataMatrix
+              </button>
+              <button class="btn btn-secondary" id="btnLimpar">Limpar</button>
+              <button class="btn btn-secondary" id="btnDownload" disabled>Descarregar</button>
+              <button class="btn btn-secondary" id="btnImprimir" disabled>Imprimir</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Pré-visualização</h3>
+            </div>
+            <div class="preview-area" id="previewArea">
+              <div class="preview-placeholder" id="placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                  <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                <p>A pré-visualização real será apresentada após a geração.</p>
+              </div>
+              <canvas id="dmCanvas" style="display:none;"></canvas>
+            </div>
+            <p class="status" id="statusMsg"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Funcionalidades principais</h3>
+            </div>
+            <table class="features-table">
+              <thead>
+                <tr>
+                  <th>Funcionalidade</th>
+                  <th>Descrição</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Gerar</td><td>Criar códigos DataMatrix ECC200</td></tr>
+                <tr><td>Pré-visualizar</td><td>Mostrar o código antes da exportação</td></tr>
+                <tr><td>Descodificar</td><td>Ler um DataMatrix existente</td></tr>
+                <tr><td>Validar</td><td>Verificar se os dados podem ser interpretados</td></tr>
+                <tr><td>Exportar</td><td>Guardar em PNG, SVG ou PDF</td></tr>
+                <tr><td>Histórico</td><td>Consultar códigos anteriormente criados</td></tr>
+                <tr><td>Pesquisar</td><td>Localizar códigos através de identificadores</td></tr>
+                <tr><td>Imprimir</td><td>Preparar o código para impressão</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========== LER ========== -->
+        <section class="section" id="sec-ler">
+          <div class="card">
+            <div class="card-header">
+              <h3>Descodificar DataMatrix</h3>
+            </div>
+            <p style="margin-bottom:1rem;color:var(--text-muted);">
+              Carregue uma imagem contendo um código DataMatrix para extrair o conteúdo codificado.
+              (Funcionalidade de leitura via câmera ou ficheiro em desenvolvimento no módulo CRYPTEX.)
+            </p>
+            <div class="form-group">
+              <label for="fileDecode">Seleccionar imagem</label>
+              <input type="file" id="fileDecode" accept="image/*" />
+            </div>
+            <div class="btn-group" style="margin-top:1rem;">
+              <button class="btn btn-primary" id="btnDecode" disabled>Descodificar</button>
+            </div>
+            <div id="decodeResult" style="margin-top:1.25rem;padding:1rem;background:var(--bg);border-radius:8px;display:none;"></div>
+          </div>
+        </section>
+
+        <!-- ========== BIBLIOTECA ========== -->
+        <section class="section" id="sec-biblioteca">
+          <div class="card">
+            <div class="card-header">
+              <h3>Biblioteca de códigos</h3>
+              <span class="badge">Histórico local</span>
+            </div>
+            <p style="color:var(--text-muted);margin-bottom:1rem;">
+              Códigos gerados nesta sessão (armazenados apenas no navegador).
+            </p>
+            <div id="historyList" style="display:flex;flex-direction:column;gap:0.6rem;">
+              <p style="color:var(--text-muted);font-style:italic;">Nenhum código gerado ainda.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== SEGURANÇA ========== -->
+        <section class="section" id="sec-seguranca">
+          <div class="card">
+            <div class="card-header">
+              <h3>Segurança e inteligência</h3>
+            </div>
+            <ul class="security-list">
+              <li><strong>Identificadores únicos:</strong> cada código recebe uma referência própria.</li>
+              <li><strong>Protecção de dados:</strong> não inserir informações pessoais sensíveis directamente no código.</li>
+              <li><strong>Referências seguras:</strong> preferir codificar um identificador que remeta para uma informação protegida no servidor.</li>
+              <li><strong>Controlo de permissões:</strong> apenas utilizadores autorizados podem consultar informações restritas.</li>
+              <li><strong>Auditoria:</strong> registar a criação, alteração e consulta dos códigos.</li>
+              <li><strong>Validação:</strong> verificar a integridade dos dados recebidos.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ========== INTEGRAÇÃO ========== -->
+        <section class="section" id="sec-integracao">
+          <div class="card">
+            <div class="card-header">
+              <h3>Integração com o KIMBARA CRYPTEX</h3>
+            </div>
+            <p style="margin-bottom:1.25rem;color:var(--text-muted);">
+              O DataMatrix funciona como sistema de identificação transversal. Outros módulos do KIMBARA podem solicitar automaticamente a geração de códigos.
+            </p>
+            <div class="use-cases">
+              <div class="use-case">
+                <strong>Utilizadores</strong>
+                Identificação através de um identificador interno.
+              </div>
+              <div class="use-case">
+                <strong>Ocorrências</strong>
+                Identificação única de cada ocorrência registada.
+              </div>
+              <div class="use-case">
+                <strong>Instituições</strong>
+                Identificação de organizações parceiras.
+              </div>
+              <div class="use-case">
+                <strong>Equipamentos</strong>
+                Inventário e gestão de dispositivos.
+              </div>
+              <div class="use-case">
+                <strong>Documentos</strong>
+                Identificação e validação documental.
+              </div>
+              <div class="use-case">
+                <strong>Alertas</strong>
+                Referência para consultar informações autorizadas.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== ARQUITECTURA ========== -->
+        <section class="section" id="sec-arquitectura">
+          <div class="card">
+            <div class="card-header">
+              <h3>Arquitectura técnica recomendada</h3>
+            </div>
+            <dl class="arch-grid">
+              <dt>Interface</dt>
+              <dd>HTML, CSS, JavaScript ou Blazor</dd>
+              <dt>Biblioteca geradora</dt>
+              <dd>ZXing ou BWIP-JS</dd>
+              <dt>Padrão</dt>
+              <dd>DataMatrix ECC200</dd>
+              <dt>Armazenamento</dt>
+              <dd>Base de dados SQL</dd>
+              <dt>API</dt>
+              <dd>ASP.NET Core</dd>
+              <dt>Segurança</dt>
+              <dd>Autenticação, autorização e auditoria</dd>
+              <dt>Exportação</dt>
+              <dd>PNG, SVG e PDF</dd>
+            </dl>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recomendação</h3>
+            </div>
+            <p style="font-size:0.98rem;line-height:1.6;">
+              Criar o <strong>DataMatrix Studio</strong> como um módulo oficial do CRYPTEX, mas permitir que outros módulos do KIMBARA solicitem automaticamente a geração de códigos. Assim, cada ocorrência, documento, instituição ou equipamento poderá ter um identificador próprio, sem transformar o DataMatrix num simples elemento decorativo.
+            </p>
+          </div>
+        </section>
+
+        <p class="footer-note">
+          KIMBARA CRYPTEX · DataMatrix Studio · ECC200 · Página conceptual de demonstração
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== THEME ==========
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    function setTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      themeToggle.textContent = theme === 'dark' ? '☀' : '☾';
+      localStorage.setItem('dm-theme', theme);
+    }
+
+    const saved = localStorage.getItem('dm-theme') || 'light';
+    setTheme(saved);
+
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    });
+
+    // ========== NAVIGATION ==========
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+        const sec = item.dataset.section;
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('sec-' + sec).classList.add('active');
+      });
+    });
+
+    // ========== DATAMATRIX GENERATION ==========
+    const canvas = document.getElementById('dmCanvas');
+    const previewArea = document.getElementById('previewArea');
+    const placeholder = document.getElementById('placeholder');
+    const statusMsg = document.getElementById('statusMsg');
+    const btnDownload = document.getElementById('btnDownload');
+    const btnImprimir = document.getElementById('btnImprimir');
+    let lastDataUrl = null;
+    let history = JSON.parse(localStorage.getItem('dm-history') || '[]');
+
+    function showStatus(msg, isError = false) {
+      statusMsg.textContent = msg;
+      statusMsg.className = 'status show' + (isError ? ' error' : '');
+    }
+
+    function updateHistoryUI() {
+      const list = document.getElementById('historyList');
+      if (!history.length) {
+        list.innerHTML = '<p style="color:var(--text-muted);font-style:italic;">Nenhum código gerado ainda.</p>';
+        return;
+      }
+      list.innerHTML = history.slice().reverse().map((h, i) => `
+        <div style="display:flex;align-items:center;gap:1rem;padding:0.7rem;background:var(--bg);border-radius:8px;border:1px solid var(--border);">
+          <img src="${h.dataUrl}" alt="DM" style="width:48px;height:48px;image-rendering:pixelated;background:#fff;padding:3px;border-radius:4px;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.text}</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">${h.date}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+    updateHistoryUI();
+
+    document.getElementById('btnGerar').addEventListener('click', () => {
+      const text = document.getElementById('conteudo').value.trim();
+      if (!text) {
+        showStatus('Introduza conteúdo a codificar.', true);
+        return;
+      }
+
+      const scale = parseInt(document.getElementById('escala').value, 10);
+      const dim = document.getElementById('dimensao').value;
+
+      try {
+        const opts = {
+          bcid: 'datamatrix',
+          text: text,
+          scale: scale,
+          padding: 4
+        };
+        if (dim !== 'auto') {
+          // Force approximate size via columns/rows if needed – bwip-js handles auto well
+        }
+
+        bwipjs.toCanvas(canvas, opts);
+
+        placeholder.style.display = 'none';
+        canvas.style.display = 'block';
+        previewArea.classList.add('has-code');
+        lastDataUrl = canvas.toDataURL('image/png');
+        btnDownload.disabled = false;
+        btnImprimir.disabled = false;
+        showStatus('DataMatrix gerado com sucesso (ECC200).');
+
+        // Save to history
+        history.push({
+          text: text.substring(0, 80),
+          date: new Date().toLocaleString('pt-PT'),
+          dataUrl: lastDataUrl
+        });
+        if (history.length > 20) history.shift();
+        localStorage.setItem('dm-history', JSON.stringify(history));
+        updateHistoryUI();
+      } catch (e) {
+        showStatus('Erro ao gerar: ' + (e.message || e), true);
+        console.error(e);
+      }
+    });
+
+    document.getElementById('btnLimpar').addEventListener('click', () => {
+      document.getElementById('conteudo').value = '';
+      canvas.style.display = 'none';
+      placeholder.style.display = 'block';
+      previewArea.classList.remove('has-code');
+      btnDownload.disabled = true;
+      btnImprimir.disabled = true;
+      statusMsg.className = 'status';
+      lastDataUrl = null;
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      if (!lastDataUrl) return;
+      const formato = document.getElementById('formato').value;
+      const a = document.createElement('a');
+      a.href = lastDataUrl;
+      a.download = 'datamatrix-kimbara.' + (formato === 'svg' ? 'png' : formato);
+      a.click();
+    });
+
+    document.getElementById('btnImprimir').addEventListener('click', () => {
+      if (!lastDataUrl) return;
+      const w = window.open('', '_blank');
+      w.document.write(`
+        <html><head><title>Imprimir DataMatrix</title>
+        <style>body{display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;font-family:Times New Roman,serif;}
+        img{max-width:80%;image-rendering:pixelated;}</style></head>
+        <body><img src="${lastDataUrl}" onload="window.print();window.close();"></body></html>
+      `);
+      w.document.close();
+    });
+
+    // File decode placeholder
+    document.getElementById('fileDecode').addEventListener('change', (e) => {
+      document.getElementById('btnDecode').disabled = !e.target.files.length;
+    });
+    document.getElementById('btnDecode').addEventListener('click', () => {
+      document.getElementById('decodeResult').style.display = 'block';
+      document.getElementById('decodeResult').innerHTML = '<em>A descodificação de imagem requer biblioteca adicional (ex.: ZXing WASM). Em produção, o módulo CRYPTEX irá integrar o leitor nativo.</em>';
+    });
+  </script>
+</body>
+</html>

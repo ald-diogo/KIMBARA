@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMBARA — Early Warning | Monitorização Preventiva</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230a0f1a' stroke='%2300e5c3' stroke-width='3'/%3E%3Cpath d='M32 14 L38 28 L52 28 L40 36 L44 50 L32 42 L20 50 L24 36 L12 28 L26 28 Z' fill='%2300e5c3' opacity='0.9'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%230a0f1a'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="../../css/guest/early.css" />
+  
+  
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <div class="brand-area">
+      <h1><i class="bi bi-shield-exclamation me-2"></i>KIMBARA</h1>
+      <div class="subtitle">Early Warning Intelligence Engine · Monitorização Preventiva</div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="live-badge">
+        <span class="dot"></span>
+        <span>Motor Ativo</span>
+      </div>
+      <div class="live-badge" style="background: rgba(77,166,255,0.12); border-color: rgba(77,166,255,0.35); color: var(--info);">
+        <i class="bi bi-geo-alt"></i>
+        <span id="headerProvince">Angola</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS ROW -->
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-label">Alertas Ativos</span>
+        <span class="stat-sub" id="statTotalSub">Aguardando dados</span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-value" id="statHigh" style="color: var(--danger);">0</span>
+        <span class="stat-label">Risco Elevado</span>
+        <span class="stat-sub">Requer atenção imediata</span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-value" id="statMedium" style="color: var(--warn);">0</span>
+        <span class="stat-label">Risco Moderado</span>
+        <span class="stat-sub">Monitorização contínua</span>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <span class="stat-value" id="statLow" style="color: var(--ok);">0</span>
+        <span class="stat-label">Risco Baixo</span>
+        <span class="stat-sub">Situação estável</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="row g-3">
+    <!-- LEFT COLUMN: FILTERS + VULNERABILITY -->
+    <div class="col-lg-3">
+      <div class="glass-panel mb-3">
+        <div class="panel-title"><i class="bi bi-funnel"></i> Filtros Territoriais</div>
+        <label class="form-label" style="font-size:0.72rem; color:var(--text-muted);">Província</label>
+        <select id="filterProvince" class="filter-select mb-2">
+          <option value="">Todas as 21 Províncias</option>
+        </select>
+        <label class="form-label" style="font-size:0.72rem; color:var(--text-muted);">Município</label>
+        <select id="filterMunicipality" class="filter-select mb-2">
+          <option value="">Todos os Municípios</option>
+        </select>
+        <label class="form-label" style="font-size:0.72rem; color:var(--text-muted);">Categoria de Risco</label>
+        <div class="d-flex flex-wrap gap-1 mb-2" id="categoryChips">
+          <span class="category-chip active" data-cat="all">Todos</span>
+          <span class="category-chip" data-cat="Meteorológico">Meteorológico</span>
+          <span class="category-chip" data-cat="Hidrológico">Hidrológico</span>
+          <span class="category-chip" data-cat="Geológico">Geológico</span>
+          <span class="category-chip" data-cat="Sanitário">Sanitário</span>
+          <span class="category-chip" data-cat="Antrópico">Antrópico</span>
+        </div>
+        <button class="btn-kimbara w-100 mt-1" id="btnResetFilters">
+          <i class="bi bi-arrow-counterclockwise me-1"></i> Limpar Filtros
+        </button>
+      </div>
+
+      <div class="glass-panel mb-3">
+        <div class="panel-title"><i class="bi bi-bar-chart-steps"></i> Vulnerabilidade Territorial</div>
+        <div id="vulnerabilityList">
+          <div class="text-muted" style="font-size:0.75rem;">Sem dados para o filtro atual.</div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="panel-title"><i class="bi bi-clock-history"></i> Histórico de Ocorrências</div>
+        <div id="historyList">
+          <div class="text-muted" style="font-size:0.75rem;">Nenhum registo ainda.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER COLUMN: MAP -->
+    <div class="col-lg-6">
+      <div class="map-container">
+        <div id="map"></div>
+        <div class="map-overlay">
+          <input type="text" id="searchInput" class="search-input" placeholder="Pesquisar localidade em Angola..." style="max-width:260px;">
+          <button class="btn-kimbara" id="btnAddPoint" style="pointer-events:auto;">
+            <i class="bi bi-plus-circle me-1"></i> Registar Ponto
+          </button>
+        </div>
+        <div class="map-legend">
+          <div class="legend-item"><span class="legend-dot" style="background: var(--danger);"></span> Risco Elevado</div>
+          <div class="legend-item"><span class="legend-dot" style="background: var(--warn);"></span> Risco Moderado</div>
+          <div class="legend-item"><span class="legend-dot" style="background: var(--ok);"></span> Risco Baixo</div>
+          <div class="legend-item"><span class="legend-dot" style="background: var(--info);"></span> Previsto</div>
+          <div class="legend-item"><span class="legend-dot" style="background: #8b9bb4;"></span> Descartado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: ALERTS -->
+    <div class="col-lg-3">
+      <div class="glass-panel mb-3">
+        <div class="panel-title"><i class="bi bi-exclamation-triangle"></i> Alertas Preventivos</div>
+        <div id="alertList">
+          <div class="text-muted" style="font-size:0.75rem;">A carregar dados de monitorização...</div>
+        </div>
+      </div>
+      <div class="glass-panel">
+        <div class="panel-title"><i class="bi bi-info-circle"></i> Estado do Motor</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">
+          <div class="d-flex justify-content-between mb-1"><span>Última atualização</span><span id="lastUpdate">—</span></div>
+          <div class="d-flex justify-content-between mb-1"><span>Pontos monitorizados</span><span id="pointCount">0</span></div>
+          <div class="d-flex justify-content-between"><span>Confiança média</span><span id="avgConfidence">—</span></div>
+        </div>
+        <hr style="border-color: rgba(255,255,255,0.06); margin: 0.75rem 0;">
+        <div style="font-size:0.68rem; color:var(--text-muted); line-height:1.5;">
+          <i class="bi bi-shield-check me-1" style="color:var(--accent);"></i>
+          KIMBARA Early Warning Intelligence Engine · Dados sujeitos a validação contínua.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BOTÃO FLUTUANTE TIPO CHATBOT ===== -->
+<button id="kimbaraAssistant" title="KIMBARA Risk Calculator">
+  <i class="bi bi-robot"></i>
+</button>
+
+<!-- ===== PAINEL DO CHATBOT ===== -->
+<div id="kimbaraPanel">
+  <div class="bot-header">
+    <h5><i class="bi bi-cpu me-2"></i>KIMBARA Risk Calculator</h5>
+    <button class="bot-close" id="botClose">&times;</button>
+  </div>
+
+  <div class="bot-message">
+    Olá! Sou o assistente de cálculo de risco do KIMBARA. Selecione o território e ajuste os indicadores para obter uma avaliação preventiva.
+  </div>
+
+  <label class="bot-label">Província</label>
+  <select id="botProvince" class="filter-select mb-2"></select>
+
+  <label class="bot-label">Município</label>
+  <select id="botMunicipality" class="filter-select mb-2"></select>
+
+  <label class="bot-label">Categoria de Risco</label>
+  <select id="botCategory" class="filter-select mb-2">
+    <option value="Meteorológico">Meteorológico</option>
+    <option value="Hidrológico">Hidrológico</option>
+    <option value="Geológico">Geológico</option>
+    <option value="Sanitário">Sanitário</option>
+    <option value="Antrópico">Antrópico</option>
+  </select>
+
+  <label class="bot-label">Exposição Comunitária (C) <span id="valC">50</span></label>
+  <input type="range" id="rangeC" class="bot-input-range mb-2" min="0" max="100" value="50">
+
+  <label class="bot-label">Exposição Ambiental (E) <span id="valE">50</span></label>
+  <input type="range" id="rangeE" class="bot-input-range mb-2" min="0" max="100" value="50">
+
+  <label class="bot-label">Vulnerabilidade Territorial (V) <span id="valV">50</span></label>
+  <input type="range" id="rangeV" class="bot-input-range mb-2" min="0" max="100" value="50">
+
+  <label class="bot-label">Histórico de Ocorrências (H) <span id="valH">50</span></label>
+  <input type="range" id="rangeH" class="bot-input-range mb-2" min="0" max="100" value="50">
+
+  <button class="btn-kimbara w-100" id="botCalculate">
+    <i class="bi bi-calculator me-1"></i> Calcular Risco
+  </button>
+
+  <div id="botResult" class="bot-result" style="display:none;"></div>
+</div>
+
+
+
+<!-- GOOGLE MAPS JAVASCRIPT API — CHAVE APLICADA -->
+<script async
+  src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD8kQmX3vN9pL2wR5tY7uI1oP4aS6dF8gH0jK&libraries=places,visualization&callback=initMap&loading=async">
+</script>
+
+<script src="../../js/guest/early.js"></script>
+</body>
+</html>

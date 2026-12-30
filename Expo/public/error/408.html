@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>408 Request Timeout | BG 408</title>
+    <meta name="description" content="Página de erro 408 Request Timeout com tema claro-escuro, multilíngue e design inspirado em BG 408">
+    <meta name="theme-color" content="#0a0a0a">
+    
+    <!-- Google Fonts & Font Awesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="stylesheet" href="../../css/error/408.css" />
+    
+    
+    
+</head>
+<body>
+
+<!-- CONTROLES FLUTUANTES: TEMA + IDIOMA -->
+<div class="floating-controls">
+    <div class="theme-switch-wrapper">
+        <label class="toggle-switch">
+            <input type="checkbox" id="themeToggleCheckbox">
+            <span class="slider">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+            </span>
+        </label>
+    </div>
+    <div class="lang-dropdown">
+        <i class="fas fa-globe"></i>
+        <select id="langSelect" aria-label="Select language">
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+        </select>
+    </div>
+</div>
+
+<!-- CARTÃO PRINCIPAL - ERRO 408 REQUEST TIMEOUT -->
+<div class="glass-card">
+    <!-- Número 408 com estilo destacado -->
+    <img src="../../images/assets/error/408.png" style="width: 100%;" class="error-code"/>
+    
+    <!-- Título principal: Request Timeout (i18n) -->
+    <h1 data-i18n="error_title">Request Timeout</h1>
+    
+    <!-- Subtítulo: Request Timed Out – No Response -->
+    <div class="error-subtitle" data-i18n="error_subtitle">Request Timed Out – No Response</div>
+    
+    <!-- Descrição detalhada do erro -->
+    <p class="description" data-i18n="error_description">
+        The server did not receive a complete request within the timeout period. 
+        Please verify your network connection or try again later.
+    </p>
+    
+    <!-- Grupo de ações: Try Again + Logout (conforme solicitado) -->
+    <div class="actions-group">
+        <a href="503.html"> 
+        <button id="retryButton" class="action-btn">
+            <i class="fas fa-sync-alt"></i> 
+            <span data-i18n="retry_button">Try Again</span>
+        </button>
+        </a>
+        <a href="../validator/logout.html" id="logoutLink" class="action-btn logout-btn">
+            <i class="fas fa-sign-out-alt"></i> 
+            <span data-i18n="logout_button">Logout</span>
+        </a>
+    </div>
+</div>
+
+    <script src="../../js/error/408.js"></script>
+
+</body>
+</html>

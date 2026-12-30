@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIMBARA | Agriculture Intelligence</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="../../css/services/agriculture.css" />
+  
+</head>
+<body>
+<header class="top">
+<div class="brand">
+  <b>KIMBARA</b> | AGRICULTURE INTELLIGENCE</div>
+<div class="srch"><input id="q" data-ph="sb" autocomplete="off" aria-label="Pesquisa global"><div id="qr" class="drop"></div></div>
+<div class="acts">
+<select id="lang" aria-label="Idioma"><option value="pt">PT</option><option value="en">EN</option></select>
+<button class="ib" id="bell" aria-label="Notificações">🔔<i id="nb">2</i></button>
+<button class="ib" id="cfg" aria-label="Configurações">◀</button>
+<button class="ib" id="thm" aria-label="Alternar tema">☀</button>
+<button class="ib" id="usr" aria-label="Perfil">👤</button>
+<div id="nd" class="drop"></div>
+</div>
+</header>
+
+<section class="hero">
+<h1>Onde há água, onde falta e o que fazer a seguir</h1>
+<p data-t="hp"></p>
+<button class="btn" id="b1" data-t="b1"></button>
+<button class="btn o" id="b2" data-t="b2" style="margin-left:8px"></button>
+</section>
+
+<main class="wrap">
+<div class="g kp">
+<div class="card kpi"><b id="k1">0</b><span data-t="k1"></span></div>
+<div class="card kpi"><b id="k2">0</b><span data-t="k2"></span></div>
+<div class="card kpi"><b id="k3">0</b><span data-t="k3"></span></div>
+<div class="card kpi"><b id="k4">0</b><span data-t="k4"></span></div>
+<div class="card kpi"><b id="k5">0</b><span data-t="k5"></span></div>
+<div class="card kpi"><b id="k6">—</b><span data-t="k6"></span></div>
+</div>
+
+<div class="g flt">
+<div><label data-t="f1"></label><select id="fp"></select></div>
+<div><label data-t="f2"></label><select id="fm"></select></div>
+<div><label data-t="f3"></label><select id="fa"></select></div>
+</div>
+
+<div class="mw">
+<div id="map" role="application" aria-label="Mapa de Angola"></div>
+<aside class="card">
+<h3 style="margin-top:0" data-t="ly"></h3>
+<div class="ly">
+<label><input type="checkbox" id="l-cap" checked> Capitais provinciais</label>
+<label><input type="checkbox" id="l-dam" checked> Barragens de referência</label>
+<label><input type="checkbox" id="l-rep" checked> Necessidades registadas</label>
+</div>
+<button class="btn o" id="vw" style="width:100%;margin-top:8px">Satélite / Mapa</button>
+<hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+<div id="pi"></div>
+</aside>
+</div>
+
+<div class="tabs" role="tablist">
+<button class="on" data-p="w" data-t="t1"></button>
+<button data-p="d" data-t="t2"></button>
+<button data-p="i" data-t="t3"></button>
+<button data-p="o" data-t="t4"></button>
+<button data-p="r" data-t="t5"></button>
+</div>
+
+<section id="p-w" class="pane card on">
+<h2 style="margin-top:0">Water Security &amp; Resource Monitoring</h2>
+<p>Uma fonte de água não é necessariamente potável: cada infraestrutura deve indicar se serve consumo humano, irrigação ou ambos. Escolha um tipo para ver os campos que o KIMBARA exige.</p>
+<div class="g ig" id="waterTypes"></div>
+</section>
+
+<section id="p-d" class="pane card">
+<h2 style="margin-top:0">Drought Intelligence</h2>
+<div class="two">
+<div>
+<label>Precipitação face ao normal: <b id="vp">100</b>%</label>
+<input type="range" id="sp" min="0" max="150" value="100">
+<label>Anomalia do índice de vegetação (NDVI): <b id="vn">0.00</b></label>
+<input type="range" id="sn" min="-0.3" max="0.2" step="0.01" value="0">
+<label>Nível dos reservatórios: <b id="vr">70</b>%</label>
+<input type="range" id="sr" min="0" max="100" value="70">
+<p><small>Limiares ilustrativos: devem ser calibrados com dados do INAMET, do INRH e de satélite antes de uso operacional.</small></p>
+</div>
+<div>
+<p><span class="pill" id="ds">Normal</span></p>
+<p id="dn"></p>
+<table id="dt"></table>
+</div>
+</div>
+</section>
+
+<section id="p-i" class="pane card">
+<h2 style="margin-top:0">Water Access &amp; Agricultural Infrastructure Planner</h2>
+<div class="two">
+<div class="fm" id="pf">
+<label>População da comunidade<input type="number" id="a-pop" value="1200" min="0"></label>
+<label>Litros por pessoa por dia (consumo)<input type="number" id="a-lpd" value="20" min="1"></label>
+<label>Cabeças de gado<input type="number" id="a-gdo" value="150" min="0"></label>
+<label>Hectares a irrigar<input type="number" id="a-ha" value="5" min="0" step="0.5"></label>
+<label>Necessidade de irrigação (m³ por hectare por dia)<input type="number" id="a-mpd" value="40" min="1"></label>
+<label>Distância à fonte funcional mais próxima (km)<input type="number" id="a-dis" value="3.5" min="0" step="0.1"></label>
+<label>Capacidade conhecida (m³ por dia)<input type="number" id="a-cap" value="10" min="0"></label>
+<label>Estado da infraestrutura
+<select id="a-est">
+<option value="1">Operacional</option>
+<option value=".5">Em manutenção</option>
+<option value="0">Avariada</option>
+<option value="0">Inexistente</option>
+</select>
+</label>
+</div>
+<div>
+<p>Water Access Index: <span class="pill" id="wai">—</span></p>
+<div id="wsv"></div>
+<div id="wch"></div>
+<ul id="wsg"></ul>
+<button class="btn" id="wrep">Registar como necessidade</button>
+<p><small>Parâmetros ajustáveis (a referência de 20 litros é o mínimo de acesso básico; o gado usa 40 litros por cabeça). A localização de um furo exige estudo hidrogeológico, qualidade da água e licenciamento.</small></p>
+</div>
+</div>
+</section>
+
+<section id="p-o" class="pane card">
+<h2 style="margin-top:0">Agricultural Operations</h2>
+<p>Cada necessidade segue o ciclo: comunidade, registo geográfico, análise, encaminhamento e acompanhamento. Altere o estado para ver o progresso.</p>
+<button class="btn o" id="exp">Exportar CSV</button>
+<div id="ops" style="margin-top:12px"></div>
+</section>
+
+<section id="p-r" class="pane card">
+<h2 style="margin-top:0">Radar de Resiliência Agrícola &amp; Hídrica</h2>
+<p>Indicadores compostos (0–100) para a comunidade / zona selecionada. Ajuste os controles do Planner e da Seca para actualizar o radar em tempo real.</p>
+<div class="two">
+<div class="chart-box">
+<canvas id="radarChart" width="360" height="360" aria-label="Gráfico radar de resiliência"></canvas>
+</div>
+<div>
+<div class="stat-row" id="radarStats"></div>
+<p id="radarNote" style="margin-top:16px;color:var(--mu)"></p>
+<button class="btn" id="radarRefresh" style="margin-top:12px">Actualizar radar</button>
+</div>
+</div>
+</section>
+
+<h2 class="section-title" data-t="in"></h2>
+<div class="g inst" id="ins"></div>
+
+<h2 class="section-title">Sugestões de Melhoria</h2>
+<div class="carousel" id="sugCarousel">
+  <div class="carousel-track" id="sugTrack"></div>
+  <button class="carousel-arrow prev" id="sugPrev" aria-label="Anterior">‹</button>
+  <button class="carousel-arrow next" id="sugNext" aria-label="Seguinte">›</button>
+</div>
+<div class="carousel-nav" id="sugNav"></div>
+
+<h2 class="section-title">Todas as sugestões</h2>
+<div id="sugList"></div>
+</main>
+
+<footer>
+Sem dados fictícios operacionais: os indicadores permanecem em “—” até ligarem as fontes reais (INE/Censo 2024, INAMET, INRH, IDA, FAO, Copernicus, NASA).
+Capitais e barragens são referências aproximadas. Logos oficiais via Wikimedia Commons.
+</footer>
+
+<div id="md" class="ov" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mo">
+    <button id="mc" class="ib x" aria-label="Fechar">✕</button>
+    <h2 id="mt"></h2>
+    <div id="mb"></div>
+  </div>
+</div>
+<div id="ts" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  
+<script src="../../js/services/agriculture.js"></script>
+</body>
+</html>

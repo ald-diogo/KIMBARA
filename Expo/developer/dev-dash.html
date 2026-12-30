@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KIMBARA — Developer</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+
+body, p, h1, h2, h3, h4, h5, h6, span:not([class*="fa"]):not([class*="bi"]),
+div:not([class*="fa"]):not([class*="bi"]), a:not([class*="fa"]):not([class*="bi"]),
+button:not([class*="fa"]):not([class*="bi"]), input, select, textarea,
+label, li, td, th, .btn, .form-control, .form-select, .nav-link,
+.modal-content, .badge, .list-group-item, .table, .dropdown-menu,
+.fab-chat, .fab-mini, .hero-text h1, .hero-text p, .stat-info h4,
+.stat-info p, .stat-trend, .category-card h6, .category-card p,
+.nexa-status, .nexa-footer, .tips-panel, .footer, .timeline-step,
+.msg .bubble, #chatBody, .audio-msg, .form-check-label,
+.signal-card h6, .signal-card p, .heatmap-legend span,
+.profile-submenu span, .terminal-line, .log-row, .api-row {
+  font-family:'Times New Roman', Times, serif !important;
+}
+.fa, .fas, .far, .fal, .fab, .fad, .fa-solid, .fa-regular, .fa-brands,
+[class*="fa-"], .bi, [class*="bi-"] {
+  font-family:"Font Awesome 6 Free","Font Awesome 6 Brands","bootstrap-icons" !important;
+  font-weight:900;
+}
+.bi::before, [class^="bi-"]::before, [class*=" bi-"]::before {
+  font-family:"bootstrap-icons" !important; font-weight:normal !important;
+  display:inline-block; vertical-align:-0.125em; line-height:1;
+}
+
+:root {
+  --primary-blue:#0d6efd;
+  --glass-bg:rgba(255,255,255,.75);
+  --glass-border:rgba(255,255,255,.5);
+  --text-dark:#2c3e50;
+  --sidebar-bg:rgba(15,32,67,.88);
+  --sidebar-text:#e2e8f0;
+  --bg-image:url('../images/assets/dev/Kimb-dev.png');
+  --term-bg:#0b1220;
+  --term-text:#7ee787;
+  --panel-soft:rgba(255,255,255,.55);
+}
+[data-theme="dark"] {
+  --glass-bg:rgba(30,41,59,.82);
+  --glass-border:rgba(255,255,255,.1);
+  --text-dark:#f8fafc;
+  --sidebar-bg:rgba(15,23,42,.96);
+  --panel-soft:rgba(15,23,42,.65);
+}
+body {
+  background-image:var(--bg-image);
+  background-size:cover; background-position:center; background-attachment:fixed;
+  color:var(--text-dark); min-height:100vh; margin:0; overflow-x:hidden;
+}
+body::before {
+  content:""; position:fixed; inset:0; background:rgba(255,255,255,.35);
+  z-index:-1; transition:background .3s ease;
+}
+[data-theme="dark"] body::before { background:rgba(0,0,0,.55); }
+
+.glass-panel {
+  background:var(--glass-bg);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--glass-border); border-radius:16px;
+  box-shadow:0 8px 32px rgba(31,38,135,.1);
+}
+
+/* ============ SIDEBAR ============ */
+.sidebar {
+  width:260px; height:100vh; position:fixed; top:0; left:0;
+  background:var(--sidebar-bg); backdrop-filter:blur(15px);
+  color:var(--sidebar-text); padding:20px 16px;
+  display:flex; flex-direction:column; z-index:1050;
+  border-right:1px solid rgba(255,255,255,.1);
+  overflow-y:auto; overflow-x:hidden;
+  transition:transform .3s ease, width .3s ease, padding .3s ease;
+  scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.3) transparent;
+}
+.sidebar::-webkit-scrollbar { width:6px; }
+.sidebar::-webkit-scrollbar-thumb { background:rgba(255,255,255,.3); border-radius:3px; }
+
+.sidebar .logo { text-align:center; margin-bottom:14px; flex-shrink:0; position:relative; }
+.sidebar .logo .logo-mark {
+  width:52px; height:52px; border-radius:14px; margin:0 auto 8px;
+  background:linear-gradient(135deg,#3b82f6,#1e40af);
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:1.5rem; font-weight:700;
+  box-shadow:0 6px 18px rgba(59,130,246,.4);
+}
+.sidebar .logo h4 { font-weight:700; font-size:1.35rem; color:#fff; margin:0; letter-spacing:.5px; }
+.sidebar .logo p { font-size:.72rem; color:#93c5fd; font-style:italic; margin:2px 0 0; }
+
+/* Avatar logo abaixo do logótipo */
+.sidebar .side-user {
+  text-align:center; padding:10px 0 14px; margin-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  position:relative; flex-shrink:0;
+}
+.sidebar .side-user img {
+  width:58px; height:58px; border-radius:50%; object-fit:cover;
+  border:2px solid #3b82f6; cursor:pointer; background:#1e293b;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.sidebar .side-user .su-name { font-size:.82rem; color:#e2e8f0; margin-top:6px; font-weight:600; }
+.sidebar .side-user .su-role { font-size:.68rem; color:#93c5fd; }
+
+/* Botão compactar */
+.collapse-btn {
+  position:absolute; top:6px; right:-4px; width:28px; height:28px; border-radius:8px;
+  background:rgba(59,130,246,.85); color:#fff; border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; font-size:.8rem;
+  z-index:10; box-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+.collapse-btn:hover { background:#2563eb; }
+
+.sidebar .nav-link {
+  color:#cbd5e1; padding:10px 12px; border-radius:10px; margin-bottom:4px;
+  transition:all .25s; font-size:.9rem; cursor:pointer;
+  display:flex; align-items:center; white-space:nowrap; gap:10px;
+}
+.sidebar .nav-link:hover, .sidebar .nav-link.active { background:rgba(13,110,253,.85); color:#fff; }
+.sidebar .nav-link i { width:20px; text-align:center; flex-shrink:0; font-size:1rem; }
+.sidebar .nav-link .nav-badge {
+  margin-left:auto; background:#dc3545; color:#fff; font-size:.62rem;
+  padding:1px 6px; border-radius:10px;
+}
+
+.sidebar.collapsed { width:72px; padding:20px 8px; }
+.sidebar.collapsed .logo h4,
+.sidebar.collapsed .logo p,
+.sidebar.collapsed .side-user .su-name,
+.sidebar.collapsed .side-user .su-role,
+.sidebar.collapsed .nav-link span,
+.sidebar.collapsed .nav-link .nav-badge { display:none !important; }
+.sidebar.collapsed .nav-link { justify-content:center; padding:11px; }
+.sidebar.collapsed .nav-link i { margin:0; font-size:1.15rem; }
+.sidebar.collapsed .collapse-btn { right:calc(50% - 14px); top:-2px; }
+.sidebar.collapsed .side-user img { width:44px; height:44px; }
+
+/* Submenu do perfil */
+.profile-submenu {
+  display:none; position:absolute; bottom:100%; left:50%;
+  transform:translateX(-50%); background:var(--glass-bg);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--glass-border); border-radius:14px;
+  box-shadow:0 8px 32px rgba(0,0,0,.25); padding:8px 0;
+  min-width:230px; z-index:1300; margin-bottom:8px;
+}
+.profile-submenu.show { display:block; animation:fadeIn .18s ease; }
+@keyframes fadeIn { from{opacity:0; transform:translateX(-50%) translateY(6px);} to{opacity:1; transform:translateX(-50%) translateY(0);} }
+.profile-submenu-item {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 18px; cursor:pointer; color:var(--text-dark);
+  font-size:.88rem; transition:background .15s; white-space:nowrap; border:none; background:none; width:100%; text-align:left;
+}
+.profile-submenu-item:hover { background:rgba(59,130,246,.12); }
+.profile-submenu-item i { width:20px; text-align:center; color:#3b82f6; }
+.profile-submenu-item.danger i { color:#dc3545; }
+.profile-submenu-divider { height:1px; background:rgba(0,0,0,.08); margin:6px 0; }
+[data-theme="dark"] .profile-submenu-divider { background:rgba(255,255,255,.1); }
+
+.sidebar-overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.5);
+  z-index:1040; backdrop-filter:blur(2px); opacity:0; transition:opacity .3s ease;
+}
+.sidebar-overlay.visible { display:block; opacity:1; }
+
+.hamburger-btn {
+  display:none; background:rgba(255,255,255,.7); border:none;
+  width:44px; height:44px; border-radius:12px; color:var(--text-dark);
+  font-size:1.2rem; cursor:pointer; align-items:center; justify-content:center; flex-shrink:0;
+}
+[data-theme="dark"] .hamburger-btn { background:rgba(30,41,59,.8); color:#f8fafc; }
+
+.main-content { margin-left:260px; padding:18px 26px; min-height:100vh; transition:margin-left .3s ease; }
+.main-content.expanded { margin-left:72px; }
+
+.topbar {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 18px; margin-bottom:18px; border-radius:50px; gap:12px;
+  position:relative; z-index:1030;
+}
+.search-bar {
+  background:rgba(255,255,255,.6); border-radius:20px; padding:8px 15px;
+  display:flex; align-items:center; width:40%; min-width:0;
+}
+[data-theme="dark"] .search-bar { background:rgba(0,0,0,.3); }
+.search-bar input {
+  border:none; background:transparent; outline:none; width:100%;
+  margin-left:10px; color:var(--text-dark); min-width:0; font-size:.9rem;
+}
+.top-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.theme-toggle, .lang-selector, .notification-icon {
+  background:rgba(255,255,255,.6); border:none; padding:8px 12px;
+  border-radius:15px; cursor:pointer; color:var(--text-dark);
+  display:flex; align-items:center; gap:5px; min-height:40px; font-size:.85rem;
+}
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] .lang-selector,
+[data-theme="dark"] .notification-icon { background:rgba(0,0,0,.3); }
+.notification-icon { position:relative; }
+.notification-badge {
+  position:absolute; top:-5px; right:-5px; background:#dc3545; color:#fff;
+  border-radius:50%; width:18px; height:18px; font-size:.68rem;
+  display:flex; align-items:center; justify-content:center;
+}
+.user-avatar {
+  width:40px; height:40px; border-radius:50%; object-fit:cover;
+  cursor:pointer; flex-shrink:0; border:2px solid #3b82f6;
+}
+.conn-status {
+  display:flex; align-items:center; gap:6px; font-size:.78rem;
+  padding:6px 10px; border-radius:14px; background:rgba(16,185,129,.15);
+  color:#059669; font-weight:600;
+}
+.conn-status.offline { background:rgba(220,53,69,.15); color:#dc3545; }
+.conn-dot { width:8px; height:8px; border-radius:50%; background:#10b981; }
+.conn-status.offline .conn-dot { background:#dc3545; }
+
+.hero-text h1 { font-size:clamp(1.6rem,3.6vw,2.3rem); font-weight:700; color:#1a202c; margin-bottom:6px; }
+[data-theme="dark"] .hero-text h1 { color:#f8fafc; }
+.hero-text p { font-size:clamp(.95rem,2vw,1.1rem); font-style:italic; color:#4a5568; }
+[data-theme="dark"] .hero-text p { color:#cbd5e1; }
+
+.stat-card { padding:15px; display:flex; align-items:center; gap:14px; color:#fff; border-radius:16px; }
+.stat-card.blue   { background:linear-gradient(135deg,#3b82f6,#2563eb); }
+.stat-card.green  { background:linear-gradient(135deg,#10b981,#059669); }
+.stat-card.orange { background:linear-gradient(135deg,#f59e0b,#d97706); }
+.stat-card.purple { background:linear-gradient(135deg,#8b5cf6,#6d28d9); }
+.stat-card.red    { background:linear-gradient(135deg,#ef4444,#b91c1c); }
+.stat-card.teal   { background:linear-gradient(135deg,#14b8a6,#0f766e); }
+.stat-icon { font-size:1.9rem; opacity:.85; flex-shrink:0; }
+.stat-info h4 { margin:0; font-size:clamp(1.1rem,2.6vw,1.4rem); font-weight:700; }
+.stat-info p { margin:0; font-size:.8rem; opacity:.9; }
+.stat-trend { font-size:.72rem; margin-left:auto; white-space:nowrap; }
+
+.section-title {
+  font-size:1.15rem; font-weight:700; margin:6px 0 14px;
+  display:flex; align-items:center; gap:8px;
+}
+.section-title i { color:#3b82f6; }
+
+/* Terminal */
+.terminal {
+  background:var(--term-bg); color:var(--term-text);
+  border-radius:12px; padding:14px 16px; font-family:'Courier New',monospace !important;
+  height:280px; overflow-y:auto; font-size:.82rem; line-height:1.5;
+  border:1px solid rgba(126,231,135,.2);
+}
+.terminal-line { font-family:'Courier New',monospace !important; white-space:pre-wrap; word-break:break-word; margin-bottom:2px; }
+.terminal-line .t-prompt { color:#58a6ff; }
+.terminal-line .t-err { color:#ff7b72; }
+.terminal-line .t-warn { color:#ffd866; }
+.terminal-line .t-ok { color:#7ee787; }
+.terminal-input-wrap {
+  display:flex; background:var(--term-bg); border-radius:0 0 12px 12px;
+  border:1px solid rgba(126,231,135,.2); border-top:none; padding:8px 12px;
+}
+.terminal-input-wrap span { color:#58a6ff; font-family:'Courier New',monospace !important; margin-right:6px; }
+.terminal-input-wrap input {
+  flex:1; background:transparent; border:none; outline:none;
+  color:var(--term-text); font-family:'Courier New',monospace !important; font-size:.82rem;
+}
+
+/* Logs */
+.log-filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.log-filters select, .log-filters input {
+  padding:7px 10px; border-radius:8px; border:1px solid rgba(0,0,0,.12);
+  background:var(--panel-soft); color:var(--text-dark); font-size:.82rem;
+}
+[data-theme="dark"] .log-filters select,
+[data-theme="dark"] .log-filters input { border-color:rgba(255,255,255,.12); }
+.log-table { width:100%; font-size:.82rem; }
+.log-table th { text-align:left; padding:8px; border-bottom:2px solid rgba(0,0,0,.1); font-weight:700; }
+[data-theme="dark"] .log-table th { border-color:rgba(255,255,255,.1); }
+.log-table td { padding:8px; border-bottom:1px solid rgba(0,0,0,.06); }
+[data-theme="dark"] .log-table td { border-color:rgba(255,255,255,.06); }
+.sev { padding:2px 8px; border-radius:10px; font-size:.7rem; font-weight:700; }
+.sev.info { background:rgba(59,130,246,.15); color:#2563eb; }
+.sev.warn { background:rgba(245,158,11,.18); color:#d97706; }
+.sev.error { background:rgba(239,68,68,.18); color:#dc2626; }
+.sev.critical { background:rgba(139,0,0,.2); color:#991b1b; }
+
+/* API rows */
+.api-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 12px; border-radius:10px; background:var(--panel-soft);
+  margin-bottom:8px; font-size:.84rem; gap:10px; flex-wrap:wrap;
+}
+.api-row .api-method { font-weight:700; padding:2px 8px; border-radius:6px; font-size:.72rem; }
+.method-get { background:rgba(16,185,129,.18); color:#059669; }
+.method-post { background:rgba(59,130,246,.18); color:#2563eb; }
+.method-put { background:rgba(245,158,11,.18); color:#d97706; }
+.method-delete { background:rgba(239,68,68,.18); color:#dc2626; }
+.api-time { font-size:.75rem; color:#64748b; }
+
+/* Módulos */
+.module-card {
+  padding:14px; border-radius:12px; background:var(--panel-soft);
+  margin-bottom:10px; display:flex; align-items:center; gap:12px;
+  border-left:4px solid #10b981; transition:transform .2s;
+}
+.module-card:hover { transform:translateX(4px); }
+.module-card.offline { border-left-color:#dc3545; opacity:.75; }
+.module-card.degraded { border-left-color:#f59e0b; }
+.module-ico {
+  width:38px; height:38px; border-radius:10px; background:rgba(59,130,246,.15);
+  display:flex; align-items:center; justify-content:center; color:#3b82f6; flex-shrink:0;
+}
+.module-name { font-weight:700; font-size:.9rem; }
+.module-desc { font-size:.75rem; color:#64748b; }
+.module-status { margin-left:auto; font-size:.72rem; font-weight:700; padding:3px 10px; border-radius:10px; }
+.status-online { background:rgba(16,185,129,.15); color:#059669; }
+.status-offline { background:rgba(239,68,68,.15); color:#dc2626; }
+.status-degraded { background:rgba(245,158,11,.15); color:#d97706; }
+
+/* Versões */
+.version-item {
+  padding:12px 14px; border-radius:10px; background:var(--panel-soft);
+  margin-bottom:10px; border-left:4px solid #3b82f6;
+}
+.version-item .v-tag { font-weight:700; color:#3b82f6; }
+.version-item .v-date { font-size:.75rem; color:#64748b; }
+.version-item .v-notes { font-size:.8rem; margin-top:4px; }
+.version-item .v-state { font-size:.7rem; padding:2px 8px; border-radius:10px; background:rgba(16,185,129,.15); color:#059669; }
+
+/* Testes */
+.test-item {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:10px; background:var(--panel-soft); margin-bottom:8px; font-size:.84rem;
+}
+.test-item .t-ico { width:24px; text-align:center; }
+.test-pass { color:#059669; }
+.test-fail { color:#dc2626; }
+.test-run { color:#d97706; animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+/* Mapa */
+#mapContainer { height:380px; border-radius:14px; overflow:hidden; }
+.map-toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+.map-toolbar select, .map-toolbar button {
+  padding:7px 12px; border-radius:8px; border:1px solid rgba(0,0,0,.12);
+  background:var(--panel-soft); color:var(--text-dark); font-size:.82rem; cursor:pointer;
+}
+[data-theme="dark"] .map-toolbar select,
+[data-theme="dark"] .map-toolbar button { border-color:rgba(255,255,255,.12); }
+.map-toolbar button:hover { background:rgba(59,130,246,.15); }
+
+/* Radar chart wrapper */
+.chart-wrap { position:relative; height:320px; }
+
+/* NEXA */
+.fab-chat {
+  position:fixed; bottom:24px; right:24px; width:62px; height:62px;
+  border-radius:50%; background:linear-gradient(135deg,#3b82f6,#1e40af);
+  color:#fff; border:none; cursor:pointer; font-size:1.6rem; z-index:1400;
+  box-shadow:0 8px 24px rgba(59,130,246,.5);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .2s;
+}
+.fab-chat:hover { transform:scale(1.08); }
+.fab-chat .nexa-fab-avatar {
+  width:100%; height:100%; border-radius:50%; object-fit:cover;
+}
+.fab-chat .nexa-pulse {
+  position:absolute; top:2px; right:2px; width:12px; height:12px;
+  border-radius:50%; background:#10b981; border:2px solid #fff;
+}
+
+#chatModal .modal-content {
+  background:var(--glass-bg); backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px); border:1px solid var(--glass-border);
+  border-radius:20px; color:var(--text-dark);
+}
+#chatModal .modal-header { border-bottom:1px solid rgba(0,0,0,.1); }
+[data-theme="dark"] #chatModal .modal-header { border-bottom:1px solid rgba(255,255,255,.1); }
+.chat-avatar {
+  width:42px; height:42px; border-radius:50%; object-fit:cover;
+  border:2px solid #3b82f6; flex-shrink:0;
+}
+#chatBody {
+  height:340px; overflow-y:auto; padding:12px;
+  background:rgba(255,255,255,.35); border-radius:12px;
+}
+[data-theme="dark"] #chatBody { background:rgba(0,0,0,.25); }
+.msg { margin-bottom:10px; display:flex; gap:8px; align-items:flex-start; }
+.msg .bubble {
+  padding:8px 12px; border-radius:14px; max-width:78%; font-size:.86rem;
+  line-height:1.4; word-wrap:break-word; overflow-wrap:break-word;
+}
+.msg.bot .bubble { background:#dbeafe; color:#1e3a8a; border-top-left-radius:4px; }
+[data-theme="dark"] .msg.bot .bubble { background:#1e3a8a; color:#dbeafe; }
+.msg.user { justify-content:flex-end; }
+.msg.user .bubble { background:#10b981; color:#fff; border-top-right-radius:4px; }
+.msg .mini-avatar { width:30px; height:30px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+
+.nexa-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+.nexa-controls button {
+  background:rgba(59,130,246,.12); border:none; border-radius:10px;
+  padding:7px 10px; cursor:pointer; color:var(--text-dark); font-size:.82rem;
+}
+.nexa-controls button:hover { background:rgba(59,130,246,.25); }
+.nexa-controls button.active { background:#3b82f6; color:#fff; }
+.nexa-controls input[type="range"] { width:90px; }
+
+/* Galeria de avatares (só no chatbot) */
+.avatar-gallery {
+  display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:8px;
+}
+.avatar-gallery .ag-item {
+  width:44px; height:44px; border-radius:50%; cursor:pointer;
+  border:2px solid transparent; object-fit:cover; transition:border-color .2s;
+}
+.avatar-gallery .ag-item:hover { border-color:#3b82f6; }
+.avatar-gallery .ag-item.selected { border-color:#10b981; box-shadow:0 0 0 2px rgba(16,185,129,.3); }
+
+.upload-area {
+  border:2px dashed #cbd5e1; border-radius:10px; padding:14px;
+  text-align:center; cursor:pointer; color:#64748b; font-size:.82rem;
+  background:rgba(255,255,255,.4);
+}
+.upload-area:hover { border-color:#3b82f6; color:#3b82f6; }
+
+/* Footer */
+.footer {
+  margin-top:30px; padding:15px 0; display:flex; justify-content:space-between;
+  font-size:.82rem; color:var(--text-dark); border-top:1px solid rgba(0,0,0,.1);
+  gap:10px; flex-wrap:wrap;
+}
+.footer a { color:#3b82f6; text-decoration:none; cursor:pointer; }
+.footer a:hover { text-decoration:underline; }
+
+.tab-pane { display:none; }
+.tab-pane.active { display:block; animation:fadeUp .25s ease; }
+@keyframes fadeUp { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+.badge-soft {
+  background:rgba(59,130,246,.12); color:#2563eb; font-size:.7rem;
+  padding:2px 8px; border-radius:10px; font-weight:600;
+}
+[data-theme="dark"] .badge-soft { background:rgba(59,130,246,.25); color:#93c5fd; }
+
+@media (max-width: 992px) {
+  .sidebar { transform:translateX(-100%); }
+  .sidebar.mobile-open { transform:translateX(0); }
+  .main-content { margin-left:0; padding:14px; }
+  .main-content.expanded { margin-left:0; }
+  .hamburger-btn { display:flex; }
+  .search-bar { width:100%; }
+  .topbar { flex-wrap:wrap; border-radius:18px; }
+  .chart-wrap { height:280px; }
+}
+    .logo-rbg{
+            width: 100px;
+            height: 100px;
+        }
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar" id="sidebar">
+  <button class="collapse-btn" id="collapseBtn" title="Compactar">
+    <i class="fa-solid fa-angles-left"></i>
+  </button>
+
+  <div class="logo">
+    <a href="../public/validator/login.html">
+            <img src="../images/assets/citizen/kimbara-logo-rbg.png"
+             class="logo-rbg"/>
+        </a>
+    <p data-i18n="dev_panel">Painel Developer</p>
+  </div>
+
+  <!-- Avatar logo abaixo do logótipo -->
+  <div class="side-user" id="sideUser">
+    <img id="sideAvatar" src="https://i.pravatar.cc/100?img=12" alt="Avatar">
+    <div class="su-name" id="sideUserName">António</div>
+    <div class="su-role" id="sideUserRole">Developer</div>
+
+    <div class="profile-submenu" id="profileSubmenu">
+      <button class="profile-submenu-item" id="pmEditProfile">
+        <i class="fa-solid fa-user-pen"></i><span data-i18n="pm_edit">Editar perfil</span>
+      </button>
+      <button class="profile-submenu-item" id="pmChangePwd">
+        <i class="fa-solid fa-key"></i><span data-i18n="pm_pwd">Alterar senha</span>
+      </button>
+      <button class="profile-submenu-item" id="pmPrefs">
+        <i class="fa-solid fa-sliders"></i><span data-i18n="pm_prefs">Preferências</span>
+      </button>
+      <div class="profile-submenu-divider"></div>
+      <button class="profile-submenu-item" id="pmSecurity">
+        <i class="fa-solid fa-shield-halved"></i><span data-i18n="pm_security">Segurança</span>
+      </button>
+      <div class="profile-submenu-divider"></div>
+      <button class="profile-submenu-item danger" id="pmLogout">
+        <i class="fa-solid fa-right-from-bracket"></i><span data-i18n="pm_logout">Terminar sessão</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <nav class="nav flex-column" id="sideNav">
+    <a class="nav-link active" data-tab="overview"><i class="fa-solid fa-gauge-high"></i><span data-i18n="nav_overview">Developer Overview</span></a>
+    <a class="nav-link" data-tab="modules"><i class="fa-solid fa-cubes"></i><span data-i18n="nav_modules">Módulos</span></a>
+    <a class="nav-link" data-tab="services"><i class="fa-solid fa-server"></i><span data-i18n="nav_services">Serviços</span></a>
+    <a class="nav-link" data-tab="api"><i class="fa-solid fa-plug"></i><span data-i18n="nav_api">API</span></a>
+    <a class="nav-link" data-tab="database"><i class="fa-solid fa-database"></i><span data-i18n="nav_db">Base de dados</span></a>
+    <a class="nav-link" data-tab="integrations"><i class="fa-solid fa-diagram-project"></i><span data-i18n="nav_integrations">Integrações</span></a>
+    <a class="nav-link" data-tab="logs"><i class="fa-solid fa-file-lines"></i><span data-i18n="nav_logs">Logs</span><span class="nav-badge" id="logBadge">12</span></a>
+    <a class="nav-link" data-tab="errors"><i class="fa-solid fa-triangle-exclamation"></i><span data-i18n="nav_errors">Erros</span></a>
+    <a class="nav-link" data-tab="monitoring"><i class="fa-solid fa-chart-line"></i><span data-i18n="nav_monitoring">Monitorização</span></a>
+    <a class="nav-link" data-tab="versions"><i class="fa-solid fa-code-branch"></i><span data-i18n="nav_versions">Versões</span></a>
+    <a class="nav-link" data-tab="tests"><i class="fa-solid fa-flask"></i><span data-i18n="nav_tests">Testes</span></a>
+    <a class="nav-link" data-tab="docs"><i class="fa-solid fa-book"></i><span data-i18n="nav_docs">Documentação</span></a>
+  </nav>
+</aside>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ============ MAIN ============ -->
+<main class="main-content" id="mainContent">
+
+  <!-- TOPBAR -->
+  <div class="topbar glass-panel">
+    <button class="hamburger-btn" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="globalSearch" data-i18n-ph="search_ph" placeholder="Pesquisar no módulo...">
+    </div>
+
+    <div class="top-actions">
+      <div class="conn-status" id="connStatus">
+        <span class="conn-dot"></span>
+        <span data-i18n="conn_online">Ligado ao núcleo KIMBARA</span>
+      </div>
+
+      <select class="lang-selector" id="langSelect" title="Idioma">
+        <option value="pt">🇵🇹 Português</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="kmb">🇦🇴 Kimbundu</option>
+        <option value="umb">🇦🇴 Umbundu</option>
+        <option value="tch">🇦🇴 Tchokwe</option>
+      </select>
+
+      <button class="theme-toggle" id="themeToggle" title="Tema">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+
+      <button class="notification-icon" id="notifBtn" title="Notificações">
+        <i class="fa-solid fa-bell"></i>
+        <span class="notification-badge" id="notifBadge">3</span>
+      </button>
+
+      <img class="user-avatar" id="topAvatar" src="https://i.pravatar.cc/100?img=12" alt="Avatar">
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero-text mb-4">
+    <h1 id="greetingText">Boa tarde, António.</h1>
+    <p data-i18n="hero_sub">Bem-vindo ao KIMBARA Developer — monitorização e manutenção da plataforma.</p>
+  </div>
+
+  <!-- ============ TAB: OVERVIEW ============ -->
+  <section class="tab-pane active" id="tab-overview">
+    <div class="row g-3 mb-4">
+      <div class="col-md-6 col-xl-4">
+        <div class="stat-card blue">
+          <i class="fa-solid fa-server stat-icon"></i>
+          <div class="stat-info">
+            <h4 id="cardServices">10/10</h4>
+            <p data-i18n="card_services">Serviços disponíveis</p>
+          </div>
+          <span class="stat-trend"><i class="fa-solid fa-arrow-up"></i> 100%</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-4">
+        <div class="stat-card red">
+          <i class="fa-solid fa-triangle-exclamation stat-icon"></i>
+          <div class="stat-info">
+            <h4 id="cardErrors">12</h4>
+            <p data-i18n="card_errors">Erros registados</p>
+          </div>
+          <span class="stat-trend"><i class="fa-solid fa-arrow-down"></i> -8%</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-4">
+        <div class="stat-card green">
+          <i class="fa-solid fa-diagram-project stat-icon"></i>
+          <div class="stat-info">
+            <h4 id="cardIntegrations">7/8</h4>
+            <p data-i18n="card_integrations">Integrações activas</p>
+          </div>
+          <span class="stat-trend"><i class="fa-solid fa-check"></i> 87%</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-4">
+        <div class="stat-card purple">
+          <i class="fa-solid fa-bolt stat-icon"></i>
+          <div class="stat-info">
+            <h4 id="cardRequests">1 284</h4>
+            <p data-i18n="card_requests">Pedidos processados</p>
+          </div>
+          <span class="stat-trend"><i class="fa-solid fa-arrow-up"></i> +12%</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-4">
+        <div class="stat-card teal">
+          <i class="fa-solid fa-database stat-icon"></i>
+          <div class="stat-info">
+            <h4 id="cardDb">Online</h4>
+            <p data-i18n="card_db">Estado da base de dados</p>
+          </div>
+          <span class="stat-trend"><i class="fa-solid fa-check"></i> OK</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-xl-4">
+        <div class="stat-card orange">
+          <i class="fa-solid fa-code-branch stat-icon"></i>
+          <div class="stat-info">
+            <h4 id="cardVersion">v2.4.1</h4>
+            <p data-i18n="card_version">Última versão publicada</p>
+          </div>
+          <span class="stat-trend">2024-06-15</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="glass-panel p-3">
+          <div class="section-title"><i class="fa-solid fa-chart-pie"></i><span data-i18n="radar_title">Radar de Desempenho</span></div>
+          <div class="chart-wrap">
+            <canvas id="radarOverview"></canvas>
+          </div>
+          <div class="text-end mt-2">
+            <button class="btn btn-sm btn-outline-primary" id="resetRadarBtn">
+              <i class="fa-solid fa-rotate"></i> <span data-i18n="reset_sim">Reinicializar dados simulados</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="glass-panel p-3">
+          <div class="section-title"><i class="fa-solid fa-terminal"></i><span data-i18n="terminal_title">Terminal Técnico</span></div>
+          <div class="terminal" id="terminalOutput">
+            <div class="terminal-line"><span class="t-prompt">kimbara@dev:~$</span> status</div>
+            <div class="terminal-line t-ok">✓ Núcleo KIMBARA: operacional</div>
+            <div class="terminal-line t-ok">✓ Base de dados: ligada</div>
+            <div class="terminal-line t-warn">⚠ Integração de mapas: latência 320ms</div>
+            <div class="terminal-line t-ok">✓ NEXA: disponível</div>
+          </div>
+          <div class="terminal-input-wrap">
+            <span>kimbara@dev:~$</span>
+            <input type="text" id="terminalInput" placeholder="help · status · modules · logs · version" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: MODULES ============ -->
+  <section class="tab-pane" id="tab-modules">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-cubes"></i><span data-i18n="modules_title">Estado dos Módulos</span></div>
+      <div id="modulesList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: SERVICES ============ -->
+  <section class="tab-pane" id="tab-services">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-server"></i><span data-i18n="services_title">Serviços</span></div>
+      <div class="row g-3" id="servicesList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: API ============ -->
+  <section class="tab-pane" id="tab-api">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-plug"></i><span data-i18n="api_title">Monitorização de API</span></div>
+      <div id="apiList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: DATABASE ============ -->
+  <section class="tab-pane" id="tab-database">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-database"></i><span data-i18n="db_title">Base de Dados</span></div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="stat-card teal" style="border-radius:12px;">
+            <i class="fa-solid fa-table stat-icon"></i>
+            <div class="stat-info"><h4>42</h4><p data-i18n="db_tables">Tabelas</p></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card blue" style="border-radius:12px;">
+            <i class="fa-solid fa-hard-drive stat-icon"></i>
+            <div class="stat-info"><h4>3.2 GB</h4><p data-i18n="db_size">Tamanho</p></div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card green" style="border-radius:12px;">
+            <i class="fa-solid fa-clock stat-icon"></i>
+            <div class="stat-info"><h4>12ms</h4><p data-i18n="db_latency">Latência</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-3" id="dbTables"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: INTEGRATIONS ============ -->
+  <section class="tab-pane" id="tab-integrations">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-diagram-project"></i><span data-i18n="integrations_title">Integrações</span></div>
+      <div id="integrationsList"></div>
+    </div>
+    <div class="glass-panel p-3 mt-3">
+      <div class="section-title"><i class="fa-solid fa-map-location-dot"></i><span data-i18n="map_title">Mapa de Angola — Províncias e Municípios</span></div>
+      <div class="map-toolbar">
+        <select id="provinceSelect"></select>
+        <select id="municipalitySelect" disabled><option value="">—</option></select>
+        <button id="geoBtn"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="geo_loc">Usar GPS</span></button>
+        <button id="resetMapBtn"><i class="fa-solid fa-rotate"></i> <span data-i18n="reset_map">Repor mapa</span></button>
+      </div>
+      <div id="mapContainer"></div>
+      <p class="mt-2 mb-0" style="font-size:.78rem;color:#64748b;" id="mapInfo"></p>
+    </div>
+  </section>
+
+  <!-- ============ TAB: LOGS ============ -->
+  <section class="tab-pane" id="tab-logs">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-file-lines"></i><span data-i18n="logs_title">Logs</span></div>
+      <div class="log-filters">
+        <input type="date" id="logDate">
+        <select id="logModule">
+          <option value="all" data-i18n="all">Todos os módulos</option>
+          <option value="core">Core</option>
+          <option value="api">API</option>
+          <option value="db">Base de dados</option>
+          <option value="nexa">NEXA</option>
+          <option value="map">Mapas</option>
+        </select>
+        <select id="logType">
+          <option value="all" data-i18n="all">Todos os tipos</option>
+          <option value="event">Evento</option>
+          <option value="error">Erro</option>
+          <option value="info">Info</option>
+        </select>
+        <select id="logSeverity">
+          <option value="all" data-i18n="all">Todas as gravidades</option>
+          <option value="info">Info</option>
+          <option value="warn">Warning</option>
+          <option value="error">Error</option>
+          <option value="critical">Critical</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="log-table" id="logTable">
+          <thead>
+            <tr>
+              <th data-i18n="l_time">Hora</th>
+              <th data-i18n="l_module">Módulo</th>
+              <th data-i18n="l_type">Tipo</th>
+              <th data-i18n="l_sev">Gravidade</th>
+              <th data-i18n="l_msg">Mensagem</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: ERRORS ============ -->
+  <section class="tab-pane" id="tab-errors">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-triangle-exclamation"></i><span data-i18n="errors_title">Erros Registados</span></div>
+      <div id="errorsList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: MONITORING ============ -->
+  <section class="tab-pane" id="tab-monitoring">
+    <div class="glass-panel p-3 mb-3">
+      <div class="section-title"><i class="fa-solid fa-chart-line"></i><span data-i18n="monitoring_title">Monitorização</span></div>
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="chart-wrap">
+            <canvas id="radarMonitoring"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="chart-wrap">
+            <canvas id="lineChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-gauge"></i><span data-i18n="perf_title">Desempenho por Módulo</span></div>
+      <div class="chart-wrap">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: VERSIONS ============ -->
+  <section class="tab-pane" id="tab-versions">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-code-branch"></i><span data-i18n="versions_title">Gestão de Versões</span></div>
+      <div id="versionsList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: TESTS ============ -->
+  <section class="tab-pane" id="tab-tests">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-flask"></i><span data-i18n="tests_title">Testes de Integração</span></div>
+      <button class="btn btn-primary btn-sm mb-3" id="runTestsBtn">
+        <i class="fa-solid fa-play"></i> <span data-i18n="run_tests">Executar testes</span>
+      </button>
+      <div id="testsList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: DOCS ============ -->
+  <section class="tab-pane" id="tab-docs">
+    <div class="glass-panel p-3">
+      <div class="section-title"><i class="fa-solid fa-book"></i><span data-i18n="docs_title">Documentação</span></div>
+      <div id="docsContent"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div>
+      <span data-i18n="footer_copy">© 2024 KIMBARA — Developer</span> ·
+      <a href="#tab-overview" data-i18n="footer_anchor1">Overview</a> ·
+      <a href="#tab-logs" data-i18n="footer_anchor2">Logs</a> ·
+      <a href="#tab-docs" data-i18n="footer_anchor3">Documentação</a>
+    </div>
+    <div>
+      <a id="footerCentralFace" data-i18n="footer_central">Central Face</a> ·
+      <span data-i18n="footer_version">v2.4.1</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ FAB NEXA ============ -->
+<button class="fab-chat" id="fabChat" title="NEXA">
+  <img class="nexa-fab-avatar" id="nexaFabAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=KimbaraNexa" alt="NEXA">
+  <span class="nexa-pulse"></span>
+</button>
+
+<!-- ============ MODAL NEXA ============ -->
+<div class="modal fade" id="chatModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="d-flex align-items-center gap-2">
+          <img class="chat-avatar" id="nexaHeaderAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=KimbaraNexa" alt="NEXA">
+          <div>
+            <h6 class="mb-0">NEXA</h6>
+            <small id="nexaState" style="color:#10b981;">● <span data-i18n="nexa_available">Disponível</span></small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="chatBody"></div>
+
+        <div class="nexa-controls">
+          <button id="btnVoiceToggle" class="active" title="Voz"><i class="fa-solid fa-volume-high"></i> <span data-i18n="nexa_voice">Voz</span></button>
+          <button id="btnTextMode" title="Texto"><i class="fa-solid fa-keyboard"></i> <span data-i18n="nexa_text">Texto</span></button>
+          <button id="btnMic" title="Microfone"><i class="fa-solid fa-microphone"></i></button>
+          <span style="font-size:.75rem;" data-i18n="nexa_vol">Volume</span>
+          <input type="range" id="voiceVolume" min="0" max="1" step="0.1" value="1">
+          <span style="font-size:.75rem;" data-i18n="nexa_rate">Velocidade</span>
+          <input type="range" id="voiceRate" min="0.5" max="2" step="0.1" value="1">
+        </div>
+
+        <div class="mt-2">
+          <label style="font-size:.78rem;font-weight:600;" data-i18n="nexa_gallery">Galeria de avatares (NEXA)</label>
+          <div class="avatar-gallery" id="nexaAvatarGallery"></div>
+          <div class="upload-area mt-2" id="nexaUploadArea">
+            <i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="nexa_upload">Carregar avatar próprio</span>
+            <input type="file" id="nexaUploadInput" accept="image/*" hidden>
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <input type="text" class="form-control" id="chatInput" data-i18n-ph="nexa_ph" placeholder="Escreva a sua mensagem...">
+          <button class="btn btn-primary" id="chatSend"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL PERFIL ============ -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h6 class="mb-0" data-i18n="pm_edit">Editar perfil</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <img id="profileModalAvatar" src="https://i.pravatar.cc/100?img=12" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #3b82f6;">
+        </div>
+        <div class="mb-2">
+          <label class="form-label" style="font-size:.82rem;" data-i18n="pm_name">Nome</label>
+          <input type="text" class="form-control" id="profileNameInput" value="António">
+        </div>
+        <div class="mb-2">
+          <label class="form-label" style="font-size:.82rem;" data-i18n="pm_role">Função</label>
+          <input type="text" class="form-control" id="profileRoleInput" value="Developer">
+        </div>
+        <div class="upload-area" id="profileUploadArea">
+          <i class="fa-solid fa-cloud-arrow-up"></i> <span data-i18n="pm_upload">Carregar fotografia</span>
+          <input type="file" id="profileUploadInput" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-danger btn-sm" data-bs-dismiss="modal" data-i18n="cancel">Cancelar</button>
+        <button class="btn btn-outline-success btn-sm" id="saveProfileBtn" data-i18n="save">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL SENHA ============ -->
+<div class="modal fade" id="pwdModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h6 class="mb-0" data-i18n="pm_pwd">Alterar senha</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label" style="font-size:.82rem;" data-i18n="pwd_current">Senha actual</label>
+          <input type="password" class="form-control" id="pwdCurrent">
+        </div>
+        <div class="mb-2">
+          <label class="form-label" style="font-size:.82rem;" data-i18n="pwd_new">Nova senha</label>
+          <input type="password" class="form-control" id="pwdNew">
+        </div>
+        <div class="mb-2">
+          <label class="form-label" style="font-size:.82rem;" data-i18n="pwd_confirm">Confirmar senha</label>
+          <input type="password" class="form-control" id="pwdConfirm">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal" data-i18n="cancel">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="savePwdBtn" data-i18n="save">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* =========================================================
+   KIMBARA DEVELOPER — CORE
+   ========================================================= */
+const KIMBARA = {
+  state: {
+    lang: 'pt',
+    theme: 'light',
+    user: { name: 'António', role: 'Developer', avatar: 'https://i.pravatar.cc/100?img=12' },
+    nexa: {
+      avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=KimbaraNexa',
+      voiceEnabled: true,
+      mode: 'text',
+      volume: 1,
+      rate: 1
+    },
+    connected: true,
+    map: null,
+    radarOverview: null,
+    radarMonitoring: null,
+    lineChart: null,
+    barChart: null
+  }
+};
+
+/* ============ i18n ============ */
+const I18N = {
+  pt: {
+    dev_panel:'Painel Developer', nav_overview:'Developer Overview', nav_modules:'Módulos',
+    nav_services:'Serviços', nav_api:'API', nav_db:'Base de dados', nav_integrations:'Integrações',
+    nav_logs:'Logs', nav_errors:'Erros', nav_monitoring:'Monitorização', nav_versions:'Versões',
+    nav_tests:'Testes', nav_docs:'Documentação', search_ph:'Pesquisar no módulo...',
+    conn_online:'Ligado ao núcleo KIMBARA', conn_offline:'Sem ligação ao núcleo',
+    hero_sub:'Bem-vindo ao KIMBARA Developer — monitorização e manutenção da plataforma.',
+    card_services:'Serviços disponíveis', card_errors:'Erros registados',
+    card_integrations:'Integrações activas', card_requests:'Pedidos processados',
+    card_db:'Estado da base de dados', card_version:'Última versão publicada',
+    radar_title:'Radar de Desempenho', reset_sim:'Reinicializar dados simulados',
+    terminal_title:'Terminal Técnico', modules_title:'Estado dos Módulos',
+    services_title:'Serviços', api_title:'Monitorização de API', db_title:'Base de Dados',
+    db_tables:'Tabelas', db_size:'Tamanho', db_latency:'Latência',
+    integrations_title:'Integrações', map_title:'Mapa de Angola — Províncias e Municípios',
+    geo_loc:'Usar GPS', reset_map:'Repor mapa', logs_title:'Logs',
+    all:'Todos', l_time:'Hora', l_module:'Módulo', l_type:'Tipo', l_sev:'Gravidade', l_msg:'Mensagem',
+    errors_title:'Erros Registados', monitoring_title:'Monitorização',
+    perf_title:'Desempenho por Módulo', versions_title:'Gestão de Versões',
+    tests_title:'Testes de Integração', run_tests:'Executar testes',
+    docs_title:'Documentação',
+    pm_edit:'Editar perfil', pm_pwd:'Alterar senha', pm_prefs:'Preferências',
+    pm_security:'Segurança', pm_logout:'Terminar sessão', pm_name:'Nome', pm_role:'Função',
+    pm_upload:'Carregar fotografia', cancel:'Cancelar', save:'Guardar',
+    pwd_current:'Senha actual', pwd_new:'Nova senha', pwd_confirm:'Confirmar senha',
+    nexa_available:'Disponível', nexa_processing:'A processar', nexa_unavailable:'Indisponível',
+    nexa_voice:'Voz', nexa_text:'Texto', nexa_vol:'Volume', nexa_rate:'Velocidade',
+    nexa_gallery:'Galeria de avatares (NEXA)', nexa_upload:'Carregar avatar próprio',
+    nexa_ph:'Escreva a sua mensagem...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Overview', footer_anchor2:'Logs', footer_anchor3:'Documentação',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Boa madrugada', greeting_dia:'Bom dia',
+    greeting_tarde:'Boa tarde', greeting_noite:'Boa noite',
+    status_online:'online', status_offline:'offline', status_degraded:'degradado',
+    terminal_help:'Comandos: help · status · modules · logs · version · clear',
+    terminal_unknown:'Comando desconhecido. Use help.',
+    terminal_cleared:'Terminal limpo.',
+    tests_passed:'Testes concluídos', test_pass:'Aprovado', test_fail:'Falhou'
+  },
+  en: {
+    dev_panel:'Developer Panel', nav_overview:'Developer Overview', nav_modules:'Modules',
+    nav_services:'Services', nav_api:'API', nav_db:'Database', nav_integrations:'Integrations',
+    nav_logs:'Logs', nav_errors:'Errors', nav_monitoring:'Monitoring', nav_versions:'Versions',
+    nav_tests:'Tests', nav_docs:'Documentation', search_ph:'Search in module...',
+    conn_online:'Connected to KIMBARA core', conn_offline:'No core connection',
+    hero_sub:'Welcome to KIMBARA Developer — platform monitoring and maintenance.',
+    card_services:'Available services', card_errors:'Registered errors',
+    card_integrations:'Active integrations', card_requests:'Processed requests',
+    card_db:'Database status', card_version:'Latest published version',
+    radar_title:'Performance Radar', reset_sim:'Reset simulated data',
+    terminal_title:'Technical Terminal', modules_title:'Module Status',
+    services_title:'Services', api_title:'API Monitoring', db_title:'Database',
+    db_tables:'Tables', db_size:'Size', db_latency:'Latency',
+    integrations_title:'Integrations', map_title:'Angola Map — Provinces & Municipalities',
+    geo_loc:'Use GPS', reset_map:'Reset map', logs_title:'Logs',
+    all:'All', l_time:'Time', l_module:'Module', l_type:'Type', l_sev:'Severity', l_msg:'Message',
+    errors_title:'Registered Errors', monitoring_title:'Monitoring',
+    perf_title:'Module Performance', versions_title:'Version Management',
+    tests_title:'Integration Tests', run_tests:'Run tests',
+    docs_title:'Documentation',
+    pm_edit:'Edit profile', pm_pwd:'Change password', pm_prefs:'Preferences',
+    pm_security:'Security', pm_logout:'Sign out', pm_name:'Name', pm_role:'Role',
+    pm_upload:'Upload photo', cancel:'Cancel', save:'Save',
+    pwd_current:'Current password', pwd_new:'New password', pwd_confirm:'Confirm password',
+    nexa_available:'Available', nexa_processing:'Processing', nexa_unavailable:'Unavailable',
+    nexa_voice:'Voice', nexa_text:'Text', nexa_vol:'Volume', nexa_rate:'Speed',
+    nexa_gallery:'Avatar gallery (NEXA)', nexa_upload:'Upload custom avatar',
+    nexa_ph:'Type your message...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Overview', footer_anchor2:'Logs', footer_anchor3:'Documentation',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Good early morning', greeting_dia:'Good morning',
+    greeting_tarde:'Good afternoon', greeting_noite:'Good evening',
+    status_online:'online', status_offline:'offline', status_degraded:'degraded',
+    terminal_help:'Commands: help · status · modules · logs · version · clear',
+    terminal_unknown:'Unknown command. Use help.',
+    terminal_cleared:'Terminal cleared.',
+    tests_passed:'Tests finished', test_pass:'Passed', test_fail:'Failed'
+  },
+  fr: {
+    dev_panel:'Panneau Developer', nav_overview:'Vue d\'ensemble', nav_modules:'Modules',
+    nav_services:'Services', nav_api:'API', nav_db:'Base de données', nav_integrations:'Intégrations',
+    nav_logs:'Logs', nav_errors:'Erreurs', nav_monitoring:'Surveillance', nav_versions:'Versions',
+    nav_tests:'Tests', nav_docs:'Documentation', search_ph:'Rechercher dans le module...',
+    conn_online:'Connecté au noyau KIMBARA', conn_offline:'Pas de connexion au noyau',
+    hero_sub:'Bienvenue sur KIMBARA Developer — surveillance et maintenance de la plateforme.',
+    card_services:'Services disponibles', card_errors:'Erreurs enregistrées',
+    card_integrations:'Intégrations actives', card_requests:'Requêtes traitées',
+    card_db:'État de la base de données', card_version:'Dernière version publiée',
+    radar_title:'Radar de performance', reset_sim:'Réinitialiser les données simulées',
+    terminal_title:'Terminal technique', modules_title:'État des modules',
+    services_title:'Services', api_title:'Surveillance API', db_title:'Base de données',
+    db_tables:'Tables', db_size:'Taille', db_latency:'Latence',
+    integrations_title:'Intégrations', map_title:'Carte d\'Angola — Provinces et municipalités',
+    geo_loc:'Utiliser GPS', reset_map:'Réinitialiser la carte', logs_title:'Logs',
+    all:'Tous', l_time:'Heure', l_module:'Module', l_type:'Type', l_sev:'Gravité', l_msg:'Message',
+    errors_title:'Erreurs enregistrées', monitoring_title:'Surveillance',
+    perf_title:'Performance par module', versions_title:'Gestion des versions',
+    tests_title:'Tests d\'intégration', run_tests:'Lancer les tests',
+    docs_title:'Documentation',
+    pm_edit:'Modifier le profil', pm_pwd:'Changer le mot de passe', pm_prefs:'Préférences',
+    pm_security:'Sécurité', pm_logout:'Se déconnecter', pm_name:'Nom', pm_role:'Rôle',
+    pm_upload:'Téléverser une photo', cancel:'Annuler', save:'Enregistrer',
+    pwd_current:'Mot de passe actuel', pwd_new:'Nouveau mot de passe', pwd_confirm:'Confirmer le mot de passe',
+    nexa_available:'Disponible', nexa_processing:'En traitement', nexa_unavailable:'Indisponible',
+    nexa_voice:'Voix', nexa_text:'Texte', nexa_vol:'Volume', nexa_rate:'Vitesse',
+    nexa_gallery:'Galerie d\'avatars (NEXA)', nexa_upload:'Téléverser un avatar',
+    nexa_ph:'Écrivez votre message...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Vue d\'ensemble', footer_anchor2:'Logs', footer_anchor3:'Documentation',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Bonne nuit', greeting_dia:'Bonjour',
+    greeting_tarde:'Bon après-midi', greeting_noite:'Bonsoir',
+    status_online:'en ligne', status_offline:'hors ligne', status_degraded:'dégradé',
+    terminal_help:'Commandes : help · status · modules · logs · version · clear',
+    terminal_unknown:'Commande inconnue. Utilisez help.',
+    terminal_cleared:'Terminal effacé.',
+    tests_passed:'Tests terminés', test_pass:'Réussi', test_fail:'Échoué'
+  },
+  es: {
+    dev_panel:'Panel Developer', nav_overview:'Vista general', nav_modules:'Módulos',
+    nav_services:'Servicios', nav_api:'API', nav_db:'Base de datos', nav_integrations:'Integraciones',
+    nav_logs:'Logs', nav_errors:'Errores', nav_monitoring:'Monitorización', nav_versions:'Versiones',
+    nav_tests:'Pruebas', nav_docs:'Documentación', search_ph:'Buscar en el módulo...',
+    conn_online:'Conectado al núcleo KIMBARA', conn_offline:'Sin conexión al núcleo',
+    hero_sub:'Bienvenido a KIMBARA Developer — monitorización y mantenimiento de la plataforma.',
+    card_services:'Servicios disponibles', card_errors:'Errores registrados',
+    card_integrations:'Integraciones activas', card_requests:'Solicitudes procesadas',
+    card_db:'Estado de la base de datos', card_version:'Última versión publicada',
+    radar_title:'Radar de rendimiento', reset_sim:'Reiniciar datos simulados',
+    terminal_title:'Terminal técnica', modules_title:'Estado de los módulos',
+    services_title:'Servicios', api_title:'Monitorización API', db_title:'Base de datos',
+    db_tables:'Tablas', db_size:'Tamaño', db_latency:'Latencia',
+    integrations_title:'Integraciones', map_title:'Mapa de Angola — Provincias y municipios',
+    geo_loc:'Usar GPS', reset_map:'Restablecer mapa', logs_title:'Logs',
+    all:'Todos', l_time:'Hora', l_module:'Módulo', l_type:'Tipo', l_sev:'Gravedad', l_msg:'Mensaje',
+    errors_title:'Errores registrados', monitoring_title:'Monitorización',
+    perf_title:'Rendimiento por módulo', versions_title:'Gestión de versiones',
+    tests_title:'Pruebas de integración', run_tests:'Ejecutar pruebas',
+    docs_title:'Documentación',
+    pm_edit:'Editar perfil', pm_pwd:'Cambiar contraseña', pm_prefs:'Preferencias',
+    pm_security:'Seguridad', pm_logout:'Cerrar sesión', pm_name:'Nombre', pm_role:'Rol',
+    pm_upload:'Subir foto', cancel:'Cancelar', save:'Guardar',
+    pwd_current:'Contraseña actual', pwd_new:'Nueva contraseña', pwd_confirm:'Confirmar contraseña',
+    nexa_available:'Disponible', nexa_processing:'Procesando', nexa_unavailable:'No disponible',
+    nexa_voice:'Voz', nexa_text:'Texto', nexa_vol:'Volumen', nexa_rate:'Velocidad',
+    nexa_gallery:'Galería de avatares (NEXA)', nexa_upload:'Subir avatar propio',
+    nexa_ph:'Escribe tu mensaje...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Vista general', footer_anchor2:'Logs', footer_anchor3:'Documentación',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Buenas madrugadas', greeting_dia:'Buenos días',
+    greeting_tarde:'Buenas tardes', greeting_noite:'Buenas noches',
+    status_online:'en línea', status_offline:'sin conexión', status_degraded:'degradado',
+    terminal_help:'Comandos: help · status · modules · logs · version · clear',
+    terminal_unknown:'Comando desconocido. Use help.',
+    terminal_cleared:'Terminal limpiada.',
+    tests_passed:'Pruebas finalizadas', test_pass:'Aprobado', test_fail:'Fallido'
+  },
+  kmb: {
+    dev_panel:'Painel Developer', nav_overview:'Developer Overview', nav_modules:'Módulos',
+    nav_services:'Serviços', nav_api:'API', nav_db:'Base de dados', nav_integrations:'Integrações',
+    nav_logs:'Logs', nav_errors:'Erros', nav_monitoring:'Monitorização', nav_versions:'Versões',
+    nav_tests:'Testes', nav_docs:'Documentação', search_ph:'Pesquisar no módulo...',
+    conn_online:'Ligado ao núcleo KIMBARA', conn_offline:'Sem ligação ao núcleo',
+    hero_sub:'Bem-vindo ao KIMBARA Developer — monitorização e manutenção da plataforma.',
+    card_services:'Serviços disponíveis', card_errors:'Erros registados',
+    card_integrations:'Integrações activas', card_requests:'Pedidos processados',
+    card_db:'Estado da base de dados', card_version:'Última versão publicada',
+    radar_title:'Radar de Desempenho', reset_sim:'Reinicializar dados simulados',
+    terminal_title:'Terminal Técnico', modules_title:'Estado dos Módulos',
+    services_title:'Serviços', api_title:'Monitorização de API', db_title:'Base de Dados',
+    db_tables:'Tabelas', db_size:'Tamanho', db_latency:'Latência',
+    integrations_title:'Integrações', map_title:'Mapa de Angola — Províncias e Municípios',
+    geo_loc:'Usar GPS', reset_map:'Repor mapa', logs_title:'Logs',
+    all:'Todos', l_time:'Hora', l_module:'Módulo', l_type:'Tipo', l_sev:'Gravidade', l_msg:'Mensagem',
+    errors_title:'Erros Registados', monitoring_title:'Monitorização',
+    perf_title:'Desempenho por Módulo', versions_title:'Gestão de Versões',
+    tests_title:'Testes de Integração', run_tests:'Executar testes',
+    docs_title:'Documentação',
+    pm_edit:'Editar perfil', pm_pwd:'Alterar senha', pm_prefs:'Preferências',
+    pm_security:'Segurança', pm_logout:'Terminar sessão', pm_name:'Nome', pm_role:'Função',
+    pm_upload:'Carregar fotografia', cancel:'Cancelar', save:'Guardar',
+    pwd_current:'Senha actual', pwd_new:'Nova senha', pwd_confirm:'Confirmar senha',
+    nexa_available:'Disponível', nexa_processing:'A processar', nexa_unavailable:'Indisponível',
+    nexa_voice:'Voz', nexa_text:'Texto', nexa_vol:'Volume', nexa_rate:'Velocidade',
+    nexa_gallery:'Galeria de avatares (NEXA)', nexa_upload:'Carregar avatar próprio',
+    nexa_ph:'Escreva a sua mensagem...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Overview', footer_anchor2:'Logs', footer_anchor3:'Documentação',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Boa madrugada', greeting_dia:'Bom dia',
+    greeting_tarde:'Boa tarde', greeting_noite:'Boa noite',
+    status_online:'online', status_offline:'offline', status_degraded:'degradado',
+    terminal_help:'Comandos: help · status · modules · logs · version · clear',
+    terminal_unknown:'Comando desconhecido. Use help.',
+    terminal_cleared:'Terminal limpo.',
+    tests_passed:'Testes concluídos', test_pass:'Aprovado', test_fail:'Falhou'
+  },
+  umb: {
+    dev_panel:'Painel Developer', nav_overview:'Developer Overview', nav_modules:'Módulos',
+    nav_services:'Serviços', nav_api:'API', nav_db:'Base de dados', nav_integrations:'Integrações',
+    nav_logs:'Logs', nav_errors:'Erros', nav_monitoring:'Monitorização', nav_versions:'Versões',
+    nav_tests:'Testes', nav_docs:'Documentação', search_ph:'Pesquisar no módulo...',
+    conn_online:'Ligado ao núcleo KIMBARA', conn_offline:'Sem ligação ao núcleo',
+    hero_sub:'Bem-vindo ao KIMBARA Developer — monitorização e manutenção da plataforma.',
+    card_services:'Serviços disponíveis', card_errors:'Erros registados',
+    card_integrations:'Integrações activas', card_requests:'Pedidos processados',
+    card_db:'Estado da base de dados', card_version:'Última versão publicada',
+    radar_title:'Radar de Desempenho', reset_sim:'Reinicializar dados simulados',
+    terminal_title:'Terminal Técnico', modules_title:'Estado dos Módulos',
+    services_title:'Serviços', api_title:'Monitorização de API', db_title:'Base de Dados',
+    db_tables:'Tabelas', db_size:'Tamanho', db_latency:'Latência',
+    integrations_title:'Integrações', map_title:'Mapa de Angola — Províncias e Municípios',
+    geo_loc:'Usar GPS', reset_map:'Repor mapa', logs_title:'Logs',
+    all:'Todos', l_time:'Hora', l_module:'Módulo', l_type:'Tipo', l_sev:'Gravidade', l_msg:'Mensagem',
+    errors_title:'Erros Registados', monitoring_title:'Monitorização',
+    perf_title:'Desempenho por Módulo', versions_title:'Gestão de Versões',
+    tests_title:'Testes de Integração', run_tests:'Executar testes',
+    docs_title:'Documentação',
+    pm_edit:'Editar perfil', pm_pwd:'Alterar senha', pm_prefs:'Preferências',
+    pm_security:'Segurança', pm_logout:'Terminar sessão', pm_name:'Nome', pm_role:'Função',
+    pm_upload:'Carregar fotografia', cancel:'Cancelar', save:'Guardar',
+    pwd_current:'Senha actual', pwd_new:'Nova senha', pwd_confirm:'Confirmar senha',
+    nexa_available:'Disponível', nexa_processing:'A processar', nexa_unavailable:'Indisponível',
+    nexa_voice:'Voz', nexa_text:'Texto', nexa_vol:'Volume', nexa_rate:'Velocidade',
+    nexa_gallery:'Galeria de avatares (NEXA)', nexa_upload:'Carregar avatar próprio',
+    nexa_ph:'Escreva a sua mensagem...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Overview', footer_anchor2:'Logs', footer_anchor3:'Documentação',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Boa madrugada', greeting_dia:'Bom dia',
+    greeting_tarde:'Boa tarde', greeting_noite:'Boa noite',
+    status_online:'online', status_offline:'offline', status_degraded:'degradado',
+    terminal_help:'Comandos: help · status · modules · logs · version · clear',
+    terminal_unknown:'Comando desconhecido. Use help.',
+    terminal_cleared:'Terminal limpo.',
+    tests_passed:'Testes concluídos', test_pass:'Aprovado', test_fail:'Falhou'
+  },
+  tch: {
+    dev_panel:'Painel Developer', nav_overview:'Developer Overview', nav_modules:'Módulos',
+    nav_services:'Serviços', nav_api:'API', nav_db:'Base de dados', nav_integrations:'Integrações',
+    nav_logs:'Logs', nav_errors:'Erros', nav_monitoring:'Monitorização', nav_versions:'Versões',
+    nav_tests:'Testes', nav_docs:'Documentação', search_ph:'Pesquisar no módulo...',
+    conn_online:'Ligado ao núcleo KIMBARA', conn_offline:'Sem ligação ao núcleo',
+    hero_sub:'Bem-vindo ao KIMBARA Developer — monitorização e manutenção da plataforma.',
+    card_services:'Serviços disponíveis', card_errors:'Erros registados',
+    card_integrations:'Integrações activas', card_requests:'Pedidos processados',
+    card_db:'Estado da base de dados', card_version:'Última versão publicada',
+    radar_title:'Radar de Desempenho', reset_sim:'Reinicializar dados simulados',
+    terminal_title:'Terminal Técnico', modules_title:'Estado dos Módulos',
+    services_title:'Serviços', api_title:'Monitorização de API', db_title:'Base de Dados',
+    db_tables:'Tabelas', db_size:'Tamanho', db_latency:'Latência',
+    integrations_title:'Integrações', map_title:'Mapa de Angola — Províncias e Municípios',
+    geo_loc:'Usar GPS', reset_map:'Repor mapa', logs_title:'Logs',
+    all:'Todos', l_time:'Hora', l_module:'Módulo', l_type:'Tipo', l_sev:'Gravidade', l_msg:'Mensagem',
+    errors_title:'Erros Registados', monitoring_title:'Monitorização',
+    perf_title:'Desempenho por Módulo', versions_title:'Gestão de Versões',
+    tests_title:'Testes de Integração', run_tests:'Executar testes',
+    docs_title:'Documentação',
+    pm_edit:'Editar perfil', pm_pwd:'Alterar senha', pm_prefs:'Preferências',
+    pm_security:'Segurança', pm_logout:'Terminar sessão', pm_name:'Nome', pm_role:'Função',
+    pm_upload:'Carregar fotografia', cancel:'Cancelar', save:'Guardar',
+    pwd_current:'Senha actual', pwd_new:'Nova senha', pwd_confirm:'Confirmar senha',
+    nexa_available:'Disponível', nexa_processing:'A processar', nexa_unavailable:'Indisponível',
+    nexa_voice:'Voz', nexa_text:'Texto', nexa_vol:'Volume', nexa_rate:'Velocidade',
+    nexa_gallery:'Galeria de avatares (NEXA)', nexa_upload:'Carregar avatar próprio',
+    nexa_ph:'Escreva a sua mensagem...', footer_copy:'© 2024 KIMBARA — Developer',
+    footer_anchor1:'Overview', footer_anchor2:'Logs', footer_anchor3:'Documentação',
+    footer_central:'Central Face', footer_version:'v2.4.1',
+    greeting_madrugada:'Boa madrugada', greeting_dia:'Bom dia',
+    greeting_tarde:'Boa tarde', greeting_noite:'Boa noite',
+    status_online:'online', status_offline:'offline', status_degraded:'degradado',
+    terminal_help:'Comandos: help · status · modules · logs · version · clear',
+    terminal_unknown:'Comando desconhecido. Use help.',
+    terminal_cleared:'Terminal limpo.',
+    tests_passed:'Testes concluídos', test_pass:'Aprovado', test_fail:'Falhou'
+  }
+};
+
+function t(key){
+  return (I18N[KIMBARA.state.lang] && I18N[KIMBARA.state.lang][key]) || I18N.pt[key] || key;
+}
+
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+  });
+  document.documentElement.lang = KIMBARA.state.lang;
+}
+
+/* ============ SAUDAÇÃO ============ */
+function getGreetingKey(){
+  const h = new Date().getHours();
+  if (h >= 0 && h <= 5) return 'greeting_madrugada';
+  if (h >= 6 && h <= 11) return 'greeting_dia';
+  if (h >= 12 && h <= 17) return 'greeting_tarde';
+  return 'greeting_noite';
+}
+function renderGreeting(){
+  const name = KIMBARA.state.user.name || 'Developer';
+  const key = getGreetingKey();
+  const g = t(key);
+  const txt = KIMBARA.state.lang === 'en'
+    ? `${g}, ${name}. Welcome to KIMBARA.`
+    : KIMBARA.state.lang === 'fr'
+      ? `${g}, ${name}. Bienvenue sur KIMBARA.`
+      : KIMBARA.state.lang === 'es'
+        ? `${g}, ${name}. Bienvenido a KIMBARA.`
+        : `${g}, ${name}. Bem-vindo ao KIMBARA.`;
+  document.getElementById('greetingText').textContent = txt;
+}
+
+/* ============ DADOS SIMULADOS ============ */
+const SIM = {
+  modules: [
+    { id:'core',     name:'Núcleo Central',        desc:'Coordenação entre módulos',     status:'online' },
+    { id:'citizen',  name:'Cidadão',              desc:'Dashboard do cidadão',          status:'online' },
+    { id:'health',   name:'Saúde',                desc:'Gestão sanitária',              status:'online' },
+    { id:'edu',      name:'Educação',             desc:'Gestão escolar',                status:'online' },
+    { id:'finance',  name:'Finanças',             desc:'Gestão financeira',             status:'online' },
+    { id:'admin',    name:'Administração',        desc:'Administração pública',         status:'online' },
+    { id:'security', name:'Segurança',            desc:'Segurança pública',             status:'online' },
+    { id:'justice',  name:'Justiça',              desc:'Serviços judiciais',            status:'online' },
+    { id:'transp',   name:'Transportes',          desc:'Mobilidade e trânsito',         status:'degraded' },
+    { id:'env',      name:'Ambiente',             desc:'Recursos naturais',             status:'online' }
+  ],
+  services: [
+    { name:'Auth Service',     status:'online', uptime:'99.98%' },
+    { name:'Notification',     status:'online', uptime:'99.95%' },
+    { name:'Map Service',      status:'online', uptime:'99.80%' },
+    { name:'NEXA Engine',      status:'online', uptime:'99.90%' },
+    { name:'File Vault',       status:'online', uptime:'99.97%' },
+    { name:'Audit Logger',     status:'online', uptime:'99.99%' },
+    { name:'Search Engine',    status:'degraded', uptime:'98.50%' },
+    { name:'Push Gateway',     status:'online', uptime:'99.92%' }
+  ],
+  api: [
+    { method:'GET',    path:'/api/v1/modules',      time:'32ms',  status:200 },
+    { method:'POST',   path:'/api/v1/auth/login',   time:'85ms',  status:200 },
+    { method:'GET',    path:'/api/v1/maps/angola',  time:'320ms', status:200 },
+    { method:'POST',   path:'/api/v1/nexa/query',   time:'140ms', status:200 },
+    { method:'PUT',    path:'/api/v1/profile',      time:'45ms',  status:204 },
+    { method:'DELETE', path:'/api/v1/session',      time:'28ms',  status:204 },
+    { method:'GET',    path:'/api/v1/logs',         time:'60ms',  status:200 }
+  ],
+  logs: [
+    { time:'2024-06-15 14:32:10', module:'core', type:'info',  sev:'info',     msg:'Núcleo KIMBARA iniciado com sucesso' },
+    { time:'2024-06-15 14:32:45', module:'api',  type:'event', sev:'info',     msg:'Chamada GET /api/v1/modules' },
+    { time:'2024-06-15 14:33:02', module:'db',   type:'info',  sev:'info',     msg:'Ligação à base de dados estabelecida' },
+    { time:'2024-06-15 14:34:11', module:'map',  type:'error', sev:'warn',     msg:'Latência elevada no serviço de mapas' },
+    { time:'2024-06-15 14:35:20', module:'nexa', type:'event', sev:'info',     msg:'NEXA respondeu a consulta técnica' },
+    { time:'2024-06-15 14:36:00', module:'api',  type:'error', sev:'error',    msg:'Timeout em /api/v1/search' },
+    { time:'2024-06-15 14:37:12', module:'core', type:'event', sev:'info',     msg:'Módulo Transportes degradado' },
+    { time:'2024-06-15 14:38:30', module:'db',   type:'error', sev:'critical', msg:'Falha de replicação detectada' },
+    { time:'2024-06-15 14:39:00', module:'nexa', type:'info',  sev:'info',     msg:'Síntese de voz activada' }
+  ],
+  errors: [
+    { code:'E-1042', module:'API',       msg:'Timeout em /api/v1/search',            sev:'error' },
+    { code:'E-1043', module:'DB',        msg:'Falha de replicação detectada',        sev:'critical' },
+    { code:'E-1044', module:'Mapas',     msg:'Latência elevada no serviço de mapas', sev:'warn' },
+    { code:'E-1045', module:'NEXA',      msg:'Resposta vazia em consulta técnica',   sev:'warn' }
+  ],
+  versions: [
+    { tag:'v2.4.1', date:'2024-06-15', notes:'Correcção de latência em mapas; melhorias NEXA.', state:'implantado' },
+    { tag:'v2.4.0', date:'2024-06-01', notes:'Novo módulo de monitorização; radar charts.',      state:'implantado' },
+    { tag:'v2.3.5', date:'2024-05-18', notes:'Correcções de segurança.',                        state:'arquivado' }
+  ],
+  tests: [
+    { id:'t1', name:'Comunicação com o núcleo central', status:'pass' },
+    { id:'t2', name:'Acesso à base de dados',           status:'pass' },
+    { id:'t3', name:'Serviços cartográficos',           status:'pass' },
+    { id:'t4', name:'Envio de notificações',            status:'pass' },
+    { id:'t5', name:'Sistema de idiomas',               status:'pass' },
+    { id:'t6', name:'Ligação dos módulos',              status:'pass' },
+    { id:'t7', name:'Disponibilidade da NEXA',          status:'pass' }
+  ],
+  radarOverview: {
+    labels:['Núcleo','API','Base de dados','Integrações','NEXA','Mapas'],
+    data:[95, 88, 92, 85, 90, 78]
+  },
+  radarMonitoring: {
+    labels:['Disponibilidade','Latência','Segurança','Escalabilidade','Fiabilidade','Performance'],
+    data:[98, 82, 91, 88, 94, 86]
+  },
+  line: {
+    labels:['00h','04h','08h','12h','16h','20h','24h'],
+    requests:[120, 90, 340, 780, 980, 640, 420]
+  },
+  bar: {
+    labels:['Citizen','Health','Edu','Finance','Admin','Security','Justice','Transp','Env'],
+    values:[96, 92, 88, 94, 90, 87, 85, 72, 89]
+  }
+};
+
+/* ============ PROVÍNCIAS E MUNICÍPIOS DE ANGOLA ============ */
+const ANGOLA = {
+  'Bengo': { coords:[-8.8437,13.4945], municipios:['Ambriz','Bula Atumba','Dande','Dembos','Nambuangongo','Pango Aluquém'] },
+  'Benguela': { coords:[-12.5763,13.4056], municipios:['Balombo','Baía Farta','Benguela','Bocoio','Caimbambo','Catumbela','Chongoroi','Cubal','Ganda','Lobito'] },
+  'Bié': { coords:[-12.3922,16.9220], municipios:['Andulo','Camacupa','Catabola','Chinguar','Chitembo','Cuemba','Cunhinga','Cuíto','Nharea'] },
+  'Cabinda': { coords:[-5.5560,12.1975], municipios:['Belize','Buco-Zau','Cabinda','Cacongo'] },
+  'Cuando Cubango': { coords:[-15.6667,19.6667], municipios:['Calai','Cuito Cuanavale','Cuangar','Cuchi','Dirico','Mavinga','Menongue','Nancova','Rivungo'] },
+  'Cuanza Norte': { coords:[-9.2398,14.6580], municipios:['Ambaca','Banga','Bolongongo','Cambambe','Cazengo','Golungo Alto','Gonguembo','Lucala','Quiculungo','Samba Caju'] },
+  'Cuanza Sul': { coords:[-11.2027,14.5000], municipios:['Amboim','Cassongue','Cela','Conda','Ebo','Libolo','Mussende','Porto Amboim','Quibala','Quilenda','Seles','Sumbe'] },
+  'Cunene': { coords:[-16.5000,15.7500], municipios:['Cahama','Cuanhama','Curoca','Cuvelai','Namacunde','Ombadja'] },
+  'Huambo': { coords:[-12.7667,15.7333], municipios:['Bailundo','Cachiungo','Caála','Ecunha','Huambo','Londuimbali','Longonjo','Mungo','Ucuma','Chinjenje','Chicala Choloanga'] },
+  'Huíla': { coords:[-15.0500,13.5000], municipios:['Caconda','Caluquembe','Chibia','Chicomba','Chipindo','Cuvango','Gambos','Humpata','Jamba','Lubango','Matala','Quilengues','Quipungo'] },
+  'Luanda': { coords:[-8.8383,13.2344], municipios:['Belas','Cacuaco','Cazenga','Icolo e Bengo','Luanda','Quiçama','Talatona','Viana'] },
+  'Lunda Norte': { coords:[-8.0000,20.0000], municipios:['Cambulo','Capenda-Camulemba','Caungula','Chitato','Cuango','Cuilo','Lubalo','Lucapa','Xá-Muteba'] },
+  'Lunda Sul': { coords:[-10.5000,21.5000], municipios:['Cacolo','Dala','Muconda','Saurimo'] },
+  'Malanje': { coords:[-9.5444,16.3450], municipios:['Calandula','Cambundi-Catembo','Cangandala','Caombo','Cunda-dia-Baze','Kiwaba Nzoji','Luquembo','Malanje','Marimba','Massango','Mucari','Quela','Quirima'] },
+  'Moxico': { coords:[-13.5000,22.0000], municipios:['Alto Zambeze','Bundas','Camanongue','Cameia','Luau','Luena','Luchazes','Léua','Moxico'] },
+  'Namibe': { coords:[-15.1961,12.1522], municipios:['Bibala','Camucuio','Moçâmedes','Tômbua','Virei'] },
+  'Uíge': { coords:[-7.6167,15.0500], municipios:['Ambuíla','Bembe','Buengas','Bungo','Cangola','Damba','Mucaba','Negage','Puri','Quimbele','Quitexe','Sanza Pombo','Songo','Uíge','Maquela do Zombo','Milunga'] },
+  'Zaire': { coords:[-6.5000,13.5000], municipios:['Cuimba','M\'banza Kongo','Nóqui','N\'zeto','Soyo','Tomboco'] }
+};
+
+/* ============ RENDERIZAÇÃO ============ */
+function renderModules(){
+  const box = document.getElementById('modulesList');
+  box.innerHTML = '';
+  SIM.modules.forEach(m=>{
+    const cls = m.status === 'online' ? '' : (m.status === 'offline' ? 'offline' : 'degraded');
+    const stCls = m.status === 'online' ? 'status-online' : (m.status === 'offline' ? 'status-offline' : 'status-degraded');
+    const stTxt = t(m.status === 'online' ? 'status_online' : (m.status === 'offline' ? 'status_offline' : 'status_degraded'));
+    box.innerHTML += `
+      <div class="module-card ${cls}">
+        <div class="module-ico"><i class="fa-solid fa-cube"></i></div>
+        <div>
+          <div class="module-name">${m.name}</div>
+          <div class="module-desc">${m.desc}</div>
+        </div>
+        <span class="module-status ${stCls}">${stTxt}</span>
+      </div>`;
+  });
+}
+
+function renderServices(){
+  const box = document.getElementById('servicesList');
+  box.innerHTML = '';
+  SIM.services.forEach(s=>{
+    const stCls = s.status === 'online' ? 'status-online' : 'status-degraded';
+    const stTxt = t(s.status === 'online' ? 'status_online' : 'status_degraded');
+    box.innerHTML += `
+      <div class="col-md-6 col-xl-4">
+        <div class="glass-panel p-3" style="background:var(--panel-soft);">
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="font-weight:700;font-size:.9rem;">${s.name}</span>
+            <span class="module-status ${stCls}">${stTxt}</span>
+          </div>
+          <div style="font-size:.78rem;color:#64748b;margin-top:6px;">
+            Uptime: <strong>${s.uptime}</strong>
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+function renderApi(){
+  const box = document.getElementById('apiList');
+  box.innerHTML = '';
+  SIM.api.forEach(a=>{
+    const mCls = 'method-' + a.method.toLowerCase();
+    box.innerHTML += `
+      <div class="api-row">
+        <span class="api-method ${mCls}">${a.method}</span>
+        <code style="flex:1;font-size:.8rem;">${a.path}</code>
+        <span class="api-time"><i class="fa-solid fa-clock"></i> ${a.time}</span>
+        <span class="badge-soft">${a.status}</span>
+      </div>`;
+  });
+}
+
+function renderDb(){
+  const tables = ['users','profiles','modules','services','logs','errors','versions','integrations','maps_provinces','maps_municipios','notifications','sessions'];
+  const box = document.getElementById('dbTables');
+  box.innerHTML = '<div class="row g-2">' + tables.map(tb=>`
+    <div class="col-md-4 col-lg-3">
+      <div class="glass-panel p-2 d-flex align-items-center gap-2" style="background:var(--panel-soft);font-size:.82rem;">
+        <i class="fa-solid fa-table" style="color:#14b8a6;"></i> ${tb}
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function renderIntegrations(){
+  const list = [
+    { name:'Google Maps',       status:'online',  desc:'Serviço cartográfico' },
+    { name:'NEXA Engine',       status:'online',  desc:'Motor de IA conversacional' },
+    { name:'Auth Provider',     status:'online',  desc:'Autenticação' },
+    { name:'Notification Hub',  status:'online',  desc:'Notificações push' },
+    { name:'File Vault',        status:'online',  desc:'Armazenamento seguro' },
+    { name:'Search Engine',     status:'degraded',desc:'Pesquisa contextual' },
+    { name:'Audit Logger',      status:'online',  desc:'Registo de auditoria' },
+    { name:'Push Gateway',      status:'online',  desc:'Gateway de mensagens' }
+  ];
+  const box = document.getElementById('integrationsList');
+  box.innerHTML = '';
+  list.forEach(i=>{
+    const stCls = i.status === 'online' ? 'status-online' : 'status-degraded';
+    const stTxt = t(i.status === 'online' ? 'status_online' : 'status_degraded');
+    box.innerHTML += `
+      <div class="module-card ${i.status === 'online' ? '' : 'degraded'}">
+        <div class="module-ico"><i class="fa-solid fa-plug"></i></div>
+        <div>
+          <div class="module-name">${i.name}</div>
+          <div class="module-desc">${i.desc}</div>
+        </div>
+        <span class="module-status ${stCls}">${stTxt}</span>
+      </div>`;
+  });
+}
+
+function renderLogs(){
+  const body = document.getElementById('logBody');
+  const fDate = document.getElementById('logDate').value;
+  const fMod  = document.getElementById('logModule').value;
+  const fType = document.getElementById('logType').value;
+  const fSev  = document.getElementById('logSeverity').value;
+
+  const rows = SIM.logs.filter(l=>{
+    if (fDate && !l.time.startsWith(fDate)) return false;
+    if (fMod !== 'all' && l.module !== fMod) return false;
+    if (fType !== 'all' && l.type !== fType) return false;
+    if (fSev !== 'all' && l.sev !== fSev) return false;
+    return true;
+  });
+
+  body.innerHTML = rows.map(l=>`
+    <tr>
+      <td>${l.time}</td>
+      <td>${l.module}</td>
+      <td>${l.type}</td>
+      <td><span class="sev ${l.sev}">${l.sev}</span></td>
+      <td>${l.msg}</td>
+    </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;color:#64748b;">—</td></tr>`;
+}
+
+function renderErrors(){
+  const box = document.getElementById('errorsList');
+  box.innerHTML = SIM.errors.map(e=>`
+    <div class="module-card ${e.sev === 'critical' ? 'offline' : 'degraded'}">
+      <div class="module-ico"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div>
+        <div class="module-name">${e.code} — ${e.module}</div>
+        <div class="module-desc">${e.msg}</div>
+      </div>
+      <span class="sev ${e.sev}" style="margin-left:auto;">${e.sev}</span>
+    </div>`).join('');
+}
+
+function renderVersions(){
+  const box = document.getElementById('versionsList');
+  box.innerHTML = SIM.versions.map(v=>`
+    <div class="version-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="v-tag">${v.tag}</span>
+        <span class="v-state">${v.state}</span>
+      </div>
+      <div class="v-date">${v.date}</div>
+      <div class="v-notes">${v.notes}</div>
+    </div>`).join('');
+}
+
+function renderTests(){
+  const box = document.getElementById('testsList');
+  box.innerHTML = SIM.tests.map(ts=>{
+    const ico = ts.status === 'pass' ? 'fa-circle-check test-pass'
+              : ts.status === 'fail' ? 'fa-circle-xmark test-fail'
+              : 'fa-spinner test-run';
+    const txt = ts.status === 'pass' ? t('test_pass') : ts.status === 'fail' ? t('test_fail') : '...';
+    return `<div class="test-item">
+      <i class="fa-solid ${ico} t-ico"></i>
+      <span style="flex:1;">${ts.name}</span>
+      <span style="font-size:.75rem;">${txt}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderDocs(){
+  const box = document.getElementById('docsContent');
+  box.innerHTML = `
+    <p style="font-size:.88rem;line-height:1.6;">
+      O <strong>KIMBARA Developer</strong> é o painel técnico de monitorização e manutenção da plataforma KIMBARA.
+      Permite consultar o estado dos módulos, serviços, API, base de dados, integrações, logs, erros, versões e testes de integração.
+    </p>
+    <h6 class="mt-3">Arquitectura</h6>
+    <p style="font-size:.85rem;">Os módulos comunicam através do Núcleo Central. A NEXA actua como assistente técnica, sem executar operações críticas sem autorização.</p>
+    <h6 class="mt-3">Terminal</h6>
+    <p style="font-size:.85rem;">Comandos disponíveis: <code>help</code>, <code>status</code>, <code>modules</code>, <code>logs</code>, <code>version</code>, <code>clear</code>.</p>
+    <h6 class="mt-3">Segurança</h6>
+    <p style="font-size:.85rem;">Tokens, palavras-passe e dados privados nunca são expostos. Operações administrativas críticas requerem autorização explícita.</p>
+  `;
+}
+
+/* ============ RADAR CHARTS ============ */
+function initRadarOverview(){
+  const ctx = document.getElementById('radarOverview').getContext('2d');
+  KIMBARA.state.radarOverview = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: SIM.radarOverview.labels,
+      datasets:[{
+        label:'Desempenho',
+        data: SIM.radarOverview.data,
+        backgroundColor:'rgba(59,130,246,.25)',
+        borderColor:'#3b82f6',
+        borderWidth:2,
+        pointBackgroundColor:'#3b82f6',
+        pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      scales:{ r:{ beginAtZero:true, max:100, ticks:{ stepSize:20, backdropColor:'transparent' } } },
+      plugins:{ legend:{ display:false } }
+    }
+  });
+}
+
+function initRadarMonitoring(){
+  const ctx = document.getElementById('radarMonitoring').getContext('2d');
+  KIMBARA.state.radarMonitoring = new Chart(ctx, {
+    type:'radar',
+    data:{
+      labels: SIM.radarMonitoring.labels,
+      datasets:[{
+        label:'Monitorização',
+        data: SIM.radarMonitoring.data,
+        backgroundColor:'rgba(16,185,129,.25)',
+        borderColor:'#10b981',
+        borderWidth:2,
+        pointBackgroundColor:'#10b981',
+        pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      scales:{ r:{ beginAtZero:true, max:100, ticks:{ stepSize:20, backdropColor:'transparent' } } },
+      plugins:{ legend:{ display:false } }
+    }
+  });
+}
+
+function initLineChart(){
+  const ctx = document.getElementById('lineChart').getContext('2d');
+  KIMBARA.state.lineChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: SIM.line.labels,
+      datasets:[{
+        label:'Pedidos',
+        data: SIM.line.requests,
+        borderColor:'#8b5cf6',
+        backgroundColor:'rgba(139,92,246,.15)',
+        tension:.35, fill:true, pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ y:{ beginAtZero:true } }
+    }
+  });
+}
+
+function initBarChart(){
+  const ctx = document.getElementById('barChart').getContext('2d');
+  KIMBARA.state.barChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: SIM.bar.labels,
+      datasets:[{
+        label:'Desempenho %',
+        data: SIM.bar.values,
+        backgroundColor:['#3b82f6','#10b981','#f59e0b','#8b5cf6','#14b8a6','#ef4444','#0d6efd','#d97706','#059669']
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ y:{ beginAtZero:true, max:100 } }
+    }
+  });
+}
+
+function randomizeRadar(){
+  const d1 = SIM.radarOverview.data.map(()=> Math.floor(70 + Math.random()*30));
+  SIM.radarOverview.data = d1;
+  if (KIMBARA.state.radarOverview){
+    KIMBARA.state.radarOverview.data.datasets[0].data = d1;
+    KIMBARA.state.radarOverview.update();
+  }
+  const d2 = SIM.radarMonitoring.data.map(()=> Math.floor(70 + Math.random()*30));
+  SIM.radarMonitoring.data = d2;
+  if (KIMBARA.state.radarMonitoring){
+    KIMBARA.state.radarMonitoring.data.datasets[0].data = d2;
+    KIMBARA.state.radarMonitoring.update();
+  }
+}
+
+/* ============ MAPA ============ */
+function initMap(){
+  if (KIMBARA.state.map) return;
+  KIMBARA.state.map = L.map('mapContainer').setView([-12.5, 18.5], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution:'© OpenStreetMap', maxZoom:18
+  }).addTo(KIMBARA.state.map);
+
+  const provSelect = document.getElementById('provinceSelect');
+  provSelect.innerHTML = '<option value="">— ' + (KIMBARA.state.lang === 'en' ? 'Select province' : 'Seleccione província') + ' —</option>';
+  Object.keys(ANGOLA).sort().forEach(p=>{
+    provSelect.innerHTML += `<option value="${p}">${p}</option>`;
+  });
+  Object.keys(ANGOLA).forEach(p=>{
+    const c = ANGOLA[p].coords;
+    L.marker(c).addTo(KIMBARA.state.map).bindPopup(`<strong>${p}</strong>`);
+  });
+
+  provSelect.addEventListener('change', ()=>{
+    const p = provSelect.value;
+    const muniSelect = document.getElementById('municipalitySelect');
+    muniSelect.innerHTML = '';
+    if (!p){ muniSelect.disabled = true; return; }
+    const c = ANGOLA[p].coords;
+    KIMBARA.state.map.setView(c, 8);
+    L.marker(c).addTo(KIMBARA.state.map).bindPopup(`<strong>${p}</strong>`).openPopup();
+    muniSelect.disabled = false;
+    muniSelect.innerHTML = '<option value="">— ' + (KIMBARA.state.lang === 'en' ? 'Select municipality' : 'Seleccione município') + ' —</option>';
+    ANGOLA[p].municipios.forEach(m=>{
+      muniSelect.innerHTML += `<option value="${m}">${m}</option>`;
+    });
+    document.getElementById('mapInfo').textContent = p + ' — ' + ANGOLA[p].municipios.length + ' municípios';
+  });
+
+  document.getElementById('municipalitySelect').addEventListener('change', e=>{
+    const m = e.target.value;
+    if (m) document.getElementById('mapInfo').textContent = m + ' (' + document.getElementById('provinceSelect').value + ')';
+  });
+
+  document.getElementById('geoBtn').addEventListener('click', ()=>{
+    if (!navigator.geolocation){ alert('GPS não suportado'); return; }
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      KIMBARA.state.map.setView([lat, lng], 12);
+      L.marker([lat, lng]).addTo(KIMBARA.state.map).bindPopup('A sua localização').openPopup();
+      document.getElementById('mapInfo').textContent = `GPS: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    }, ()=>{ alert('Não foi possível obter localização'); });
+  });
+
+  document.getElementById('resetMapBtn').addEventListener('click', ()=>{
+    KIMBARA.state.map.setView([-12.5, 18.5], 5);
+    document.getElementById('provinceSelect').value = '';
+    document.getElementById('municipalitySelect').innerHTML = '<option value="">—</option>';
+    document.getElementById('municipalitySelect').disabled = true;
+    document.getElementById('mapInfo').textContent = '';
+  });
+}
+
+/* ============ TERMINAL ============ */
+function terminalPrint(text, cls){
+  const out = document.getElementById('terminalOutput');
+  const div = document.createElement('div');
+  div.className = 'terminal-line' + (cls ? ' ' + cls : '');
+  div.textContent = text;
+  out.appendChild(div);
+  out.scrollTop = out.scrollHeight;
+}
+
+function handleTerminalCommand(cmd){
+  const c = cmd.trim().toLowerCase();
+  terminalPrint('kimbara@dev:~$ ' + cmd, '');
+  if (!c){ return; }
+  if (c === 'help'){
+    terminalPrint(t('terminal_help'), '');
+  } else if (c === 'status'){
+    terminalPrint('✓ Núcleo KIMBARA: operacional', 't-ok');
+    terminalPrint('✓ Base de dados: ligada', 't-ok');
+    terminalPrint('⚠ Integração de mapas: latência 320ms', 't-warn');
+    terminalPrint('✓ NEXA: disponível', 't-ok');
+  } else if (c === 'modules'){
+    SIM.modules.forEach(m=>{
+      const cls = m.status === 'online' ? 't-ok' : (m.status === 'offline' ? 't-err' : 't-warn');
+      terminalPrint(`${m.status === 'online' ? '✓' : m.status === 'offline' ? '✗' : '⚠'} ${m.name}: ${m.status}`, cls);
+    });
+  } else if (c === 'logs'){
+    SIM.logs.slice(-5).forEach(l=>{
+      terminalPrint(`[${l.time}] ${l.module} ${l.sev}: ${l.msg}`, l.sev === 'error' || l.sev === 'critical' ? 't-err' : l.sev === 'warn' ? 't-warn' : 't-ok');
+    });
+  } else if (c === 'version'){
+    SIM.versions.forEach(v=> terminalPrint(`${v.tag} (${v.date}) — ${v.state}`, 't-ok'));
+  } else if (c === 'clear'){
+    document.getElementById('terminalOutput').innerHTML = '';
+    terminalPrint(t('terminal_cleared'), '');
+  } else {
+    terminalPrint(t('terminal_unknown'), 't-err');
+  }
+}
+
+/* ============ NEXA ============ */
+const NEXA_AVATARS = [
+  'https://api.dicebear.com/7.x/bottts/svg?seed=KimbaraNexa',
+  'https://api.dicebear.com/7.x/bottts/svg?seed=Nexa1',
+  'https://api.dicebear.com/7.x/bottts/svg?seed=Nexa2',
+  'https://api.dicebear.com/7.x/bottts/svg?seed=Nexa3',
+  'https://api.dicebear.com/7.x/bottts/svg?seed=Nexa4',
+  'https://api.dicebear.com/7.x/bottts/svg?seed=Nexa5'
+];
+
+function initNexaGallery(){
+  const g = document.getElementById('nexaAvatarGallery');
+  g.innerHTML = NEXA_AVATARS.map((src,i)=>`
+    <img class="ag-item ${i===0?'selected':''}" data-src="${src}" src="${src}" alt="avatar">
+  `).join('');
+  g.querySelectorAll('.ag-item').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      g.querySelectorAll('.ag-item').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      KIMBARA.state.nexa.avatar = el.dataset.src;
+      document.getElementById('nexaFabAvatar').src = el.dataset.src;
+      document.getElementById('nexaHeaderAvatar').src = el.dataset.src;
+    });
+  });
+}
+
+function addNexaMessage(text, who){
+  const body = document.getElementById('chatBody');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+  if (who === 'user'){
+    div.innerHTML = `<div class="bubble">${text}</div><img class="mini-avatar" src="${KIMBARA.state.user.avatar}" alt="">`;
+  } else {
+    div.innerHTML = `<img class="mini-avatar" src="${KIMBARA.state.nexa.avatar}" alt=""><div class="bubble">${text}</div>`;
+  }
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+  if (who === 'bot' && KIMBARA.state.nexa.voiceEnabled && KIMBARA.state.nexa.mode === 'voice'){
+    speak(text);
+  }
+}
+
+function speak(text){
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'pt-PT';
+  u.volume = KIMBARA.state.nexa.volume;
+  u.rate = KIMBARA.state.nexa.rate;
+  const voices = speechSynthesis.getVoices();
+  const female = voices.find(v=> /female|feminina|maria|helena|zira|samantha/i.test(v.name)) || voices.find(v=> v.lang.startsWith('pt'));
+  if (female) u.voice = female;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function nexaRespond(userText){
+  const q = userText.toLowerCase();
+  let reply = '';
+  if (/erro|error|falha|fail/.test(q)){
+    reply = 'Detectei 4 erros activos: E-1042 (timeout API), E-1043 (replicação BD), E-1044 (latência mapas), E-1045 (NEXA). Recomendo verificar a réplica da base de dados.';
+  } else if (/log|logs/.test(q)){
+    reply = 'Resumo dos logs: 6 eventos info, 2 warnings, 1 erro crítico. Último: falha de replicação detectada na base de dados.';
+  } else if (/api/.test(q)){
+    reply = 'A API responde em média em 100ms. Todos os endpoints estão a 200/204 excepto /api/v1/search que tem timeout.';
+  } else if (/mapa|map|província|provincia|município|municipio|angola/.test(q)){
+    reply = 'Posso abrir o mapa de Angola. Aceda à secção Integrações para consultar províncias e municípios ou use GPS.';
+  } else if (/versão|versao|version/.test(q)){
+    reply = 'Versão actual: v2.4.1 (2024-06-15), implantada. Anterior: v2.4.0, v2.3.5.';
+  } else if (/teste|test/.test(q)){
+    reply = 'Sugiro executar os testes de integração na secção Testes. 7 testes disponíveis.';
+  } else if (/módulo|modulo|module/.test(q)){
+    reply = '10 módulos monitorizados. 9 online, 1 degradado (Transportes).';
+  } else {
+    reply = 'Sou a NEXA, assistente técnica do KIMBARA Developer. Posso explicar erros, resumir logs, interpretar a API e sugerir testes de diagnóstico.';
+  }
+  addNexaMessage(reply, 'bot');
+}
+
+/* ============ PROFILE / SUBMENU ============ */
+function initProfileSubmenu(){
+  const trigger = document.getElementById('sideUser');
+  const menu = document.getElementById('profileSubmenu');
+
+  trigger.addEventListener('click', (e)=>{
+    if (e.target.closest('.profile-submenu')) return;
+    menu.classList.toggle('show');
+  });
+
+  document.addEventListener('click', (e)=>{
+    if (!trigger.contains(e.target)) menu.classList.remove('show');
+  });
+
+  document.getElementById('pmEditProfile').addEventListener('click', ()=>{
+    menu.classList.remove('show');
+    new bootstrap.Modal(document.getElementById('profileModal')).show();
+  });
+  document.getElementById('pmChangePwd').addEventListener('click', ()=>{
+    menu.classList.remove('show');
+    new bootstrap.Modal(document.getElementById('pwdModal')).show();
+  });
+  document.getElementById('pmPrefs').addEventListener('click', ()=>{
+    menu.classList.remove('show');
+    alert('Preferências: tema, idioma e notificações.');
+  });
+  document.getElementById('pmSecurity').addEventListener('click', ()=>{
+    menu.classList.remove('show');
+    alert('Segurança: sessões activas e autenticação em dois factores.');
+  });
+  document.getElementById('pmLogout').addEventListener('click', ()=>{
+    menu.classList.remove('show');
+    if (confirm('Terminar sessão?')) alert('Sessão terminada.');
+  });
+}
+
+function initProfileModals(){
+  const uploadArea = document.getElementById('profileUploadArea');
+  const uploadInput = document.getElementById('profileUploadInput');
+  uploadArea.addEventListener('click', ()=> uploadInput.click());
+  uploadInput.addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev=>{ document.getElementById('profileModalAvatar').src = ev.target.result; };
+    r.readAsDataURL(f);
+  });
+
+  document.getElementById('saveProfileBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('profileNameInput').value.trim() || 'Developer';
+    const role = document.getElementById('profileRoleInput').value.trim() || 'Developer';
+    KIMBARA.state.user.name = name;
+    KIMBARA.state.user.role = role;
+    const av = document.getElementById('profileModalAvatar').src;
+    KIMBARA.state.user.avatar = av;
+    document.getElementById('sideAvatar').src = av;
+    document.getElementById('topAvatar').src = av;
+    document.getElementById('sideUserName').textContent = name;
+    document.getElementById('sideUserRole').textContent = role;
+    renderGreeting();
+    bootstrap.Modal.getInstance(document.getElementById('profileModal')).hide();
+  });
+
+  document.getElementById('savePwdBtn').addEventListener('click', ()=>{
+    const a = document.getElementById('pwdCurrent').value;
+    const b = document.getElementById('pwdNew').value;
+    const c = document.getElementById('pwdConfirm').value;
+    if (!a || !b || b !== c){ alert('Verifique os campos.'); return; }
+    alert('Senha alterada com sucesso.');
+    bootstrap.Modal.getInstance(document.getElementById('pwdModal')).hide();
+  });
+}
+
+/* ============ NAV ============ */
+function initNav(){
+  document.querySelectorAll('#sideNav .nav-link').forEach(link=>{
+    link.addEventListener('click', ()=>{
+      document.querySelectorAll('#sideNav .nav-link').forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+      const tab = link.dataset.tab;
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.add('active');
+
+      if (tab === 'integrations' && !KIMBARA.state.map){
+        setTimeout(initMap, 100);
+      }
+      if (tab === 'monitoring'){
+        if (!KIMBARA.state.radarMonitoring) initRadarMonitoring();
+        if (!KIMBARA.state.lineChart) initLineChart();
+        if (!KIMBARA.state.barChart) initBarChart();
+      }
+      if (tab === 'logs') renderLogs();
+      if (tab === 'errors') renderErrors();
+      if (tab === 'versions') renderVersions();
+      if (tab === 'tests') renderTests();
+
+      if (window.innerWidth < 992){
+        document.getElementById('sidebar').classList.remove('mobile-open');
+        document.getElementById('sidebarOverlay').classList.remove('visible');
+      }
+    });
+  });
+}
+
+/* ============ TOPBAR ============ */
+function initTopbar(){
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeToggle').innerHTML = next === 'dark'
+      ? '<i class="fa-solid fa-sun"></i>'
+      : '<i class="fa-solid fa-moon"></i>';
+  });
+
+  document.getElementById('langSelect').addEventListener('change', e=>{
+    KIMBARA.state.lang = e.target.value;
+    applyI18n();
+    renderGreeting();
+    renderModules(); renderServices(); renderApi(); renderIntegrations();
+    renderLogs(); renderErrors(); renderVersions(); renderTests(); renderDocs();
+    refreshMapLabels();
+  });
+
+  document.getElementById('notifBtn').addEventListener('click', ()=>{
+    alert('Notificações:\n• Módulo Transportes degradado\n• Latência elevada em mapas\n• Nova versão v2.4.1 disponível');
+  });
+
+  document.getElementById('topAvatar').addEventListener('click', ()=>{
+    new bootstrap.Modal(document.getElementById('profileModal')).show();
+  });
+
+  document.getElementById('globalSearch').addEventListener('input', e=>{
+    const q = e.target.value.toLowerCase();
+    if (!q) return;
+    // filtra logs visíveis
+    const rows = document.querySelectorAll('#logBody tr');
+    rows.forEach(r=>{
+      r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+
+  document.getElementById('collapseBtn').addEventListener('click', ()=>{
+    const sb = document.getElementById('sidebar');
+    const mc = document.getElementById('mainContent');
+    sb.classList.toggle('collapsed');
+    mc.classList.toggle('expanded');
+    const ico = document.querySelector('#collapseBtn i');
+    ico.className = sb.classList.contains('collapsed')
+      ? 'fa-solid fa-angles-right'
+      : 'fa-solid fa-angles-left';
+  });
+
+  document.getElementById('hamburgerBtn').addEventListener('click', ()=>{
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+    document.getElementById('sidebarOverlay').classList.toggle('visible');
+  });
+  document.getElementById('sidebarOverlay').addEventListener('click', ()=>{
+    document.getElementById('sidebar').classList.remove('mobile-open');
+    document.getElementById('sidebarOverlay').classList.remove('visible');
+  });
+
+  document.getElementById('footerCentralFace').addEventListener('click', ()=>{
+    window.location.href = 'central-face.html';
+  });
+}
+
+function refreshMapLabels(){
+  const provSelect = document.getElementById('provinceSelect');
+  if (!provSelect) return;
+  const cur = provSelect.value;
+  provSelect.innerHTML = '<option value="">— ' + (KIMBARA.state.lang === 'en' ? 'Select province' : 'Seleccione província') + ' —</option>';
+  Object.keys(ANGOLA).sort().forEach(p=>{
+    provSelect.innerHTML += `<option value="${p}">${p}</option>`;
+  });
+  if (cur) provSelect.value = cur;
+}
+
+/* ============ NEXA INIT ============ */
+function initNexa(){
+  initNexaGallery();
+
+  const modal = new bootstrap.Modal(document.getElementById('chatModal'));
+  document.getElementById('fabChat').addEventListener('click', ()=>{
+    modal.show();
+  });
+
+  document.getElementById('chatSend').addEventListener('click', sendChat);
+  document.getElementById('chatInput').addEventListener('keydown', e=>{
+    if (e.key === 'Enter') sendChat();
+  });
+
+  function sendChat(){
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    addNexaMessage(txt, 'user');
+    inp.value = '';
+    setTimeout(()=> nexaRespond(txt), 400);
+  }
+
+  document.getElementById('btnVoiceToggle').addEventListener('click', function(){
+    KIMBARA.state.nexa.voiceEnabled = !KIMBARA.state.nexa.voiceEnabled;
+    this.classList.toggle('active', KIMBARA.state.nexa.voiceEnabled);
+    if (!KIMBARA.state.nexa.voiceEnabled) speechSynthesis.cancel();
+  });
+
+  document.getElementById('btnTextMode').addEventListener('click', function(){
+    KIMBARA.state.nexa.mode = KIMBARA.state.nexa.mode === 'text' ? 'voice' : 'text';
+    this.classList.toggle('active', KIMBARA.state.nexa.mode === 'text');
+    document.getElementById('btnVoiceToggle').classList.toggle('active', KIMBARA.state.nexa.mode === 'voice');
+  });
+
+  document.getElementById('btnMic').addEventListener('click', function(){
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR){ alert('Reconhecimento de voz não suportado.'); return; }
+    const rec = new SR();
+    rec.lang = 'pt-PT';
+    rec.onresult = ev=>{
+      const txt = ev.results[0][0].transcript;
+      document.getElementById('chatInput').value = txt;
+      sendChat();
+    };
+    rec.start();
+  });
+
+  document.getElementById('voiceVolume').addEventListener('input', e=>{
+    KIMBARA.state.nexa.volume = parseFloat(e.target.value);
+  });
+  document.getElementById('voiceRate').addEventListener('input', e=>{
+    KIMBARA.state.nexa.rate = parseFloat(e.target.value);
+  });
+
+  document.getElementById('nexaUploadArea').addEventListener('click', ()=>{
+    document.getElementById('nexaUploadInput').click();
+  });
+  document.getElementById('nexaUploadInput').addEventListener('change', e=>{
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev=>{
+      KIMBARA.state.nexa.avatar = ev.target.result;
+      document.getElementById('nexaFabAvatar').src = ev.target.result;
+      document.getElementById('nexaHeaderAvatar').src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  });
+
+  addNexaMessage('Olá! Sou a NEXA. Posso explicar erros, resumir logs, interpretar a API e sugerir testes de diagnóstico.', 'bot');
+}
+
+/* ============ PROVÍNCIA / MUNICÍPIO SELECT (fora do mapa) ============ */
+function initProvinceSelectors(){
+  // já inicializado em initMap
+}
+
+/* ============ BOTÕES CENTRAL FACE ============ */
+function initCentralFaceButtons(){
+  // Botões de voz/videochamada redirecionam para central-face.html
+  document.querySelectorAll('[data-central-face]').forEach(b=>{
+    b.addEventListener('click', ()=> window.location.href = 'central-face.html');
+  });
+}
+
+/* ============ TESTES ============ */
+function initTests(){
+  document.getElementById('runTestsBtn').addEventListener('click', ()=>{
+    SIM.tests.forEach(tst=> tst.status = 'run');
+    renderTests();
+    let i = 0;
+    const iv = setInterval(()=>{
+      if (i >= SIM.tests.length){ clearInterval(iv); return; }
+      SIM.tests[i].status = Math.random() > 0.15 ? 'pass' : 'fail';
+      renderTests();
+      i++;
+    }, 400);
+  });
+}
+
+/* ============ LOGS FILTERS ============ */
+function initLogFilters(){
+  ['logDate','logModule','logType','logSeverity'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', renderLogs);
+  });
+}
+
+/* ============ TERMINAL INPUT ============ */
+function initTerminal(){
+  const inp = document.getElementById('terminalInput');
+  inp.addEventListener('keydown', e=>{
+    if (e.key === 'Enter'){
+      handleTerminalCommand(inp.value);
+      inp.value = '';
+    }
+  });
+}
+
+/* ============ RESET RADAR ============ */
+function initRadarReset(){
+  document.getElementById('resetRadarBtn').addEventListener('click', ()=>{
+    randomizeRadar();
+  });
+}
+
+/* ============ BOOT ============ */
+document.addEventListener('DOMContentLoaded', ()=>{
+  applyI18n();
+  renderGreeting();
+  renderModules();
+  renderServices();
+  renderApi();
+  renderDb();
+  renderIntegrations();
+  renderLogs();
+  renderErrors();
+  renderVersions();
+  renderTests();
+  renderDocs();
+
+  initRadarOverview();
+  initRadarReset();
+
+  initNav();
+  initTopbar();
+  initProfileSubmenu();
+  initProfileModals();
+  initNexa();
+  initTests();
+  initLogFilters();
+  initTerminal();
+  initCentralFaceButtons();
+
+  // Conexão
+  setInterval(()=>{
+    KIMBARA.state.connected = Math.random() > 0.05;
+    const el = document.getElementById('connStatus');
+    el.classList.toggle('offline', !KIMBARA.state.connected);
+    el.querySelector('span:last-child').textContent = KIMBARA.state.connected ? t('conn_online') : t('conn_offline');
+  }, 8000);
+
+  // Saudação periódica
+  setInterval(renderGreeting, 60000);
+
+  // Notificações badge
+  document.getElementById('notifBadge').textContent = '3';
+  document.getElementById('logBadge').textContent = SIM.logs.length;
+});
+
+/* ============ SPEECH VOICES ============ */
+if ('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = ()=>{ /* pré-carrega vozes */ };
+}
+</script>
+</body>
+</html>

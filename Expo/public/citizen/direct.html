@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>DIRECT — KIMBARA</title>
+
+    <!-- Bootstrap 5.3.2 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6.4.2 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Google Fonts Inter (fallback) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+   
+    <link rel="stylesheet" href="../../css/citizen/direct.css" />
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    
+</head>
+    <body>
+
+    <!-- OVERLAY MOBILE -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <a href="../validator/login.html">
+                <img src="../../images/assets/citizen/kimbara-logo-rbg.png" 
+                     class="heart" 
+                     onerror="this.style.display='none'; this.parentElement.insertAdjacentHTML('beforeend','<i class=\'fa-solid fa-hand-holding-heart\' style=\'font-size:3rem;color:#10b981;\'></i>')" alt="AID logo" />
+            </a>
+            
+            <p data-i18n="app_slogan">O caminho certo para quem precisa</p>
+        </div>
+
+        <div class="user-profile">
+            <img src="../../images/assets/gif/puppet.gif" id="sidebarUserAvatar" alt="Utilizador">
+            <div style="font-weight: bold; font-size: 0.95rem;" id="sidebarUserName">Utilizador</div>
+            <div style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 15px;" data-i18n="profile_complete">Perfil Completo <i class="fa-solid fa-chevron-down"></i></div>
+            <button class="btn btn-outline-light btn-sm w-100 mb-2" style="border-radius: 20px;" id="changeAvatarBtn"><i class="fa-solid fa-user-pen"></i> <span>Alterar Avatar</span></button>
+            <button class="btn btn-outline-light btn-sm w-100" style="border-radius: 20px;" id="collapseSidebarBtn" data-i18n="collapse_sidebar"><i class="fa-solid fa-arrow-left-right"></i> <span>Recolher Sidebar</span></button>
+        </div>
+
+        <nav class="nav flex-column">
+            <a class="nav-link active" data-tab="inicio"><i class="fa-solid fa-house"></i> <span data-i18n="nav_home">Início</span></a>
+            <a class="nav-link" data-tab="registar"><i class="fa-solid fa-magnifying-glass"></i> <span data-i18n="nav_register">Encontrar Serviço</span></a>
+            <a class="nav-link" data-tab="pedidos"><i class="fa-solid fa-location-dot"></i> <span data-i18n="nav_orders">Comunicar Problema</span></a>
+            <a class="nav-link" data-tab="solucoes"><i class="fa-solid fa-route"></i> <span data-i18n="nav_solutions">Meus Encaminhamentos</span></a>
+            <a class="nav-link" data-tab="notificacoes"><i class="fa-regular fa-bell"></i> <span data-i18n="nav_notifications">Notificações</span> <span class="badge bg-danger rounded-pill ms-auto">3</span></a>
+            <a class="nav-link" data-tab="nexa"><i class="fa-solid fa-robot"></i> <span data-i18n="nav_nexa">NEXA AI — Assistente</span></a>
+            <a class="nav-link" data-tab="relatorios"><i class="fa-solid fa-chart-line"></i> <span data-i18n="nav_reports">Relatórios</span></a>
+            <a class="nav-link" data-tab="config"><i class="fa-solid fa-gear"></i> <span data-i18n="nav_config">Configurações</span></a>
+            <a class="nav-link" data-tab="ajuda"><i class="fa-regular fa-circle-question"></i> <span data-i18n="nav_help">Ajuda</span></a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContent">
+
+        <!-- TOPBAR -->
+        <header class="topbar glass-panel">
+            <button class="hamburger-btn" id="hamburgerBtn" aria-label="Abrir menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalSearchInput" data-i18n-placeholder="search_placeholder" placeholder="Ex.: Preciso de apoio alimentar para a minha família...">
+            </div>
+
+            <div class="top-actions">
+                <button class="theme-toggle" id="themeToggle"><i class="fa-solid fa-moon"></i> <i class="fa-solid fa-sun"></i></button>
+
+                <!-- LANGUAGE SELECTOR -->
+                <div class="lang-dropdown" id="langDropdown">
+                    <button class="lang-selector" id="langBtn" type="button">
+                        <i class="fa-solid fa-globe"></i> <span id="currentLangLabel">PT</span> <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="lang-dropdown-menu" id="langMenu">
+                        <div class="lang-item active" data-lang="pt"><span>🇵🇹</span> Português</div>
+                        <div class="lang-item" data-lang="en"><span>🇬🇧</span> English</div>
+                        <div class="lang-item" data-lang="fr"><span>🇫🇷</span> Français</div>
+                        <div class="lang-item" data-lang="es"><span>🇪🇸</span> Español</div>
+                        <div class="lang-item" data-lang="kmb"><span>🇦🇴</span> Kimbundu</div>
+                        <div class="lang-item" data-lang="umb"><span>🇦🇴</span> Umbundu</div>
+                        <div class="lang-item" data-lang="tch"><span>🇦🇴</span> Tchokwe</div>
+                    </div>
+                </div>
+
+                <button class="notification-icon"><i class="fa-regular fa-bell"></i><span class="notification-badge">3</span></button>
+                <img src="../../images/assets/gif/puppet.gif" alt="User" class="user-avatar" id="topAvatar" title="Ver perfil / Alterar avatar">
+            </div>
+        </header>
+
+        <!-- TAB: INÍCIO -->
+        <section class="tab-pane active" id="tab-inicio">
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-7 hero-text">
+                    <h1 data-i18n="hero_title">Encontre o serviço de que precisa</h1>
+                    <p data-i18n="hero_subtitle">Descreva o que procura e descubra serviços que podem ajudar.</p>
+                    <p style="font-size: 1rem; font-style: normal; color: #4a5568;" data-i18n="hero_desc">O DIRECT interpreta a sua necessidade, procura serviços compatíveis e apresenta opções verificadas — sem precisar de conhecer previamente o nome de uma instituição.</p>
+                    <button class="btn btn-outline-primary btn-lg mt-3" style="border-radius: 30px; padding: 10px 30px;" onclick="activateTab('registar')">
+                        <span data-i18n="hero_cta">Começar Pesquisa</span> <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </button>
+                </div>
+                <div class="col-lg-5 text-end"></div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card blue"><i class="fa-solid fa-building stat-icon"></i><div class="stat-info"><p data-i18n="stat_total">Serviços no Diretório</p><h4>1.248</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +6%</div></div></div>
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card green"><i class="fa-solid fa-route stat-icon"></i><div class="stat-info"><p data-i18n="stat_resolved">Encaminhamentos Ativos</p><h4>312</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +9%</div></div></div>
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card orange"><i class="fa-solid fa-clock stat-icon"></i><div class="stat-info"><p data-i18n="stat_analysis">Comunic. em Análise</p><h4>87</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +4%</div></div></div>
+                <div class="col-md-3 col-6"><div class="glass-panel stat-card purple"><i class="fa-solid fa-hourglass-half stat-icon"></i><div class="stat-info"><p data-i18n="stat_waiting">A Aguardar Resposta</p><h4>45</h4></div><div class="stat-trend text-success"><i class="fa-solid fa-arrow-up"></i> +2%</div></div></div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="glass-panel p-3 mb-4">
+                        <h5 class="mb-3"><i class="fa-solid fa-cube me-2"></i> <span data-i18n="problem_types">Categorias de Serviços</span></h5>
+                        <p class="text-muted small mb-3" data-i18n="problem_select">Selecione uma categoria para iniciar a pesquisa:</p>
+                        <div class="row g-2">
+                            <div class="col-6 col-sm-4 col-md-4">
+                                <div class="category-card">
+                                    <img src="../../images/assets/citizen/medico.jpg" alt="Saúde"><h6 data-i18n="cat_health">Saúde</h6><p data-i18n="cat_health_desc">Hospitais e centros de saúde</p><button class="btn btn-outline-primary btn-sm" onclick="selectCategory('Saúde', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4">
+                                <div class="category-card">
+                                    <img src="../../images/assets/citizen/psicologo.jpg" alt="Psicologia"><h6 data-i18n="cat_psychology">Psicologia</h6><p data-i18n="cat_psychology_desc">Apoio psicológico</p><button class="btn btn-outline-primary btn-sm" onclick="selectCategory('Psicologia', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4">
+                                <div class="category-card">
+                                    <img src="../../images/assets/citizen/alimentacao.jpg" alt="Alimentação"><h6 data-i18n="cat_food">Alimentação</h6><p data-i18n="cat_food_desc">Apoio alimentar</p><button class="btn btn-outline-primary btn-sm" onclick="selectCategory('Alimentação', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4">
+                                <div class="category-card">
+                                    <img src="../../images/assets/citizen/habitacao.jpg" alt="Habitação"><h6 data-i18n="cat_housing">Habitação</h6><p data-i18n="cat_housing_desc">Abrigos e apoio habitacional</p><button class="btn btn-outline-primary btn-sm" onclick="selectCategory('Habitação', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                            <div class="col-6 col-sm-4 col-md-4">
+                                <div class="category-card">
+                                    <img src="../../images/assets/citizen/justica.jpg" alt="Justiça"><h6 data-i18n="cat_justice">Justiça</h6><p data-i18n="cat_justice_desc">Orientação jurídica</p><button class="btn btn-outline-primary btn-sm" onclick="selectCategory('Justiça', this)" data-i18n="select_btn">Selecionar <i class="fa-solid fa-chevron-down"></i></button></div></div>
+                        </div>
+                    </div>
+
+                    <!-- MAP CARD -->
+                    <div class="glass-panel p-3 mb-4" id="mapCard">
+                        <h5 class="mb-3"><i class="fa-solid fa-map-location-dot me-2 text-primary"></i> <span data-i18n="map_title">Mapa de Serviços — Angola</span></h5>
+                        <div class="map-toolbar">
+                            <select id="mapProvinceFilter" class="form-select form-select-sm" style="width:auto;min-width:140px;">
+                                <option value="">Todas as Províncias</option>
+                            </select>
+                            <select id="mapCategoryFilter" class="form-select form-select-sm" style="width:auto;min-width:130px;">
+                                <option value="">Todas as Categorias</option>
+                                <option>Saúde</option>
+                                <option>Alimentação</option>
+                                <option>Habitação</option>
+                                <option>Psicologia</option>
+                                <option>Justiça</option>
+                                <option>Proteção Infantil</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill" id="btnMyLocation"><i class="fa-solid fa-location-crosshairs me-1"></i> <span data-i18n="map_my_location">Minha localização</span></button>
+                            <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnCenterAngola"><i class="fa-solid fa-globe me-1"></i> <span data-i18n="map_center">Centrar em Angola</span></button>
+                            <a href="https://www.google.com/maps/dir/?api=1&destination=Angola" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill"><i class="fa-brands fa-google me-1"></i> <span data-i18n="map_google">Abrir no Google Maps</span></a>
+                        </div>
+                        <div class="map-wrapper">
+                            <div id="map"></div>
+                        </div>
+                        <small class="text-muted d-block mt-2" data-i18n="map_note">Mapa base: OpenStreetMap + Leaflet. Rotas via Google Maps. A localização de pessoas que pediram ajuda nunca é publicada.</small>
+                    </div>
+
+                    <div class="glass-panel p-4">
+                        <h5 class="mb-3"><i class="fa-solid fa-pen me-2"></i> <span data-i18n="describe_situation">Comunicar um Problema com Localização</span></h5>
+                        <div class="upload-area mb-3" id="uploadAreaInicio">
+                            <i class="fa-regular fa-image fa-2x mb-2"></i>
+                            <p class="mb-0" data-i18n="upload_drag">Arraste imagens ou clique para anexar</p>
+                            <small data-i18n="upload_types">(Fotografias, Documentos PDF ou Áudio — máx. 10 MB)</small>
+                            <input type="file" id="fileInputInicio" accept="image/*,.pdf,audio/*" multiple hidden>
+                        </div>
+                        <div id="fileListInicio" class="mb-2 small"></div>
+                        <div class="d-flex gap-2 mb-3 flex-wrap">
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill" id="btnCaptureLocation"><i class="fa-solid fa-location-dot"></i> <span data-i18n="btn_get_location">Capturar Localização</span></button>
+                            <button class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fa-solid fa-lock"></i> <span data-i18n="btn_protected_location">Localização Protegida</span></button>
+                        </div>
+                        <button class="btn btn-primary w-100" style="border-radius: 10px; font-weight: 600;"><span data-i18n="btn_send_request">Enviar para Análise</span> <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="glass-panel nexa-panel mb-4">
+                        <div class="nexa-header">
+                            <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=200&auto=format&fit=crop" alt="NEXA" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;">
+                            <h5 class="mb-0" data-i18n="nexa_title">NEXA AI — Interpretação da Necessidade</h5>
+                        </div>
+                        <div class="nexa-status"><i class="fa-solid fa-circle-check text-success"></i> <span data-i18n="nexa_cat">Categoria Identificada:</span> <strong data-i18n="nexa_cat_val">Apoio Alimentar</strong></div>
+                        <div class="nexa-status"><i class="fa-solid fa-triangle-exclamation text-danger"></i> <span data-i18n="nexa_urgency">Urgência:</span> <span class="badge bg-danger" data-i18n="nexa_urgency_val">Alta</span></div>
+                        <div class="nexa-status"><i class="fa-solid fa-circle-check text-success"></i> <span data-i18n="nexa_benef">Beneficiários:</span> <strong>4 <span data-i18n="people">pessoas</span></strong></div>
+                        <div class="nexa-status"><i class="fa-solid fa-circle-check text-success"></i> <span data-i18n="nexa_loc">Localização:</span> <strong>Malanje</strong></div>
+                        <div class="nexa-footer"><i class="fa-solid fa-robot me-2"></i> <span data-i18n="nexa_footer">A NEXA AI recomenda e organiza a pesquisa; não inventa instituições nem garante atendimento.</span></div>
+                    </div>
+
+                    <div class="glass-panel p-4 mb-4">
+                        <h5 class="mb-4"><i class="fa-solid fa-clock-rotate-left me-2"></i> <span data-i18n="track_title">Acompanhe o Seu Encaminhamento</span></h5>
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                            <span class="badge bg-success bg-opacity-75 text-dark"><i class="fa-solid fa-circle-check"></i> <span data-i18n="track_status">A Aguardar Resposta</span></span>
+                            <span class="small text-muted">Ref: ND-2026-002841 <i class="fa-regular fa-copy"></i></span>
+                        </div>
+                        <div class="timeline mb-4">
+                            <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-check"></i></div><span data-i18n="step_registered">Pedido Criado</span><div class="small text-muted" style="font-size: 0.7rem;">26/10/2026</div></div>
+                            <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-check"></i></div><span data-i18n="step_validation">Em Validação</span></div>
+                            <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-paper-plane"></i></div><span data-i18n="step_forwarded">Encaminhamento Enviado</span></div>
+                            <div class="timeline-step active"><div class="timeline-icon"><i class="fa-solid fa-spinner fa-spin"></i></div><span data-i18n="step_waiting">A Aguardar Resposta</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_accepted">Aceite</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_followup">Em Acompanhamento</span></div>
+                            <div class="timeline-step pending"><div class="timeline-icon"><i class="fa-regular fa-circle"></i></div><span data-i18n="step_result">Resultado Registado</span></div>
+                        </div>
+                        <div class="text-center">
+                            <div class="d-inline-block p-2 bg-white rounded border">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=HumanNexus-ND-2026-002841" alt="DataMatrix" style="width: 100px; height: 100px; max-width: 100%;">
+                            </div>
+                            <p class="small mt-2 mb-0" data-i18n="proof">Comprovativo<br>(DataMatrix)</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel tips-panel">
+                        <h6 class="mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i> <span data-i18n="tips_title">Dicas Úteis</span></h6>
+                        <ul>
+                            <li><i class="fa-solid fa-check-circle"></i> <span data-i18n="tip1">Descreva o problema em linguagem natural — a NEXA AI interpreta.</span></li>
+                            <li><i class="fa-solid fa-check-circle"></i> <span data-i18n="tip2">Indique a localização do problema, que pode ser diferente da sua.</span></li>
+                            <li><i class="fa-solid fa-check-circle"></i> <span data-i18n="tip3">Em perigo imediato, contacte diretamente os serviços de emergência.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: REGISTAR (Encontrar Serviço) -->
+        <section class="tab-pane" id="tab-registar">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-magnifying-glass me-2 text-primary"></i> <span data-i18n="register_title">Encontrar um Serviço</span></h3>
+                <p class="text-muted" data-i18n="register_desc">Descreva a sua necessidade em linguagem natural. A NEXA AI identifica a categoria e o sistema procura serviços compatíveis.</p>
+                <form id="searchServiceForm" onsubmit="event.preventDefault(); performIntelligentSearch();">
+                    <div class="row g-3">
+                        <div class="col-12"><label class="form-label" data-i18n="label_description">O que procura?</label><textarea class="form-control" id="needDescription" rows="3" data-i18n-placeholder="placeholder_description" placeholder="Ex.: Preciso de apoio alimentar para a minha família em Malanje..."></textarea></div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="label_category">Categoria (opcional)</label>
+                            <select class="form-select" id="categoriaSelect">
+                                <option value="">— Selecionar —</option>
+                                <option data-i18n="opt_health">Saúde</option>
+                                <option data-i18n="opt_psychology">Psicologia</option>
+                                <option data-i18n="opt_food">Alimentação</option>
+                                <option data-i18n="opt_housing">Habitação</option>
+                                <option data-i18n="opt_justice">Justiça</option>
+                                <option data-i18n="opt_protection">Proteção</option>
+                                <option data-i18n="opt_education">Educação</option>
+                                <option data-i18n="opt_job">Emprego</option>
+                                <option data-i18n="opt_water">Água</option>
+                                <option data-i18n="opt_energy">Energia</option>
+                                <option data-i18n="opt_social">Assistência Social</option>
+                                <option data-i18n="opt_accessibility">Acessibilidade</option>
+                                <option data-i18n="opt_child">Proteção Infantil</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label" data-i18n="label_benef">Nº de Beneficiários</label><input type="number" class="form-control" id="beneficiarios" value="4" min="1"></div>
+                        <div class="col-md-6">
+                            <label class="form-label" data-i18n="label_province">Província</label>
+                            <select class="form-select" id="provinceSelect">
+                                <option value="">— Selecionar Província —</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" data-i18n="label_municipality">Município</label>
+                            <select class="form-select" id="municipalitySelect" disabled>
+                                <option value="">— Selecione primeiro a província —</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="unknownMunicipality">
+                                <label class="form-check-label" for="unknownMunicipality">Não sei o município / Preferir pesquisa mais ampla</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="upload-area" id="uploadAreaRegistar">
+                                <i class="fa-regular fa-image fa-2x mb-2"></i>
+                                <p class="mb-0" data-i18n="upload_attach">Anexar fotos, documentos ou áudio (opcional — máx. 10 MB)</p>
+                                <input type="file" id="fileInputRegistar" accept="image/*,.pdf,audio/*" multiple hidden>
+                            </div>
+                            <div id="fileListRegistar" class="mt-2 small"></div>
+                        </div>
+                        <div class="col-12"><button type="submit" class="btn btn-outline-primary w-100" style="border-radius: 10px; font-weight: 600;">
+                            <span data-i18n="btn_submit">Pesquisar Serviços</span> <i class="fa-solid fa-paper-plane ms-2"></i></button></div>
+                    </div>
+                </form>
+
+                <!-- Resultados da pesquisa inteligente -->
+                <div id="searchResults" class="mt-4" style="display:none;">
+                    <h5 class="mb-3"><i class="fa-solid fa-list-check me-2"></i> Resultados da Correspondência</h5>
+                    <div id="resultsContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: PEDIDOS -->
+        <section class="tab-pane" id="tab-pedidos">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-location-dot me-2 text-success"></i> <span data-i18n="orders_title">Comunicar um Problema</span></h3>
+                <p class="text-muted" data-i18n="orders_desc">Descreva uma ocorrência concreta, indique a localização e anexe documentos. O sistema identifica o canal institucional adequado.</p>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th data-i18n="th_ref">Referência</th><th data-i18n="th_cat">Categoria</th><th data-i18n="th_date">Data</th><th data-i18n="th_status">Estado</th><th data-i18n="th_actions">Ações</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>ND-2026-002841</strong></td><td data-i18n="cat_water_label">Água e Saneamento</td><td>26/10/2026</td><td><span class="badge bg-warning text-dark" data-i18n="status_waiting">A Aguardar Resposta</span></td><td><button class="btn btn-sm btn-outline-primary" data-i18n="btn_details">Detalhes</button></td></tr>
+                            <tr><td><strong>ND-2026-002790</strong></td><td data-i18n="cat_child_label">Proteção Infantil</td><td>24/10/2026</td><td><span class="badge bg-info text-dark" data-i18n="status_forwarded">Encaminhamento Enviado</span></td><td><button class="btn btn-sm btn-outline-primary" data-i18n="btn_details">Detalhes</button></td></tr>
+                            <tr><td><strong>ND-2026-002633</strong></td><td data-i18n="cat_food_label">Alimentação</td><td>18/10/2026</td><td><span class="badge bg-success" data-i18n="status_result">Resultado Registado</span></td><td><button class="btn btn-sm btn-outline-primary" data-i18n="btn_details">Detalhes</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: SOLUÇÕES -->
+        <section class="tab-pane" id="tab-solucoes">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-route me-2 text-primary"></i> <span data-i18n="solutions_title">Diretório Institucional — Canais Oficiais</span></h3>
+                <p class="text-muted" data-i18n="solutions_desc">Instituições de Angola que podem servir de ponto de partida. A inclusão não significa parceria automática com o KIMBARA.</p>
+                <div class="list-group" id="orgDirectory">
+                    <!-- Preenchido dinamicamente -->
+                </div>
+                <div class="alert alert-info mt-3 mb-0 small" role="alert">
+                    <i class="fa-solid fa-circle-info me-1"></i> <span data-i18n="sol_note">Comunicar ao KIMBARA não é o mesmo que comunicar oficialmente à instituição. O estado de cada encaminhamento indica se houve confirmação de receção.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: NOTIFICAÇÕES -->
+        <section class="tab-pane" id="tab-notificacoes">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-regular fa-bell me-2 text-warning"></i> <span data-i18n="notifications_title">Notificações</span></h3>
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span data-i18n="notif1">Encaminhamento ND-2026-002841 enviado à entidade selecionada</span> <span class="badge bg-warning text-dark rounded-pill" data-i18n="notif_new">Nova</span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span data-i18n="notif2">A entidade ainda não confirmou receção. Consulte a página do encaminhamento.</span> <span class="badge bg-info text-dark rounded-pill">2h</span></li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1"><span data-i18n="notif3">Dica: em perigo imediato, contacte os serviços de emergência.</span> <span class="badge bg-success rounded-pill" data-i18n="notif_yesterday">Ontem</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- TAB: NEXA -->
+        <section class="tab-pane" id="tab-nexa">
+            <div class="glass-panel p-5 text-center">
+                <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=200&auto=format&fit=crop" alt="NEXA AI" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #3b82f6;margin-bottom:16px;">
+                <h3>NEXA AI</h3>
+                <p data-i18n="nexa_tab_desc">Converse por texto ou voz com a assistente do DIRECT. Descreva a sua necessidade e receba orientação sobre categorias, serviços e canais oficiais.</p>
+                <button class="btn btn-primary btn-lg rounded-pill" onclick="openChat()"><i class="fa-solid fa-comments me-2"></i> <span data-i18n="nexa_tab_btn">Abrir Chat</span></button>
+            </div>
+        </section>
+
+        <!-- TAB: RELATÓRIOS -->
+        <section class="tab-pane" id="tab-relatorios">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-chart-line me-2 text-primary"></i> <span data-i18n="reports_title">Relatórios</span></h3>
+                <p data-i18n="reports_desc">Resumo do impacto do DIRECT. Os indicadores distinguem informação verificada, pendente e agregada.</p>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6"><div class="stat-card blue rounded p-3"><i class="fa-solid fa-building stat-icon"></i><div class="stat-info"><p data-i18n="stat_total">Serviços no Diretório</p><h4>1.248</h4></div></div></div>
+                    <div class="col-md-6"><div class="stat-card green rounded p-3"><i class="fa-solid fa-route stat-icon"></i><div class="stat-info"><p data-i18n="stat_resolved">Encaminhamentos Ativos</p><h4>312</h4></div></div></div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">Cobertura por Categoria (Radar)</h5>
+                        <div class="radar-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="mb-3">Filtro por Localização</h5>
+                        <select id="reportProvince" class="form-select mb-3"></select>
+                        <select id="reportMunicipality" class="form-select mb-3" disabled>
+                            <option value="">— Selecione a província —</option>
+                        </select>
+                        <button class="btn btn-outline-success btn-sm" id="updateRadarBtn">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Atualizar Radar
+                        </button>
+                        <div id="radarInfo" class="mt-3 small text-muted"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: CONFIGURAÇÕES -->
+        <section class="tab-pane" id="tab-config">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-solid fa-gear me-2"></i> <span data-i18n="config_title">Configurações</span></h3>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="darkModeSwitch"><label class="form-check-label" for="darkModeSwitch" data-i18n="config_dark">Modo escuro</label></div>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="notifSwitch" checked><label class="form-check-label" for="notifSwitch" data-i18n="config_notif">Receber notificações</label></div>
+                
+                <hr>
+                <h5 class="mt-3">Voz da NEXA</h5>
+                <div class="voice-controls">
+                    <label>Velocidade: <input type="range" id="voiceRate" min="0.7" max="1.4" step="0.1" value="1.0"></label>
+                    <label>Volume: <input type="range" id="voiceVolume" min="0" max="1" step="0.1" value="1"></label>
+                    <button class="btn btn-sm btn-outline-danger" id="stopVoiceBtn"><i class="fa-solid fa-stop"></i> Parar</button>
+                    <span id="voiceStatus" class="badge bg-secondary">Voz disponível</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: AJUDA -->
+        <section class="tab-pane" id="tab-ajuda">
+            <div class="glass-panel p-4">
+                <h3 class="mb-3"><i class="fa-regular fa-circle-question me-2"></i> <span data-i18n="help_title">Ajuda</span></h3>
+                <p data-i18n="help_how">Como funciona o DIRECT:</p>
+                <ol>
+                    <li data-i18n="help1">Descreva a sua necessidade em linguagem natural — a NEXA AI interpreta a categoria.</li>
+                    <li data-i18n="help2">Indique a localização (captura, mapa ou endereço manual).</li>
+                    <li data-i18n="help3">Anexe documentos apenas quando forem necessários.</li>
+                    <li data-i18n="help4">O sistema procura serviços compatíveis e apresenta os canais institucionais.</li>
+                    <li data-i18n="help5">Pode contactar diretamente, pedir encaminhamento ou consultar a rota.</li>
+                    <li data-i18n="help6">Acompanhe o estado real do encaminhamento — não confundir registo com confirmação da entidade.</li>
+                </ol>
+                <button class="btn btn-outline-primary rounded-pill" onclick="openChat()"><i class="fa-solid fa-robot me-2"></i> <span data-i18n="help_btn">Falar com a NEXA AI</span></button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div>
+                <a href="privacy.html" >
+                    <i class="fa-solid fa-shield-halved me-1"></i> 
+                <span data-i18n="footer_privacy">Privacidade e Proteção de Dados</span>
+                </a> 
+                
+                |
+                <a href="term.html">
+                    <i class="fa-solid fa-file-contract me-1"></i> 
+                <span data-i18n="footer_terms">Termos de Utilização</span> 
+                </a>
+                
+                |
+                <a href="contact-us.html">
+                    <i class="fa-regular fa-comment-dots me-1"></i> 
+                <span data-i18n="footer_contact">Fale Connosco</span> 
+                </a>
+                
+            </div>
+            <div><em data-i18n="footer_slogan">KIMBARA — Informação útil, atualizada e transparente. Sem prometer serviços cuja disponibilidade não foi confirmada.</em></div>
+        </footer>
+    </main>
+
+    <!-- BOTÃO FLUTUANTE PRINCIPAL DO CHAT (agora com avatar da NEXA) -->
+    <button class="fab-chat" id="fabChatMain" onclick="openChat()" title="Falar com a NEXA AI">
+        <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=200&auto=format&fit=crop" alt="NEXA">
+    </button>
+
+    <!-- MODAL DO CHAT -->
+    <div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" style="position: relative;">
+            <div class="modal-content" style="position: relative; overflow: hidden;">
+                <div class="modal-header">
+                    <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=200&auto=format&fit=crop" alt="NEXA" class="chat-avatar me-2" id="chatNexaAvatar">
+                    <div>
+                        <h5 class="modal-title mb-0" id="chatModalLabel">NEXA AI</h5>
+                        <small class="text-success"><i class="fa-solid fa-circle" style="font-size:0.5rem;"></i> <span data-i18n="chat_online">Online — assistente do DIRECT</span></small>
+                    </div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="chatBody"></div>
+                    <div class="input-group mt-3">
+                        <button class="btn btn-outline-secondary" id="micBtn" title="Falar por voz"><i class="fas fa-microphone"></i></button>
+                        <input type="text" id="chatInput" class="form-control" data-i18n-placeholder="chat_placeholder" placeholder="Descreva a sua necessidade ou faça uma pergunta..." autocomplete="off">
+                        <button class="btn btn-primary" id="sendBtn"><i class="fa fa-send"></i></button>
+                    </div>
+                    <div class="form-check form-switch mt-2" style="font-size:0.8rem;">
+                        <input class="form-check-input" type="checkbox" id="voiceOutputToggle" checked>
+                        <label class="form-check-label" for="voiceOutputToggle" data-i18n="chat_voice_toggle">Resposta por voz (feminina)</label>
+                    </div>
+                    <div class="voice-controls">
+                        <button class="btn btn-sm btn-outline-danger" id="stopVoiceChatBtn"><i class="fa-solid fa-stop"></i> Interromper</button>
+                        <span id="voiceStatusChat" class="badge bg-secondary">Voz pronta</span>
+                    </div>
+                </div>
+
+                <!-- FABs DENTRO DO MODAL DO CHAT -->
+                <div class="chat-fab-stack" id="chatFabStack">
+                    <button class="chat-fab-btn" 
+                            id="fabHistory" 
+                            title="Histórico de conversas"
+                            style="color: green">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="chat-fab-tooltip">Histórico de conversas</span>
+                    </button>
+                    <button class="chat-fab-btn" 
+                            id="fabClearHistory" 
+                            title="Limpar histórico"
+                            style="color: red ">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="chat-fab-tooltip">Limpar histórico</span>
+                    </button>
+                    <button class="chat-fab-btn" 
+                            id="fabVoiceToggleModal" 
+                            title="Ativar/desativar voz"
+                            style="color: blue">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span class="chat-fab-tooltip">Ativar/desativar voz</span>
+                    </button>
+                    <button class="chat-fab-btn" 
+                            id="fabSpecialistModal" 
+                            title="Falar com especialista"
+                            style="color: yellow">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <span class="chat-fab-tooltip">Falar com especialista</span>
+                    </button>
+                </div>
+
+                <!-- PAINEL DE HISTÓRICO -->
+                <div class="chat-history-panel" id="chatHistoryPanel">
+                    <div class="chat-history-header">
+                        <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Histórico de Conversas</h5>
+                        <button class="btn btn-sm btn-outline-danger rounded-pill" id="closeHistoryBtn"><i class="fa-solid fa-xmark"></i> Fechar</button>
+                    </div>
+                    <ul class="chat-history-list" id="chatHistoryList">
+                        <li class="empty-history"><i class="fa-regular fa-comments fa-2x mb-2 d-block"></i>Nenhuma conversa guardada ainda.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DO AVATAR / GALERIA -->
+    <div class="modal fade" id="avatarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content">
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                <img src="../../images/assets/gif/puppet.gif" alt="Utilizador" class="avatar-big" id="modalAvatarPreview">
+                <div class="avatar-name" id="modalAvatarName">Utilizador</div>
+                <div class="avatar-phone">+244 921 15 16 85</div>
+                
+                <h6 class="mt-3">Escolha o seu avatar</h6>
+                <div class="avatar-gallery" id="avatarGallery">
+                    <!-- Preenchido por JS -->
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ou carregue a sua própria imagem</label>
+                    <input type="file" class="form-control form-control-sm" id="customAvatarUpload" accept="image/*">
+                </div>
+                <button class="btn btn-primary rounded-pill" id="saveAvatarBtn">Guardar Avatar</button>
+                
+                <div class="avatar-actions mt-3">
+                    <button class="avatar-action" onclick="alert('Chamada de voz iniciada...')">
+                        <div class="circle">
+                             <a  
+                               href="https://wa.me/244921151685" 
+                               target="_blank" 
+                               title="WhatsApp">
+                                <i class="fa-solid fa-phone"></i>
+                            </a>
+                            
+                        </div>
+                        <span data-i18n="av_voice">Voz</span>
+                    </button>
+                    <button class="avatar-action" onclick="alert('Videochamada iniciada...')">
+                        <div class="circle">
+                            <a  
+                               href="https://wa.me/244921151685" 
+                               target="_blank" 
+                               title="WhatsApp">
+                                <i class="fa-solid fa-video"></i>
+                            </a>
+                            
+                        </div>
+                        <span data-i18n="av_video">Videochamada</span>
+                    </button>
+                    <button class="avatar-action" onclick="alert('A pesquisar contacto...')">
+                        <div class="circle">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                        <span data-i18n="av_search">Pesquisar</span>
+                    </button>
+                </div>
+                <div class="social-row">
+                    <a class="social-wa" href="https://wa.me/244921151685" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                    <a class="social-tg" href="https://t.me/+244921151685" target="_blank" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
+                    <a class="social-ig" href="https://instagram.com/" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+            
+        
+        <script src="../../js/citizen/direct.js"></script>
+</body>
+</html>

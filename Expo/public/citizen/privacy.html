@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>KIMBARA — Política de Privacidade e Formalização Digital</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../../css/citizen/privacy.css" />
+    
+  
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#047857,#10b981);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+      <a href="index.html">
+        <img src="../../images/assets/citizen/kimbara-logo-rbg.png" 
+           class="halved" 
+           style="font-size:2.4rem;color:white;"/>
+      </a>  
+    </div>
+    <h4 data-i18n="app_name">KIMBARA</h4>
+    <p data-i18n="privacy_slogan">Política de Privacidade e Formalização Digital</p>
+  </div>
+  <nav class="nav flex-column">
+    <a class="nav-link active" data-tab="privacidade"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="nav_privacy">Política de Privacidade</span></a>
+    <a class="nav-link" data-tab="meu-acordo"><i class="fa-solid fa-file-signature"></i> <span data-i18n="nav_my_agreement">O Meu Acordo</span></a>
+    <a class="nav-link" data-tab="historico"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="nav_history">Histórico de Versões</span></a>
+    <a class="nav-link" data-tab="comprovativos"><i class="fa-solid fa-folder-open"></i> <span data-i18n="nav_receipts">Comprovativos</span></a>
+    <a class="nav-link" data-tab="auditoria"><i class="fa-solid fa-clipboard-list"></i> <span data-i18n="nav_audit">Registo de Auditoria</span></a>
+  </nav>
+</aside>
+
+<main class="main-content" id="mainContent">
+  <header class="topbar glass-panel">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('mobile-open')">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <i class="fa-solid fa-shield-halved" style="font-size:1.5rem;color:var(--success);"></i>
+      <div>
+        <div style="font-weight:700;font-size:0.95rem;" data-i18n="privacy_title">Política de Privacidade</div>
+        <div style="font-size:0.72rem;color:#64748b;" data-i18n="privacy_subtitle">Centro de Política de Privacidade e Formalização Digital</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="theme-toggle" id="themeToggle"><i class="fa-solid fa-moon"></i> <i class="fa-solid fa-sun"></i></button>
+      <div class="lang-dropdown" id="langDropdown">
+        <button class="lang-selector" id="langBtn" type="button">
+          <i class="fa-solid fa-globe"></i> <span id="currentLangLabel">PT</span> <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <div class="lang-dropdown-menu" id="langMenu">
+          <div class="lang-item active" data-lang="pt"><span>🇵🇹</span> Português</div>
+          <div class="lang-item" data-lang="en"><span>🇬🇧</span> English</div>
+          <div class="lang-item" data-lang="fr"><span>🇫🇷</span> Français</div>
+          <div class="lang-item" data-lang="es"><span>🇪🇸</span> Español</div>
+        </div>
+      </div>
+      <button class="notification-icon"><i class="fa-regular fa-bell"></i><span class="notification-badge">1</span></button>
+    </div>
+  </header>
+
+  <!-- TAB: POLÍTICA DE PRIVACIDADE -->
+  <section class="tab-pane active" id="tab-privacidade">
+    <div class="hero-terms">
+      <div class="hero-badge"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="privacy_badge">CENTRO DE POLÍTICA DE PRIVACIDADE E FORMALIZAÇÃO DIGITAL</span></div>
+      <h1 data-i18n="privacy_hero_title">Política de Privacidade do KIMBARA</h1>
+      <p data-i18n="privacy_hero_desc">Conheça como o KIMBARA recolhe, utiliza, partilha e protege os seus dados pessoais, bem como os seus direitos enquanto titular de dados e as condições que orientam o tratamento de informação na plataforma.</p>
+      <div class="status-chips">
+        <div class="status-chip" id="chipStatus">
+          <i class="fa-solid fa-circle-info"></i>
+          <span data-i18n="chip_status">Estado:</span> <strong id="agreementStatusLabel">Pendente</strong>
+        </div>
+        <div class="status-chip">
+          <i class="fa-solid fa-code-branch"></i>
+          <span data-i18n="chip_version">Versão:</span> <strong id="agreementVersionLabel">v3.0</strong>
+        </div>
+        <div class="status-chip">
+          <i class="fa-regular fa-calendar"></i>
+          <span data-i18n="chip_published">Publicado:</span> <strong>2026-10-15</strong>
+        </div>
+        <div class="status-chip">
+          <i class="fa-solid fa-gavel"></i>
+          <span data-i18n="chip_effective">Em vigor:</span> <strong>2026-11-01</strong>
+        </div>
+        <div class="status-chip" id="chipSignedDate" style="display:none;">
+          <i class="fa-solid fa-check-circle"></i>
+          <span data-i18n="chip_signed">Formalizado em:</span> <strong id="agreementSignedLabel">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="glass-panel access-card" onclick="document.getElementById('privacyViewerMain').scrollIntoView({behavior:'smooth'})">
+          <div class="ac-icon ac-green"><i class="fa-solid fa-book-open"></i></div>
+          <h5 data-i18n="card_read_title">Ler a Política de Privacidade</h5>
+          <ul>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_read_1">Documento completo</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_read_2">Navegação por secções</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_read_3">Pesquisa de expressões</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_read_4">Versão atual aplicável</span></li>
+          </ul>
+          <div class="ac-btn ac-green" style="color:white;" data-i18n="btn_read_privacy">Ler política</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="glass-panel access-card" onclick="activateTab('meu-acordo')">
+          <div class="ac-icon ac-blue"><i class="fa-solid fa-file-signature"></i></div>
+          <h5 data-i18n="card_my_agreement_title">O Meu Acordo</h5>
+          <ul>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_my_agreement_1">Versão formalizada</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_my_agreement_2">Estado do acordo</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_my_agreement_3">Data da assinatura</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_my_agreement_4">Identificador do comprovativo</span></li>
+          </ul>
+          <div class="ac-btn ac-blue" style="color:white;" data-i18n="btn_view_my_agreement">Ver o meu acordo</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="glass-panel access-card" onclick="activateTab('historico')">
+          <div class="ac-icon ac-orange"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <h5 data-i18n="card_history_title">Histórico de Versões</h5>
+          <ul>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_history_1">Versões anteriores</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_history_2">Regras de conservação</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_history_3">Documentos substituídos</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_history_4">Consultas disponíveis</span></li>
+          </ul>
+          <div class="ac-btn ac-orange" style="color:white;" data-i18n="btn_view_history">Ver histórico</div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="glass-panel access-card" onclick="activateTab('comprovativos')">
+          <div class="ac-icon ac-purple"><i class="fa-solid fa-folder-open"></i></div>
+          <h5 data-i18n="card_receipts_title">Comprovativos</h5>
+          <ul>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_receipts_1">Descarregar PDF</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_receipts_2">Imprimir documento</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_receipts_3">Documentos formalizados</span></li>
+            <li><i class="fa-solid fa-check"></i> <span data-i18n="card_receipts_4">Área pessoal</span></li>
+          </ul>
+          <div class="ac-btn ac-purple" style="color:white;" data-i18n="btn_view_receipts">Ver comprovativos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-panel p-4 mb-4" id="formalizationSection">
+      <h3 class="mb-3"><i class="fa-solid fa-file-signature me-2" style="color:var(--success);"></i> <span data-i18n="formalization_title">Formalização do Acordo</span></h3>
+      <p class="text-muted small mb-4" data-i18n="formalization_desc">O acordo não é considerado formalizado apenas por abrir a página ou selecionar uma caixa. O sistema confirma que consultou a versão apresentada, realizou a ação exigida, concluiu a assinatura aplicável e recebeu a confirmação da formalização. O envio de cópia PDF para o WhatsApp 921 15 16 85 é procedimento obrigatório.</p>
+
+      <div class="flow-steps" id="flowSteps">
+        <div class="flow-step active" data-step="1"><div class="step-num">1</div><div data-i18n="step_reading">Leitura</div></div>
+        <div class="flow-step" data-step="2"><div class="step-num">2</div><div data-i18n="step_confirmation">Confirmação</div></div>
+        <div class="flow-step" data-step="3"><div class="step-num">3</div><div data-i18n="step_signature">Assinatura</div></div>
+        <div class="flow-step" data-step="4"><div class="step-num">4</div><div data-i18n="step_verification">Verificação</div></div>
+        <div class="flow-step" data-step="5"><div class="step-num">5</div><div data-i18n="step_delivery">Entrega</div></div>
+      </div>
+
+      <!-- ETAPA 1: LEITURA -->
+      <div id="stepContent1" class="step-content">
+        <div class="alert-privacy"><i class="fa-solid fa-book-open me-2"></i> <span data-i18n="step1_note">Consulte o documento integral antes de prosseguir. Pode navegar pelo índice.</span></div>
+        <div class="document-viewer" id="privacyViewerMain"></div>
+        <div class="mt-3 text-end">
+          <button class="btn-privacy-primary" onclick="goToStep(2)"><span data-i18n="btn_continue">Continuar</span> <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+
+      <!-- ETAPA 2: CONFIRMAÇÃO -->
+      <div id="stepContent2" class="step-content" style="display:none;">
+        <div class="confirm-box">
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="confirmRead">
+            <label class="form-check-label" for="confirmRead" data-i18n="confirm_read">Confirmo que li e compreendi a Política de Privacidade, e que aceito as condições nela estabelecidas para o tratamento dos meus dados pessoais na plataforma KIMBARA.</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="confirmOptional">
+            <label class="form-check-label" for="confirmOptional" data-i18n="confirm_optional">Aceito receber comunicações sobre atualizações da Política de Privacidade (pode retirar este consentimento a qualquer momento).</label>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <button class="btn-privacy-outline" onclick="goToStep(1)"><i class="fa-solid fa-arrow-left me-1"></i> <span data-i18n="btn_back">Voltar</span></button>
+          <button class="btn-privacy-primary" onclick="goToStep(3)"><span data-i18n="btn_continue">Continuar</span> <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: ASSINATURA -->
+      <div id="stepContent3" class="step-content" style="display:none;">
+        <div class="method-selector">
+          <div class="method-card selected" data-method="drawn" onclick="selectMethod('drawn')">
+            <div class="mc-icon"><i class="fa-solid fa-pen-fancy"></i></div>
+            <div><h6 data-i18n="method_drawn_title">Assinatura desenhada</h6><p data-i18n="method_drawn_desc">Desenhe com rato, dedo ou caneta digital</p></div>
+          </div>
+          <div class="method-card" data-method="typed" onclick="selectMethod('typed')">
+            <div class="mc-icon" style="background:linear-gradient(135deg,#6d28d9,#8b5cf6);"><i class="fa-solid fa-keyboard"></i></div>
+            <div><h6 data-i18n="method_typed_title">Assinatura digitada</h6><p data-i18n="method_typed_desc">Introduza o seu nome completo</p></div>
+          </div>
+        </div>
+
+        <div id="methodDrawn">
+          <div class="alert-warn-privacy"><i class="fa-solid fa-triangle-exclamation me-2"></i> <span data-i18n="drawn_warning">Desenhar uma assinatura no ecrã, por si só, não garante a identidade do signatário nem assegura automaticamente validade jurídica em todas as situações.</span></div>
+          <div class="signature-pad-wrap mb-3">
+            <canvas id="signatureCanvas"></canvas>
+            <div class="pad-hint" id="padHint"><i class="fa-solid fa-signature"></i><br><span data-i18n="pad_hint">Desenhe a sua assinatura aqui</span></div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap mb-3">
+            <button class="btn-privacy-outline btn-sm" onclick="clearSignature()"><i class="fa-solid fa-eraser me-1"></i> <span data-i18n="btn_clear_signature">Limpar assinatura</span></button>
+            <button class="btn-privacy-outline btn-sm" onclick="undoSignature()"><i class="fa-solid fa-rotate-left me-1"></i> <span data-i18n="btn_undo">Desfazer</span></button>
+          </div>
+        </div>
+
+        <div id="methodTyped" style="display:none;">
+          <div class="mb-3">
+            <label class="form-label" data-i18n="typed_name_label">Nome completo do signatário</label>
+            <input type="text" class="form-control" id="typedSignatureInput" placeholder="Ex.: António Lourenço Diogo" oninput="updateTypedPreview()">
+          </div>
+          <div class="typed-signature-preview" id="typedSignaturePreview" data-i18n="typed_preview_placeholder">O seu nome aparecerá aqui</div>
+          <div class="confirm-box mt-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="typedConfirm">
+              <label class="form-check-label" for="typedConfirm" data-i18n="typed_confirm">Declaro que estou a formalizar este acordo em meu nome e que autorizo o registo desta assinatura nos termos apresentados.</label>
+            </div>
+          </div>
+          <div class="alert-privacy"><i class="fa-solid fa-info-circle me-2"></i> <span data-i18n="typed_note">A assinatura digitada não é apresentada como equivalente, em todos os efeitos jurídicos, a uma assinatura eletrónica qualificada.</span></div>
+        </div>
+
+        <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+          <button class="btn-privacy-outline" onclick="goToStep(2)"><i class="fa-solid fa-arrow-left me-1"></i> <span data-i18n="btn_back">Voltar</span></button>
+          <button class="btn-privacy-primary" onclick="goToStep(4)"><i class="fa-solid fa-check me-1"></i> <span data-i18n="btn_confirm_sign">Confirmar e assinar acordo</span></button>
+        </div>
+      </div>
+
+      <!-- ETAPA 4: VERIFICAÇÃO -->
+      <div id="stepContent4" class="step-content" style="display:none;">
+        <div class="text-center py-4">
+          <i class="fa-solid fa-shield-halved fa-3x mb-3" style="color:var(--success);"></i>
+          <h5 data-i18n="verification_title">A validar a formalização...</h5>
+          <p class="text-muted small" data-i18n="verification_desc">A verificar campos obrigatórios, integridade do documento e condições de formalização.</p>
+          <div class="spinner-border text-success mt-2" role="status"></div>
+        </div>
+        <ul class="list-group list-group-flush small" id="verificationChecks" style="display:none;">
+          <li class="list-group-item"><i class="fa-solid fa-check text-success me-2"></i> <span data-i18n="check_read">Documento consultado</span></li>
+          <li class="list-group-item"><i class="fa-solid fa-check text-success me-2"></i> <span data-i18n="check_confirmed">Confirmação registada</span></li>
+          <li class="list-group-item"><i class="fa-solid fa-check text-success me-2"></i> <span data-i18n="check_signature">Assinatura capturada</span></li>
+          <li class="list-group-item"><i class="fa-solid fa-check text-success me-2"></i> <span data-i18n="check_version">Versão do documento confirmada</span></li>
+          <li class="list-group-item"><i class="fa-solid fa-check text-success me-2"></i> <span data-i18n="check_hash">Hash de integridade gerado</span></li>
+        </ul>
+      </div>
+
+      <!-- ETAPA 5: ENTREGA -->
+      <div id="stepContent5" class="step-content" style="display:none;">
+        <div class="text-center py-3">
+          <i class="fa-solid fa-circle-check fa-4x mb-3" style="color:var(--success);"></i>
+          <h4 data-i18n="success_title">Política de Privacidade formalizada com sucesso!</h4>
+          <p class="text-muted" data-i18n="success_desc">O KIMBARA registou a formalização e conserva uma cópia protegida. Uma cópia PDF será enviada obrigatoriamente para o WhatsApp 921 15 16 85.</p>
+        </div>
+        <div class="receipt-card" id="receiptCard"></div>
+        <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+          <button class="btn-privacy-primary" onclick="downloadReceiptPDF()"><i class="fa-solid fa-download me-2"></i> <span data-i18n="btn_download_pdf">Descarregar PDF</span></button>
+          <button class="btn-privacy-outline" onclick="printReceipt()"><i class="fa-solid fa-print me-2"></i> <span data-i18n="btn_print">Imprimir</span></button>
+          <button class="btn-privacy-primary" onclick="sendCopyToWhatsApp()"><i class="fa-brands fa-whatsapp me-2"></i> Enviar PDF para WhatsApp 921 15 16 85</button>
+          <button class="btn-privacy-outline" onclick="activateTab('meu-acordo')"><i class="fa-solid fa-file-signature me-2"></i> <span data-i18n="btn_view_agreement">Ver acordo</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: MEU ACORDO -->
+  <section class="tab-pane" id="tab-meu-acordo">
+    <div class="glass-panel p-4">
+      <h3 class="mb-3"><i class="fa-solid fa-file-signature me-2" style="color:var(--accent);"></i> <span data-i18n="my_agreement_title">O Meu Acordo</span></h3>
+      <div id="myAgreementContent"></div>
+    </div>
+  </section>
+
+  <!-- TAB: HISTÓRICO -->
+  <section class="tab-pane" id="tab-historico">
+    <div class="glass-panel p-4">
+      <h3 class="mb-3"><i class="fa-solid fa-clock-rotate-left me-2" style="color:var(--warning);"></i> <span data-i18n="history_title">Histórico de Versões</span></h3>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Versão</th><th>Data</th><th>Resumo</th><th>Estado</th></tr></thead>
+          <tbody id="versionsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: COMPROVATIVOS -->
+  <section class="tab-pane" id="tab-comprovativos">
+    <div class="glass-panel p-4">
+      <h3 class="mb-3"><i class="fa-solid fa-folder-open me-2" style="color:#8b5cf6;"></i> <span data-i18n="receipts_title">Comprovativos</span></h3>
+      <div class="mb-4">
+        <h6>Upload de documentos de comprovativo (máx. 2 MB por ficheiro)</h6>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('docUploadInput').click()">
+          <i class="fa-solid fa-cloud-arrow-up fa-2x mb-2" style="color:var(--success);"></i>
+          <p class="mb-0">Clique ou arraste ficheiros aqui (PDF, JPG, PNG – máx. 2 MB)</p>
+          <input type="file" id="docUploadInput" accept=".pdf,.jpg,.jpeg,.png" multiple style="display:none" onchange="handleDocumentUpload(event)">
+        </div>
+        <div class="upload-list" id="uploadList"></div>
+      </div>
+      <div id="receiptsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB: AUDITORIA -->
+  <section class="tab-pane" id="tab-auditoria">
+    <div class="glass-panel p-4">
+      <h3 class="mb-3"><i class="fa-solid fa-clipboard-list me-2" style="color:#64748b;"></i> <span data-i18n="audit_title">Registo de Auditoria</span></h3>
+      <div class="audit-log" id="auditLog"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <i class="fa-solid fa-shield-halved me-1"></i> <span data-i18n="footer_privacy">Política de Privacidade</span> |
+      <a href="#"><i class="fa-solid fa-file-contract me-1"></i><span data-i18n="footer_terms">Termos de Uso</span></a> |
+      <i class="fa-regular fa-comment-dots me-1"></i> <span data-i18n="footer_contact">Fale Connosco</span>
+    </div>
+    <div><em data-i18n="footer_slogan">KIMBARA — Dados protegidos, formalização documentada e respeito pelos direitos dos titulares.</em></div>
+  </footer>
+</main>
+
+<!-- ========== COOKIE BANNER ========== -->
+<div class="cookie-banner" id="cookieBanner">
+  <div class="cookie-banner-inner">
+    <div class="cookie-banner-text">
+      <strong><i class="fa-solid fa-cookie-bite me-1"></i> Cookies e privacidade</strong><br>
+      Utilizamos cookies necessários ao funcionamento do KIMBARA e, com o seu consentimento, cookies de terceiros para análise e melhoria do serviço.
+      <a onclick="openCookieSettings()">Gerir preferências</a> ·
+      <a onclick="activateTab('privacidade'); document.getElementById('privacyViewerMain').scrollIntoView({behavior:'smooth'})">Política de Privacidade</a>
+    </div>
+    <div class="cookie-banner-actions">
+      <button class="cookie-btn cookie-btn-reject" onclick="rejectAllCookies()">Rejeitar não essenciais</button>
+      <button class="cookie-btn cookie-btn-settings" onclick="openCookieSettings()">Personalizar</button>
+      <button class="cookie-btn cookie-btn-accept" onclick="acceptAllCookies()">Aceitar todos</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== COOKIE SETTINGS MODAL ========== -->
+<div class="cookie-modal-overlay" id="cookieModal">
+  <div class="cookie-modal">
+    <div class="cookie-modal-header">
+      <h5><i class="fa-solid fa-sliders me-2" style="color:#10b981;"></i>Preferências de Cookies</h5>
+      <button class="cookie-modal-close" onclick="closeCookieSettings()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cookie-modal-body">
+      <p style="font-size:0.88rem;margin-bottom:16px;color:#64748b;">
+        Escolha quais categorias de cookies pretende permitir. Os cookies necessários são sempre ativos, pois garantem o funcionamento básico da plataforma.
+      </p>
+
+      <div class="cookie-category">
+        <div class="cookie-category-header">
+          <div>
+            <h6><i class="fa-solid fa-lock me-1" style="color:#10b981;"></i> Necessários</h6>
+          </div>
+          <label class="cookie-switch">
+            <input type="checkbox" id="cookieNecessary" checked disabled>
+            <span class="cookie-slider"></span>
+          </label>
+        </div>
+        <p>Essenciais ao funcionamento do site (autenticação, segurança, preferências de idioma/tema e formalização de documentos). Não podem ser desativados.</p>
+      </div>
+
+      <div class="cookie-category">
+        <div class="cookie-category-header">
+          <div>
+            <h6><i class="fa-solid fa-chart-line me-1" style="color:#3b82f6;"></i> Análise e desempenho</h6>
+          </div>
+          <label class="cookie-switch">
+            <input type="checkbox" id="cookieAnalytics">
+            <span class="cookie-slider"></span>
+          </label>
+        </div>
+        <p>Cookies de terceiros (ex.: Google Analytics ou similares) que ajudam a compreender como a plataforma é utilizada, para melhorar a experiência. Dados agregados e anonimizados sempre que possível.</p>
+      </div>
+
+      <div class="cookie-category">
+        <div class="cookie-category-header">
+          <div>
+            <h6><i class="fa-solid fa-bullhorn me-1" style="color:#f59e0b;"></i> Marketing e publicidade</h6>
+          </div>
+          <label class="cookie-switch">
+            <input type="checkbox" id="cookieMarketing">
+            <span class="cookie-slider"></span>
+          </label>
+        </div>
+        <p>Cookies de terceiros usados para personalizar conteúdos ou medir campanhas. Só são ativados com o seu consentimento explícito.</p>
+      </div>
+
+      <div class="cookie-category">
+        <div class="cookie-category-header">
+          <div>
+            <h6><i class="fa-solid fa-share-nodes me-1" style="color:#8b5cf6;"></i> Redes sociais e funcionalidades externas</h6>
+          </div>
+          <label class="cookie-switch">
+            <input type="checkbox" id="cookieSocial">
+            <span class="cookie-slider"></span>
+          </label>
+        </div>
+        <p>Permitem integração com serviços de terceiros (partilha, mapas, vídeos embutidos, WhatsApp, etc.). Podem registar a sua interação nesses serviços.</p>
+      </div>
+    </div>
+    <div class="cookie-modal-footer">
+      <button class="cookie-btn cookie-btn-reject" onclick="rejectAllCookies()">Rejeitar não essenciais</button>
+      <button class="cookie-btn cookie-btn-accept" onclick="saveCookiePreferences()">Guardar preferências</button>
+    </div>
+  </div>
+</div>
+
+<!-- Botão flutuante para reabrir preferências -->
+<button class="cookie-manage-btn" id="cookieManageBtn" onclick="openCookieSettings()" title="Gerir cookies">
+  <i class="fa-solid fa-cookie-bite"></i>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js"></script>
+
+  
+  <script src="../../js/citizen/privacy.js"></script>
+</body>
+</html>
